@@ -73,7 +73,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{ou
 button.primary{font:800 15px var(--f-body);border-radius:10px;padding:9px 14px;cursor:pointer;border:0;background:var(--btn-bg);color:var(--btn-fg)}
 button.ghost{font:700 14px var(--f-body);border-radius:10px;padding:7px 12px;cursor:pointer;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
 /* модель */
-.model{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.model{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:12px}
 @media (max-width:860px){.model{grid-template-columns:1fr}}
 .sheet{border-radius:14px;padding:12px;border-top:6px solid;background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:8px}
 .sheet.S1{border-top-color:var(--l1)} .sheet.S2{border-top-color:var(--l2)} .sheet.S3{border-top-color:var(--l3)} .sheet.S4{border-top-color:var(--l4)}
@@ -131,6 +131,9 @@ table.sh tr.nope td:not(.rn){background:var(--bad-soft);color:var(--muted)}
 table.sh.rng{outline:3px solid var(--lav);outline-offset:-1px}
 table.sh tr.scan td:not(.rn){background:var(--amber-soft)}
 table.sh tr.scan td.first{outline:2px solid var(--amber);outline-offset:-2px}
+.cnum{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--l1);color:#fff;font:800 11px var(--f-display);vertical-align:1px;margin-left:3px}
+.code.big{word-break:normal;overflow-wrap:normal}
+.code.big .fp{white-space:nowrap}
 nav.lv a{min-width:42px;text-align:center;padding:5px 9px}
 nav.lv a.done{border-color:var(--ok)} nav.lv a.done::after{content:" ✓";color:var(--ok)}
 .vcard{border:1px solid var(--line)}
@@ -195,28 +198,28 @@ table.sh td.hit{background:var(--hit)!important;color:#1E1A4A;font-weight:800;ou
 "use strict";
 const LAYERS = ['Довідники', 'Журнал', 'Розрахунки', 'Дашборд'];
 const ITEMS = [
-  ['Назва команди «Сови» і її логотип 🦉', 0, 'Це те, що «буває» — список команд складають один раз і на нього посилаються всі інші аркуші.'],
-  ['Дата уроку: 12.11', 0, 'Дати уроків — довідник. Перенесли урок — змінили дату лише тут.'],
-  ['Яка медалька за 3-тє місце 🥉', 0, 'Правило «місце → медалька» — довідник медальок.'],
-  ['Андрій грає в команді «Дельфіни»', 1, 'Це факт, який вносимо, — обираємо команду зі спадного списку в журналі.'],
-  ['Оцінка Софії за 05.11 — 10', 1, 'Оцінка — подія, яка «сталася». Її вносимо в журнал вручну.'],
-  ['Максим не мав оцінки 17.09', 1, 'Пропуск — це порожня клітинка в журналі. Нічого рахувати не треба.'],
-  ['Середній бал Анни', 2, 'Середній рахує формула AVERAGE — це розрахунок, вручну його не вписуємо.'],
-  ['Скільки учнів у команді «Сови»', 2, 'COUNTIF рахує це з даних журналу — розрахунок.'],
-  ['Місце команди «Лиси»', 2, 'RANK визначає місце за середнім — розрахунок.'],
-  ['Діаграма середніх балів команд', 3, 'Діаграма показує результати розрахунків — це вітрина.'],
-  ['Команда-лідер великими літерами', 3, 'Головний показник для того, хто дивиться, — дашборд.'],
-  ['Висновок: «Дельфінам потрібна підтримка»', 3, 'Висновок для читача — на вітрині, поруч із діаграмою.'],
+  ['Назва команди «Сови» і її логотип 🦉', 0, 'Це загальне правило: список команд складають один раз, а журнал і розрахунки на нього посилаються.'],
+  ['Яка медалька за 3-тє місце 🥉', 0, 'Правило нагороджування «місце → медалька» — довідник.'],
+  ['Андрій грає в команді «Дельфіни»', 1, 'Це дані про учня — обираємо команду зі спадного списку в журналі.'],
+  ['Дата уроку: 12.11', 1, 'Дати з’являються в журналі як заголовки стовпців з оцінками — у довідник їх не вносимо.'],
+  ['Оцінка Софії за 05.11 — 10', 1, 'Оцінка — подія на уроці. Її вносимо в журнал вручну.'],
+  ['Середній бал Анни', 1, 'Зведення по кожному учню рахуємо в журналі — у стовпці поруч з його оцінками (AVERAGE).'],
+  ['Скільки учнів у команді «Сови»', 2, 'Це підсумок по команді — COUNTIF на аркуші «Розрахунки».'],
+  ['Середній бал команди «Бджоли»', 2, 'Розрахунок по команді — AVERAGEIF бере середні учнів із журналу.'],
+  ['Місце команди «Лиси»', 2, 'RANK визначає місце команди за середнім — розрахунок по командах.'],
+  ['Діаграма середніх балів команд', 3, 'Діаграма — візуалізація результатів, її місце на дашборді.'],
+  ['Команда-лідер великими літерами', 3, 'Головний підсумок для того, хто дивиться, — дашборд.'],
+  ['Висновок: «Вовкам потрібна підтримка»', 3, 'Висновок для читача — на дашборді, поруч із діаграмою.'],
 ];
-let ans = {}; try { ans = JSON.parse(localStorage.getItem('4ark-ans') || '{}') || {}; } catch (e) { ans = {}; }
-const saveAns = () => { try { localStorage.setItem('4ark-ans', JSON.stringify(ans)); } catch (e) {} };
+let ans = {}; try { ans = JSON.parse(localStorage.getItem('4ark-ans2') || '{}') || {}; } catch (e) { ans = {}; }
+const saveAns = () => { try { localStorage.setItem('4ark-ans2', JSON.stringify(ans)); } catch (e) {} };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const view = document.getElementById('view');
 
 function rozklad() {
   const done = Object.keys(ans).length, ok = Object.entries(ans).filter(([k, v]) => ITEMS[k][1] === v).length;
   view.innerHTML = `<section class="card"><h2>1. Куди це записати?</h2>
-    <p>Для кожної картки оберіть аркуш, де вона «живе».</p><div class="legend4">    <div class="lay L1"><b>Довідники</b><small>що «буває»: команди, медальки, дати</small></div>    <div class="lay L2"><b>Журнал</b><small>що «сталося»: тільки внесення даних</small></div>    <div class="lay L3"><b>Розрахунки</b><small>що з цього випливає: тільки формули</small></div>    <div class="lay L4"><b>Дашборд</b><small>що показуємо: тільки посилання</small></div>  </div>
+    <p>Для кожної картки оберіть аркуш, де вона «живе».</p><div class="legend4">    <div class="lay L1"><b>Довідники</b><small>загальні правила: команди і нагороди</small></div>    <div class="lay L2"><b>Журнал</b><small>учні, уроки, оцінки + зведення по кожному учню</small></div>    <div class="lay L3"><b>Розрахунки</b><small>розрахунки по командах</small></div>    <div class="lay L4"><b>Дашборд</b><small>візуалізація і підсумки</small></div>  </div>
     <div class="row"><span class="score">${ok} з ${ITEMS.length}</span><span class="note">${done < ITEMS.length ? `розкладено ${done} карток` : ok === ITEMS.length ? 'усе правильно — переходьте до вправи 2' : 'перегляньте червоні картки'}</span>${done ? '<button class="ghost" id="rs" type="button">Почати заново</button>' : ''}</div>
     <div class="items">${ITEMS.map((it, k) => { const a = ans[k]; const st = a == null ? '' : a === it[1] ? 'ok' : 'no';
       return `<div class="item ${st}"><span class="t">${esc(it[0])}</span><div class="choices">${LAYERS.map((L, j) => `<button type="button" class="c${j + 1} ${a === j || (a != null && j === it[1]) ? 'pick' : ''}" data-k="${k}" data-j="${j}" ${a != null ? 'disabled' : ''}>${L}</button>`).join('')}</div>${a != null ? `<span class="why">${a === it[1] ? '✓ ' : '✗ Правильно: ' + LAYERS[it[1]] + '. '}${esc(it[2])}</span>` : ''}</div>`; }).join('')}</div></section>`;
@@ -246,7 +249,7 @@ function calc() {
 }
 function cellsOf(R) { // плоска мапа «адреса → значення» для підсвічування змін
   const m = {};
-  R.S.forEach((s, i) => { m['r-s' + i + '-logo'] = s.logo; m['r-s' + i + '-cnt'] = s.cnt; m['r-s' + i + '-avg'] = s.avg; });
+  R.S.forEach((s, i) => { m['j-s' + i + '-cnt'] = s.cnt; m['j-s' + i + '-avg'] = s.avg; });
   R.T.forEach((x, i) => { m['r-t' + i + '-l'] = x.l; m['r-t' + i + '-cnt'] = x.cnt; m['r-t' + i + '-avg'] = x.avg; m['r-t' + i + '-place'] = x.place; m['r-t' + i + '-medal'] = x.medal; });
   m['d-cls'] = R.cls; m['d-lead'] = R.lead; m['d-grades'] = R.grades;
   R.sorted.forEach((x, i) => { m['d-r' + i] = x.l + x.t + x.avg + x.medal; });
@@ -255,35 +258,35 @@ function cellsOf(R) { // плоска мапа «адреса → значенн
 function zvyazky(changed) {
   const R = calc(), now = cellsOf(R);
   const diff = prev ? [...new Set([...Object.keys(now), ...Object.keys(prev)])].filter(k => String(now[k]) !== String(prev[k])) : [];
-  const r3 = diff.filter(k => k.startsWith('r-')).length, d4 = diff.filter(k => k.startsWith('d-')).length;
+  const j2 = diff.filter(k => k.startsWith('j-')).length, r3 = diff.filter(k => k.startsWith('r-')).length, d4 = diff.filter(k => k.startsWith('d-')).length;
   const fl = k => diff.includes(k) ? ' flash' : '';
   const known = new Set(M.teams.map(t => t[0])); const lost = M.studs.filter(st => !known.has(st[1])).map(st => st[0]);
   view.innerHTML = `<section class="card"><h2>2. Простеж зв’язок</h2>
     <p>Змінюйте лише <b>Довідники</b> і <b>Журнал</b> — решта перерахується сама. Жовтим спалахують клітинки, які щойно оновилися.</p>
-    <div class="log" aria-live="polite">${changed ? `${esc(changed)} → оновилося <b>${r3}</b> клітинок у «Розрахунках» і <b>${d4}</b> на «Дашборді».` : 'Почніть з будь-якої зміни в Довідниках або Журналі.'}${lost.length ? `<br><span style="color:var(--bad)">У журналі в ${lost.length === 1 ? 'учня' : 'учнів'} ${esc(lost.join(', '))} записано стару назву команди — її вже немає в довіднику, тому логотип і розрахунки для них «загубилися». Оберіть нову назву в журналі зі списку. Ось чому назви в довіднику краще не змінювати, коли журнал уже заповнено.</span>` : ''}</div>
+    <div class="log" aria-live="polite">${changed ? `${esc(changed)} → оновилося <b>${j2}</b> клітинок зведення в «Журналі», <b>${r3}</b> у «Розрахунках» і <b>${d4}</b> на «Дашборді».` : 'Почніть з будь-якої зміни в Довідниках або Журналі.'}${lost.length ? `<br><span style="color:var(--bad)">У журналі в ${lost.length === 1 ? 'учня' : 'учнів'} ${esc(lost.join(', '))} записано стару назву команди — її вже немає в довіднику, тому логотип і розрахунки для них «загубилися». Оберіть нову назву в журналі зі списку. Ось чому назви в довіднику краще не змінювати, коли журнал уже заповнено.</span>` : ''}</div>
     <div class="missions">
       ${[['logo', 'Змініть логотип або назву будь-якої команди в Довідниках. Що оновилося, а що — ні?'], ['grade', 'Андрій пропустив урок 19.11. Поставте йому 12. Хто тепер лідер?'], ['move', 'Переведіть Тараса в іншу команду. Що сталося з місцями?']].map(([k, t]) => `<div class="mis ${missions[k] ? 'done' : ''}"><span class="ck">${missions[k] ? '✓' : ''}</span><span>${t}</span></div>`).join('')}
     </div>
     <div class="model">
-      <div class="sheet S1"><h3>1 · Довідники</h3><span class="tagline">що буває — змінюйте</span>
+      <div class="sheet S1"><h3>1 · Довідники</h3><span class="tagline">загальні правила — змінюйте</span>
         <div class="tw"><table><tr><th>Команда</th><th>Логотип</th></tr>${M.teams.map(([t, l], i) => `<tr><td><input type="text" data-tname="${i}" value="${esc(t)}" aria-label="Назва команди ${i + 1}" style="text-align:left;min-width:90px"></td><td><select data-logo="${i}" aria-label="Логотип ${t}">${LOGOS.map(x => `<option ${x === l ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
         <div class="tw"><table><tr><th>Місце</th><th>1</th><th>2</th><th>3</th></tr><tr><td class="l">Медалька</td>${M.medals.map(m => `<td>${m}</td>`).join('')}</tr></table></div>
       </div>
-      <div class="sheet S2"><h3>2 · Журнал</h3><span class="tagline">що сталося — вносимо, без формул</span>
-        <div class="tw"><table><tr><th>Учень</th><th>Команда</th>${M.dates.map(d => `<th>${d}</th>`).join('')}</tr>
-        ${M.studs.map(([n, t, g], i) => `<tr><td class="l">${n}</td><td class="${known.has(t) ? '' : 'stale'}"><select data-team="${i}" aria-label="Команда ${n}">${known.has(t) ? '' : `<option selected>${esc(t)} — немає в довіднику</option>`}${M.teams.map(([tt]) => `<option ${tt === t ? 'selected' : ''}>${esc(tt)}</option>`).join('')}</select></td>${g.map((x, k) => `<td><input inputmode="numeric" data-g="${i}-${k}" value="${x == null ? '' : x}" aria-label="${n}, ${M.dates[k]}"></td>`).join('')}</tr>`).join('')}</table></div>
+      <div class="sheet S2"><h3>2 · Журнал</h3><span class="tagline">вносимо оцінки; зведення по учню — формули</span>
+        <div class="tw"><table><tr><th>Учень</th><th>Команда</th>${M.dates.map(d => `<th>${d}</th>`).join('')}<th>Оцінок</th><th>Середній</th></tr>
+        ${M.studs.map(([n, t, g], i) => `<tr><td class="l">${n}</td><td class="${known.has(t) ? '' : 'stale'}"><select data-team="${i}" aria-label="Команда ${n}">${known.has(t) ? '' : `<option selected>${esc(t)} — немає в довіднику</option>`}${M.teams.map(([tt]) => `<option ${tt === t ? 'selected' : ''}>${esc(tt)}</option>`).join('')}</select></td>${g.map((x, k) => `<td><input inputmode="numeric" data-g="${i}-${k}" value="${x == null ? '' : x}" aria-label="${n}, ${M.dates[k]}"></td>`).join('')}<td class="calc${fl('j-s' + i + '-cnt')}">${R.S[i].cnt}</td><td class="calc${fl('j-s' + i + '-avg')}">${fmt(R.S[i].avg)}</td></tr>`).join('')}</table></div>
       </div>
-      <div class="sheet S3"><h3>3 · Розрахунки</h3><span class="tagline">лише формули — тут нічого не вводимо</span>
-        <div class="tw"><table><tr><th>Учень</th><th>Лого</th><th>Оцінок</th><th>Середній</th></tr>${R.S.map((s, i) => `<tr><td class="l">${s.n}</td><td class="calc${fl('r-s' + i + '-logo')}">${s.logo}</td><td class="calc${fl('r-s' + i + '-cnt')}">${s.cnt}</td><td class="calc${fl('r-s' + i + '-avg')}">${fmt(s.avg)}</td></tr>`).join('')}</table></div>
+      <div class="sheet S3"><h3>3 · Розрахунки</h3><span class="tagline">по командах — лише формули</span>
+        
         <div class="tw"><table><tr><th>Команда</th><th>Лого</th><th>Учнів</th><th>Середній</th><th>Місце</th><th>Медалька</th></tr>${R.T.map((x, i) => `<tr><td class="l">${x.t}</td><td class="calc${fl('r-t' + i + '-l')}">${x.l}</td><td class="calc${fl('r-t' + i + '-cnt')}">${x.cnt}</td><td class="calc${fl('r-t' + i + '-avg')}">${fmt(x.avg)}</td><td class="calc${fl('r-t' + i + '-place')}">${x.place ?? ''}</td><td class="calc${fl('r-t' + i + '-medal')}">${x.medal}</td></tr>`).join('')}</table></div>
       </div>
-      <div class="sheet S4"><h3>4 · Дашборд</h3><span class="tagline">вітрина — лише посилання</span>
+      <div class="sheet S4"><h3>4 · Дашборд</h3><span class="tagline">візуалізація і підсумки</span>
         <div class="tiles"><div class="tile${fl('d-cls')}"><div class="k">Середній бал класу</div><div class="v">${fmt(R.cls)}</div></div><div class="tile${fl('d-lead')}"><div class="k">Команда-лідер</div><div class="v">${esc(R.lead)}</div></div></div>
         <div class="tw"><table><tr><th>Місце</th><th>Команда</th><th>Середній</th><th>Медалька</th></tr>${R.sorted.map((x, i) => `<tr><td class="out${fl('d-r' + i)}">${x.place}</td><td class="out l${fl('d-r' + i)}">${x.l} ${x.t}</td><td class="out${fl('d-r' + i)}">${fmt(x.avg)}</td><td class="out${fl('d-r' + i)}">${x.medal}</td></tr>`).join('')}</table></div>
         <div class="bars">${R.sorted.map(x => `<div class="bar"><span>${x.l} ${x.t}</span><span><i style="width:${(x.avg / 12 * 100).toFixed(1)}%"></i></span><span>${fmt(x.avg)}</span></div>`).join('')}</div>
       </div>
     </div>
-    <div class="row"><button class="ghost" type="button" id="reset">Повернути початкові дані</button><span class="note">Висновок: зміни вносимо в одному місці — у Довідниках або Журналі, а решта оновлюється сама. Назва команди в журналі — це текст, тому перейменування в довіднику її не змінює.</span></div>
+    <div class="row"><button class="ghost" type="button" id="reset">Повернути початкові дані</button><span class="note">Висновок: дані вносимо в одному місці — у Довідниках або Журналі, а решта оновлюється сама. Назва команди в журналі — це текст, тому перейменування в довіднику її не змінює.</span></div>
   </section>`;
   prev = now;
   view.querySelectorAll('[data-tname]').forEach(inp => inp.addEventListener('change', () => { const i = +inp.dataset.tname, v = inp.value.trim(); const old = M.teams[i][0];
@@ -314,7 +317,6 @@ const COL = c => String.fromCharCode(65 + c);
 const RG = {
   'Довідники!$A$3:$B$8': { name: 'Довідники', c0: 0, r0: 3, data: VTEAMS },
   'Довідники!$D$3:$E$8': { name: 'Довідники', c0: 3, r0: 3, data: MEDALS },
-  'Довідники!$G$3:$H$14': { name: 'Довідники', c0: 6, r0: 3, data: DATES },
   'Капітани!$A$3:$C$8': { name: 'Капітани', c0: 0, r0: 3, data: CAPT },
   'Розрахунки!$H$3:$M$8': { name: 'Розрахунки', c0: 7, r0: 3, data: CALC },
 };
@@ -351,9 +353,8 @@ const vsave = () => { try { localStorage.setItem('vl-st2', JSON.stringify(VST));
 
 function sheetHTML(key, hl) { // hl: {row (індекс у data), col (1..)}
   const r = RG[key], w = r.data[0].length;
-  const heads = { 'Довідники!$A$3:$B$8': ['Команда', 'Логотип'], 'Довідники!$D$3:$E$8': ['Місце', 'Медалька'], 'Довідники!$G$3:$H$14': ['№', 'Дата'], 'Капітани!$A$3:$C$8': ['Команда', 'Логотип', 'Капітан'], 'Розрахунки!$H$3:$M$8': ['Команда', 'Лого', 'Учнів', 'Сер.', 'Місце', 'Медаль'] }[key];
-  let h = `<div class="sheetname"><span class="bd b2">2</span> ${r.name}, ${esc(key.split('!')[1].replace(/\$/g, ''))}</div><div class="tw"><table class="sh"><tr><th></th>${heads.map((_, j) => `<th>${COL(r.c0 + j)}</th>`).join('')}</tr>`;
-  h += `<tr><th class="cnl"><span class="bd b3">3</span></th>${heads.map((_, j) => `<th class="cn">${j + 1}</th>`).join('')}</tr>`;
+  const heads = { 'Довідники!$A$3:$B$8': ['Команда', 'Логотип'], 'Довідники!$D$3:$E$8': ['Місце', 'Медалька'], 'Капітани!$A$3:$C$8': ['Команда', 'Логотип', 'Капітан'], 'Розрахунки!$H$3:$M$8': ['Команда', 'Лого', 'Учнів', 'Сер.', 'Місце', 'Медаль'] }[key];
+  let h = `<div class="sheetname"><span class="bd b2">2</span> ${r.name}, ${esc(key.split('!')[1].replace(/\$/g, ''))}</div><div class="tw"><table class="sh"><tr><th></th>${heads.map((_, j) => `<th>${COL(r.c0 + j)} <span class="cnum">${j + 1}</span></th>`).join('')}</tr>`;
   h += `<tr><td class="rn">${r.r0 - 1}</td>${heads.map(x => `<td><b>${x}</b></td>`).join('')}</tr>`;
   r.data.forEach((row, i) => {
     h += `<tr class="${hl && hl.row === i ? 'match' : ''}"><td class="rn">${r.r0 + i}</td>${row.map((v, j) => `<td class="inr ${j === 0 ? 'first l c1' : ''} ${hl && hl.col === j + 1 && hl.row !== i ? 'col' : ''} ${hl && hl.row === i && hl.col === j + 1 ? 'hit' : ''}">${esc(vfmt(v))}</td>`).join('')}</tr>`;
@@ -369,7 +370,8 @@ function vlevel(k) {
   if (lv.t === 'build') {
     const sel = S.sel || { what: '', where: '', col: '', m: '' };
     const T = lv.target, res = S.ok ? lv.want : '?';
-    side += `<div class="sheetname">Розрахунки</div><div class="tw"><table class="sh tg"><tr><th></th>${T.cols.map(c => `<th>${c}</th>`).join('')}</tr>
+    const fcol = `=VLOOKUP(${['what', 'where', 'col', 'm'].map((k, i) => `<span class="fp p${i + 1} on">${esc(sel[k] || '?')}</span>`).join(';\u200b')})`;
+    side += `<div class="code big">${fcol}</div><div class="sheetname">Розрахунки</div><div class="tw"><table class="sh tg"><tr><th></th>${T.cols.map(c => `<th>${c}</th>`).join('')}</tr>
       <tr><td class="rn">2</td>${T.heads.map(x => `<td><b>${esc(x)}</b></td>`).join('')}</tr>
       <tr><td class="rn">3</td>${T.cols.map(c => c === '…' ? '<td class="gap">…</td>' : c === T.out ? `<td class="tgt">${esc(res)}</td>` : `<td class="${c === T.key ? 'k1' : ''}">${esc(T.cells[c] || '')}</td>`).join('')}</tr></table></div>`;
     const op = (name, arr, cur) => `<select data-s="${name}"><option value="">— оберіть —</option>${arr.map(v => `<option ${String(v) === String(cur) ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
@@ -379,7 +381,6 @@ function vlevel(k) {
       <div class="slot"><label><span class="bd b2">2</span> Де шукаємо</label>${op('where', WHERE, sel.where)}</div>
       <div class="slot"><label><span class="bd b3">3</span> Який стовпець</label>${op('col', [1, 2, 3, 4, 5, 6], sel.col)}</div>
       <div class="slot"><label><span class="bd b4">4</span> Збіг</label>${op('m', ['FALSE', 'TRUE'], sel.m)}</div></div>
-      <div class="code">${esc(f)}</div>
       <div class="row"><button class="primary" type="button" id="chk" ${sel.what && sel.where && sel.col && sel.m ? '' : 'disabled'}>Перевірити</button><button class="ghost" type="button" id="hint">Підказка</button></div>
       ${S.hint ? `<p class="note">${esc(lv.hint)}</p>` : ''}`;
     if (S.res) {
@@ -474,8 +475,7 @@ function vexplain(step) {
     <tr><td class="rn">2</td><td><b>Учень</b></td><td><b>Команда</b></td><td><b>Лого</b></td></tr>
     <tr><td class="rn">3</td><td>Андрій Г.</td><td class="${step >= 1 ? 'k1' : ''}">Дельфіни</td><td class="tgt">${res}</td></tr></table></div>`;
   const rows = VTEAMS.map((t, i) => `<tr data-r="${i}" class="${step >= 4 && i === 4 ? 'match' : ''}"><td class="rn">${i + 3}</td><td class="first l ${step >= 2 ? 'inr' : ''}">${t[0]}</td><td class="${step >= 2 ? 'inr' : ''} ${step >= 4 && i === 4 ? 'hit' : ''}">${t[1]}</td></tr>`).join('');
-  const dov = `<div class="sheetname">${step >= 2 ? '<span class="bd b2">2</span> ' : ''}Довідники, A3:B8</div><div class="tw"><table class="sh ${step >= 2 ? 'rng' : ''}"><tr><th></th><th>A</th><th>B</th></tr>
-    ${step >= 4 ? '<tr><th class="cnl"><span class="bd b3">3</span></th><th class="cn">1</th><th class="cn">2</th></tr>' : ''}
+  const dov = `<div class="sheetname">${step >= 2 ? '<span class="bd b2">2</span> ' : ''}Довідники, A3:B8</div><div class="tw"><table class="sh ${step >= 2 ? 'rng' : ''}"><tr><th></th><th>A${step >= 4 ? ' <span class="cnum">1</span>' : ''}</th><th>B${step >= 4 ? ' <span class="cnum">2</span>' : ''}</th></tr>
     <tr><td class="rn">2</td><td><b>Команда</b></td><td><b>Логотип</b></td></tr>${rows}</table></div>`;
   view.innerHTML = `<section class="card"><h2>3. Тренажер VLOOKUP</h2><p><b>Знайди значення в 1-му стовпці довідника — візьми з того ж рядка потрібний стовпець.</b></p><nav class="lv" id="vlnav"></nav>
     <article class="vcard"><div class="side"><h2>Як працює VLOOKUP</h2><div class="code big">${formula}</div>
