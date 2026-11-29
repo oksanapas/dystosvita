@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Чотири аркуші</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* Дві вправи: «Куди це записати?» (розкласти по аркушах) і «Простеж зв'язок» (жива міні-модель журналу) */
+:root{
+  --bg:#F6F5FC; --surface:#FFFFFF; --ink:#1E1A4A; --muted:#66638A; --line:#DCD9F0;
+  --indigo:#26215C; --lav:#9791E0; --tint:#EFEEFB; --amber:#F2A900; --amber-soft:#FFF4D1;
+  --l1:#2E8B57; --l2:#1F5F8B; --l3:#7A1F5C; --l4:#E08A3C;
+  --l1s:#E3F3EA; --l2s:#E3EEF7; --l3s:#F5E4EF; --l4s:#FCEBDD;
+  --ok:#2E7D4F; --ok-soft:#E3F3EA; --bad:#B8322A; --bad-soft:#FBE7E5; --flash:#FFE08A;
+  --btn-bg:#26215C; --btn-fg:#FFFFFF;
+  --row:#FFE08A; --colh:#D9D6F7; --hit:#F2A900; --code:#7A1F5C; --f-mono:"JetBrains Mono",Consolas,monospace; --grid:#ECEAF7;
+  --f-display:"Montserrat","Segoe UI",system-ui,sans-serif; --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#110F27; --surface:#1B1838; --ink:#ECEAFB; --muted:#A5A2C9; --line:#332F5C;
+  --indigo:#C9C5FA; --lav:#8F89E6; --tint:#23204A; --amber:#F5B82E; --amber-soft:#3A3116;
+  --l1:#5CC08A; --l2:#6FB0E0; --l3:#E07FB8; --l4:#F0A35E;
+  --l1s:#173326; --l2s:#16283A; --l3s:#33182A; --l4s:#3A2716;
+  --ok:#6FD39A; --ok-soft:#173326; --bad:#FF8A80; --bad-soft:#3A1C1A; --flash:#6B5410;
+  --btn-bg:#8F89E6; --btn-fg:#110F27; --row:#5A4712; --colh:#3A3570; --hit:#F5B82E; --code:#F0A6D2; --grid:#262247; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110F27; --surface:#1B1838; --ink:#ECEAFB; --muted:#A5A2C9; --line:#332F5C;
+  --indigo:#C9C5FA; --lav:#8F89E6; --tint:#23204A; --amber:#F5B82E; --amber-soft:#3A3116;
+  --l1:#5CC08A; --l2:#6FB0E0; --l3:#E07FB8; --l4:#F0A35E;
+  --l1s:#173326; --l2s:#16283A; --l3s:#33182A; --l4s:#3A2716;
+  --ok:#6FD39A; --ok-soft:#173326; --bad:#FF8A80; --bad-soft:#3A1C1A; --flash:#6B5410;
+  --btn-bg:#8F89E6; --btn-fg:#110F27; --row:#5A4712; --colh:#3A3570; --hit:#F5B82E; --code:#F0A6D2; --grid:#262247; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:max(20px,env(safe-area-inset-top,0px)) max(40px,env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1;margin:4px 0 6px}
+h2{font-family:var(--f-display);font-size:21px;margin:0;text-wrap:balance}
+h3{font-family:var(--f-display);font-size:15px;margin:0;display:flex;gap:8px;align-items:center}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:7px 13px;font-weight:800}
+nav a[aria-current="page"]{border-color:var(--indigo);background:var(--tint)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.legend4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.lay{border-radius:12px;padding:10px 12px;border-left:6px solid}
+.lay b{font-family:var(--f-display)}
+.lay small{display:block;color:var(--muted);font-weight:700}
+.L1{border-color:var(--l1);background:var(--l1s)} .L2{border-color:var(--l2);background:var(--l2s)}
+.L3{border-color:var(--l3);background:var(--l3s)} .L4{border-color:var(--l4);background:var(--l4s)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.item{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.item .t{font-weight:800}
+.item.ok{border-color:var(--ok);background:var(--ok-soft)} .item.no{border-color:var(--bad);background:var(--bad-soft)}
+.choices{display:flex;flex-wrap:wrap;gap:5px}
+.choices button{font:700 13px var(--f-body);border-radius:8px;padding:4px 8px;cursor:pointer;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.choices button.c1{border-color:var(--l1)} .choices button.c2{border-color:var(--l2)} .choices button.c3{border-color:var(--l3)} .choices button.c4{border-color:var(--l4)}
+.choices button:disabled{opacity:.45;cursor:default}
+.choices button.pick{opacity:1;color:#fff}
+.choices button.pick.c1{background:var(--l1)} .choices button.pick.c2{background:var(--l2)} .choices button.pick.c3{background:var(--l3)} .choices button.pick.c4{background:var(--l4)}
+.why{font-size:14px;color:var(--muted)}
+.score{font-family:var(--f-display);font-weight:800;font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.primary{font:800 15px var(--f-body);border-radius:10px;padding:9px 14px;cursor:pointer;border:0;background:var(--btn-bg);color:var(--btn-fg)}
+button.ghost{font:700 14px var(--f-body);border-radius:10px;padding:7px 12px;cursor:pointer;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+/* модель */
+.model{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.model{grid-template-columns:1fr}}
+.sheet{border-radius:14px;padding:12px;border-top:6px solid;background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:8px}
+.sheet.S1{border-top-color:var(--l1)} .sheet.S2{border-top-color:var(--l2)} .sheet.S3{border-top-color:var(--l3)} .sheet.S4{border-top-color:var(--l4)}
+.sheet .tagline{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:var(--tint);font-size:12px;color:var(--muted)}
+td.l{text-align:left}
+td.calc{background:var(--l3s)}
+td.out{background:var(--l4s)}
+td input,td select{font:700 14px var(--f-body);width:100%;min-width:42px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:2px 4px;text-align:center}
+td select{min-width:96px;text-align:left}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{background:var(--flash);box-shadow:inset 0 0 0 2px var(--amber)}100%{}}
+td.stale{background:var(--bad-soft);color:var(--bad);font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--l4s);border-radius:10px;padding:8px 10px}
+.tile .k{font-size:12px;color:var(--muted);font-weight:800}
+.tile .v{font-family:var(--f-display);font-weight:800;font-size:22px}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:90px 1fr 44px;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--l4);transition:width .5s}
+.log{border:2px solid var(--amber);background:var(--amber-soft);border-radius:12px;padding:10px 12px;font-weight:700;min-height:48px}
+.missions{display:flex;flex-direction:column;gap:6px}
+.mis{display:flex;gap:8px;align-items:flex-start;font-weight:700}
+.mis .ck{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
+.mis.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{font-size:13px;color:var(--muted)}
+/* ---- вправа 3: тренажер VLOOKUP ---- */
+table.sh th,table.sh td{padding:4px 7px;min-width:0}
+table.sh td.k1{outline:3px solid var(--amber);outline-offset:-3px;font-weight:800;background:var(--amber-soft)}
+table.sh td.tgt{outline:3px dashed var(--l3);outline-offset:-3px;background:var(--l3s);font-weight:800;font-size:18px;min-width:70px}
+table.sh td.gap{color:var(--muted);border-style:dashed}
+table.sh th.cn{background:var(--l1s);color:var(--l1);font-weight:800}
+table.sh th.cnl{background:var(--l1s)}
+table.sh td.c1{box-shadow:inset 4px 0 0 var(--amber)}
+.bd{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 13px var(--f-display);color:#fff;vertical-align:middle}
+.b1{background:var(--amber);color:#1E1A4A} .b2{background:var(--lav)} .b3{background:var(--l1)} .b4{background:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.flow .chip{border-radius:8px;padding:3px 8px;border:2px solid}
+.flow .c1{border-color:var(--amber);background:var(--amber-soft)} .flow .c2{border-color:var(--lav)} .flow .c3{border-color:var(--l1)} .flow .c4{border-color:var(--l3);border-style:dashed;background:var(--l3s)}
+.flow .ar{color:var(--muted)}
+.sheetname .bd{margin-right:4px}
+.fp.tr{background:var(--bad-soft);outline:2px solid var(--bad);border-radius:5px;padding:1px 3px}
+table.sh td.tgt.bad{background:var(--bad-soft);outline-color:var(--bad)}
+table.sh tr.nope td:not(.rn){background:var(--bad-soft);color:var(--muted)}
+.scanlog{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;min-height:20px}
+.code.big{font-size:16px;white-space:normal;word-break:break-all}
+.fp{border-radius:5px;padding:1px 3px;transition:background .3s}
+.fp.on.p1{background:var(--amber-soft);outline:2px solid var(--amber)} .fp.on.p2{background:var(--tint);outline:2px solid var(--lav)}
+.fp.on.p3{background:var(--l1s);outline:2px solid var(--l1)} .fp.on.p4{background:var(--tint);outline:2px solid var(--muted)}
+.expl{font-size:17px;min-height:78px}
+.dots{display:flex;gap:6px} .dots span{width:9px;height:9px;border-radius:50%;background:var(--line)} .dots span.on{background:var(--indigo)}
+table.sh.rng{outline:3px solid var(--lav);outline-offset:-1px}
+table.sh tr.scan td:not(.rn){background:var(--amber-soft)}
+table.sh tr.scan td.first{outline:2px solid var(--amber);outline-offset:-2px}
+nav.lv a{min-width:42px;text-align:center;padding:5px 9px}
+nav.lv a.done{border-color:var(--ok)} nav.lv a.done::after{content:" ✓";color:var(--ok)}
+.vcard{border:1px solid var(--line)}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 26px}
+@media (max-width:860px){.vcard{grid-template-columns:1fr}}
+.vcard .side,.vcard .main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--btn-fg);background:var(--btn-bg);border-radius:6px;padding:3px 9px}
+.task{background:var(--tint);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.code{font-family:var(--f-mono);font-weight:700;color:var(--code);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap;font-size:15px}
+.slots{display:flex;flex-direction:column;gap:8px}
+.slot{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center}
+@media (max-width:480px){.slot{grid-template-columns:1fr}}
+.slot label{font-weight:800;font-size:14px}
+.slot label small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+select{font:700 15px var(--f-mono);border:2px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700}
+.opt input{accent-color:var(--indigo)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+
+
+
+.fb{border-radius:12px;padding:10px 12px;font-weight:700}
+.fb.ok{background:var(--ok-soft);color:var(--ok);border:2px solid var(--ok)} .fb.no{background:var(--bad-soft);color:var(--bad);border:2px solid var(--bad)}
+.fb p{color:var(--ink);font-weight:600;margin-top:4px}
+.sheetname{font-weight:800;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tw{overflow-x:auto}
+table.sh{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.sh th,table.sh td{border:1px solid var(--line);padding:4px 10px;text-align:center;white-space:nowrap;min-width:40px}
+table.sh th{background:var(--tint);color:var(--muted);font-size:12px}
+table.sh td.rn{background:var(--tint);color:var(--muted);font-size:12px;min-width:30px}
+table.sh td.l{text-align:left}
+table.sh td.inr{box-shadow:inset 0 0 0 9999px rgba(151,145,224,.12)}
+table.sh td.first{font-weight:800}
+table.sh tr.match td:not(.rn){background:var(--row)}
+table.sh td.col{background:var(--colh)}
+table.sh td.hit{background:var(--hit)!important;color:#1E1A4A;font-weight:800;outline:3px solid var(--hit)}
+.steps{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.steps div{display:flex;gap:8px}
+.steps b{font-family:var(--f-display);color:var(--amber)}
+.res{font-family:var(--f-display);font-weight:800;font-size:26px}
+
+.cellrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.cellrow span.c{font-family:var(--f-mono);font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.cellrow span.v{font-weight:800}
+
+@media (prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Командний журнал-дашборд · уроки 10–11</div>
+    <h1>Чотири аркуші</h1>
+    <p class="lead">У дашборді кожен аркуш має одну роль. Розкладіть речі по аркушах, змінюйте дані в міні-журналі й дивіться, що оновлюється саме, — а потім потренуйте VLOOKUP.</p>
+  </header>
+  <nav id="nav"><a href="#rozklad">1. Куди це записати?</a><a href="#zvyazky">2. Простеж зв’язок</a><a href="#vl0">3. Тренажер VLOOKUP</a></nav>
+
+  <main id="view"></main>
+</div>
+<script>
+"use strict";
+const LAYERS = ['Довідники', 'Журнал', 'Розрахунки', 'Дашборд'];
+const ITEMS = [
+  ['Назва команди «Сови» і її логотип 🦉', 0, 'Це те, що «буває» — список команд складають один раз і на нього посилаються всі інші аркуші.'],
+  ['Дата уроку: 12.11', 0, 'Дати уроків — довідник. Перенесли урок — змінили дату лише тут.'],
+  ['Яка медалька за 3-тє місце 🥉', 0, 'Правило «місце → медалька» — довідник медальок.'],
+  ['Андрій грає в команді «Дельфіни»', 1, 'Це факт, який вносимо, — обираємо команду зі спадного списку в журналі.'],
+  ['Оцінка Софії за 05.11 — 10', 1, 'Оцінка — подія, яка «сталася». Її вносимо в журнал вручну.'],
+  ['Максим не мав оцінки 17.09', 1, 'Пропуск — це порожня клітинка в журналі. Нічого рахувати не треба.'],
+  ['Середній бал Анни', 2, 'Середній рахує формула AVERAGE — це розрахунок, вручну його не вписуємо.'],
+  ['Скільки учнів у команді «Сови»', 2, 'COUNTIF рахує це з даних журналу — розрахунок.'],
+  ['Місце команди «Лиси»', 2, 'RANK визначає місце за середнім — розрахунок.'],
+  ['Діаграма середніх балів команд', 3, 'Діаграма показує результати розрахунків — це вітрина.'],
+  ['Команда-лідер великими літерами', 3, 'Головний показник для того, хто дивиться, — дашборд.'],
+  ['Висновок: «Дельфінам потрібна підтримка»', 3, 'Висновок для читача — на вітрині, поруч із діаграмою.'],
+];
+let ans = {}; try { ans = JSON.parse(localStorage.getItem('4ark-ans') || '{}') || {}; } catch (e) { ans = {}; }
+const saveAns = () => { try { localStorage.setItem('4ark-ans', JSON.stringify(ans)); } catch (e) {} };
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const view = document.getElementById('view');
+
+function rozklad() {
+  const done = Object.keys(ans).length, ok = Object.entries(ans).filter(([k, v]) => ITEMS[k][1] === v).length;
+  view.innerHTML = `<section class="card"><h2>1. Куди це записати?</h2>
+    <p>Для кожної картки оберіть аркуш, де вона «живе».</p><div class="legend4">    <div class="lay L1"><b>Довідники</b><small>що «буває»: команди, медальки, дати</small></div>    <div class="lay L2"><b>Журнал</b><small>що «сталося»: тільки внесення даних</small></div>    <div class="lay L3"><b>Розрахунки</b><small>що з цього випливає: тільки формули</small></div>    <div class="lay L4"><b>Дашборд</b><small>що показуємо: тільки посилання</small></div>  </div>
+    <div class="row"><span class="score">${ok} з ${ITEMS.length}</span><span class="note">${done < ITEMS.length ? `розкладено ${done} карток` : ok === ITEMS.length ? 'усе правильно — переходьте до вправи 2' : 'перегляньте червоні картки'}</span>${done ? '<button class="ghost" id="rs" type="button">Почати заново</button>' : ''}</div>
+    <div class="items">${ITEMS.map((it, k) => { const a = ans[k]; const st = a == null ? '' : a === it[1] ? 'ok' : 'no';
+      return `<div class="item ${st}"><span class="t">${esc(it[0])}</span><div class="choices">${LAYERS.map((L, j) => `<button type="button" class="c${j + 1} ${a === j || (a != null && j === it[1]) ? 'pick' : ''}" data-k="${k}" data-j="${j}" ${a != null ? 'disabled' : ''}>${L}</button>`).join('')}</div>${a != null ? `<span class="why">${a === it[1] ? '✓ ' : '✗ Правильно: ' + LAYERS[it[1]] + '. '}${esc(it[2])}</span>` : ''}</div>`; }).join('')}</div></section>`;
+  view.querySelectorAll('.choices button').forEach(b => b.addEventListener('click', () => { ans[b.dataset.k] = +b.dataset.j; saveAns(); rozklad(); }));
+  const rs = view.querySelector('#rs'); if (rs) rs.addEventListener('click', () => { ans = {}; saveAns(); rozklad(); });
+}
+
+// ---------- міні-модель ----------
+const LOGOS = ['🦊', '🦉', '🦁', '🐺', '🐝', '🐬', '🐻', '⚡'];
+const START = () => ({
+  teams: [['Лиси', '🦊'], ['Сови', '🦉'], ['Леви', '🦁']],
+  medals: ['🥇', '🥈', '🥉'],
+  dates: ['05.11', '12.11', '19.11', '26.11'],
+  studs: [['Андрій', 'Лиси', [8, 7, null, 9]], ['Софія', 'Лиси', [10, 9, 10, 11]], ['Максим', 'Сови', [7, 8, 8, null]], ['Анна', 'Сови', [9, 10, 9, 10]], ['Олена', 'Леви', [6, 9, 8, 7]], ['Тарас', 'Леви', [11, 10, 12, 11]]],
+});
+let M = START(), prev = null, missions = { logo: false, grade: false, move: false };
+const avg = a => { const v = a.filter(x => x != null); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length * 10) / 10 : null; };
+const fmt = x => x == null ? '' : String(x).replace('.', ',');
+function calc() {
+  const logo = t => (M.teams.find(x => x[0] === t) || [, ''])[1];
+  const S = M.studs.map(([n, t, g]) => ({ n, t, logo: logo(t), cnt: g.filter(x => x != null).length, avg: avg(g) }));
+  const T = M.teams.map(([t, l]) => { const ss = S.filter(s => s.t === t && s.avg != null); return { t, l, cnt: S.filter(s => s.t === t).length, avg: ss.length ? Math.round(ss.reduce((a, s) => a + s.avg, 0) / ss.length * 100) / 100 : null }; });
+  T.forEach(x => { x.place = x.avg == null ? null : 1 + T.filter(y => y.avg != null && y.avg > x.avg).length; x.medal = x.place ? M.medals[x.place - 1] : ''; });
+  const sorted = [...T].filter(x => x.avg != null).sort((a, b) => b.avg - a.avg);
+  const all = S.filter(s => s.avg != null);
+  return { S, T, sorted, cls: all.length ? Math.round(all.reduce((a, s) => a + s.avg, 0) / all.length * 10) / 10 : null, lead: sorted[0] ? sorted[0].t + ' ' + sorted[0].l : '—', grades: S.reduce((a, s) => a + s.cnt, 0) };
+}
+function cellsOf(R) { // плоска мапа «адреса → значення» для підсвічування змін
+  const m = {};
+  R.S.forEach((s, i) => { m['r-s' + i + '-logo'] = s.logo; m['r-s' + i + '-cnt'] = s.cnt; m['r-s' + i + '-avg'] = s.avg; });
+  R.T.forEach((x, i) => { m['r-t' + i + '-l'] = x.l; m['r-t' + i + '-cnt'] = x.cnt; m['r-t' + i + '-avg'] = x.avg; m['r-t' + i + '-place'] = x.place; m['r-t' + i + '-medal'] = x.medal; });
+  m['d-cls'] = R.cls; m['d-lead'] = R.lead; m['d-grades'] = R.grades;
+  R.sorted.forEach((x, i) => { m['d-r' + i] = x.l + x.t + x.avg + x.medal; });
+  return m;
+}
+function zvyazky(changed) {
+  const R = calc(), now = cellsOf(R);
+  const diff = prev ? [...new Set([...Object.keys(now), ...Object.keys(prev)])].filter(k => String(now[k]) !== String(prev[k])) : [];
+  const r3 = diff.filter(k => k.startsWith('r-')).length, d4 = diff.filter(k => k.startsWith('d-')).length;
+  const fl = k => diff.includes(k) ? ' flash' : '';
+  const known = new Set(M.teams.map(t => t[0])); const lost = M.studs.filter(st => !known.has(st[1])).map(st => st[0]);
+  view.innerHTML = `<section class="card"><h2>2. Простеж зв’язок</h2>
+    <p>Змінюйте лише <b>Довідники</b> і <b>Журнал</b> — решта перерахується сама. Жовтим спалахують клітинки, які щойно оновилися.</p>
+    <div class="log" aria-live="polite">${changed ? `${esc(changed)} → оновилося <b>${r3}</b> клітинок у «Розрахунках» і <b>${d4}</b> на «Дашборді».` : 'Почніть з будь-якої зміни в Довідниках або Журналі.'}${lost.length ? `<br><span style="color:var(--bad)">У журналі в ${lost.length === 1 ? 'учня' : 'учнів'} ${esc(lost.join(', '))} записано стару назву команди — її вже немає в довіднику, тому логотип і розрахунки для них «загубилися». Оберіть нову назву в журналі зі списку. Ось чому назви в довіднику краще не змінювати, коли журнал уже заповнено.</span>` : ''}</div>
+    <div class="missions">
+      ${[['logo', 'Змініть логотип або назву будь-якої команди в Довідниках. Що оновилося, а що — ні?'], ['grade', 'Андрій пропустив урок 19.11. Поставте йому 12. Хто тепер лідер?'], ['move', 'Переведіть Тараса в іншу команду. Що сталося з місцями?']].map(([k, t]) => `<div class="mis ${missions[k] ? 'done' : ''}"><span class="ck">${missions[k] ? '✓' : ''}</span><span>${t}</span></div>`).join('')}
+    </div>
+    <div class="model">
+      <div class="sheet S1"><h3>1 · Довідники</h3><span class="tagline">що буває — змінюйте</span>
+        <div class="tw"><table><tr><th>Команда</th><th>Логотип</th></tr>${M.teams.map(([t, l], i) => `<tr><td><input type="text" data-tname="${i}" value="${esc(t)}" aria-label="Назва команди ${i + 1}" style="text-align:left;min-width:90px"></td><td><select data-logo="${i}" aria-label="Логотип ${t}">${LOGOS.map(x => `<option ${x === l ? 'selected' : ''}>${x}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
+        <div class="tw"><table><tr><th>Місце</th><th>1</th><th>2</th><th>3</th></tr><tr><td class="l">Медалька</td>${M.medals.map(m => `<td>${m}</td>`).join('')}</tr></table></div>
+      </div>
+      <div class="sheet S2"><h3>2 · Журнал</h3><span class="tagline">що сталося — вносимо, без формул</span>
+        <div class="tw"><table><tr><th>Учень</th><th>Команда</th>${M.dates.map(d => `<th>${d}</th>`).join('')}</tr>
+        ${M.studs.map(([n, t, g], i) => `<tr><td class="l">${n}</td><td class="${known.has(t) ? '' : 'stale'}"><select data-team="${i}" aria-label="Команда ${n}">${known.has(t) ? '' : `<option selected>${esc(t)} — немає в довіднику</option>`}${M.teams.map(([tt]) => `<option ${tt === t ? 'selected' : ''}>${esc(tt)}</option>`).join('')}</select></td>${g.map((x, k) => `<td><input inputmode="numeric" data-g="${i}-${k}" value="${x == null ? '' : x}" aria-label="${n}, ${M.dates[k]}"></td>`).join('')}</tr>`).join('')}</table></div>
+      </div>
+      <div class="sheet S3"><h3>3 · Розрахунки</h3><span class="tagline">лише формули — тут нічого не вводимо</span>
+        <div class="tw"><table><tr><th>Учень</th><th>Лого</th><th>Оцінок</th><th>Середній</th></tr>${R.S.map((s, i) => `<tr><td class="l">${s.n}</td><td class="calc${fl('r-s' + i + '-logo')}">${s.logo}</td><td class="calc${fl('r-s' + i + '-cnt')}">${s.cnt}</td><td class="calc${fl('r-s' + i + '-avg')}">${fmt(s.avg)}</td></tr>`).join('')}</table></div>
+        <div class="tw"><table><tr><th>Команда</th><th>Лого</th><th>Учнів</th><th>Середній</th><th>Місце</th><th>Медалька</th></tr>${R.T.map((x, i) => `<tr><td class="l">${x.t}</td><td class="calc${fl('r-t' + i + '-l')}">${x.l}</td><td class="calc${fl('r-t' + i + '-cnt')}">${x.cnt}</td><td class="calc${fl('r-t' + i + '-avg')}">${fmt(x.avg)}</td><td class="calc${fl('r-t' + i + '-place')}">${x.place ?? ''}</td><td class="calc${fl('r-t' + i + '-medal')}">${x.medal}</td></tr>`).join('')}</table></div>
+      </div>
+      <div class="sheet S4"><h3>4 · Дашборд</h3><span class="tagline">вітрина — лише посилання</span>
+        <div class="tiles"><div class="tile${fl('d-cls')}"><div class="k">Середній бал класу</div><div class="v">${fmt(R.cls)}</div></div><div class="tile${fl('d-lead')}"><div class="k">Команда-лідер</div><div class="v">${esc(R.lead)}</div></div></div>
+        <div class="tw"><table><tr><th>Місце</th><th>Команда</th><th>Середній</th><th>Медалька</th></tr>${R.sorted.map((x, i) => `<tr><td class="out${fl('d-r' + i)}">${x.place}</td><td class="out l${fl('d-r' + i)}">${x.l} ${x.t}</td><td class="out${fl('d-r' + i)}">${fmt(x.avg)}</td><td class="out${fl('d-r' + i)}">${x.medal}</td></tr>`).join('')}</table></div>
+        <div class="bars">${R.sorted.map(x => `<div class="bar"><span>${x.l} ${x.t}</span><span><i style="width:${(x.avg / 12 * 100).toFixed(1)}%"></i></span><span>${fmt(x.avg)}</span></div>`).join('')}</div>
+      </div>
+    </div>
+    <div class="row"><button class="ghost" type="button" id="reset">Повернути початкові дані</button><span class="note">Висновок: зміни вносимо в одному місці — у Довідниках або Журналі, а решта оновлюється сама. Назва команди в журналі — це текст, тому перейменування в довіднику її не змінює.</span></div>
+  </section>`;
+  prev = now;
+  view.querySelectorAll('[data-tname]').forEach(inp => inp.addEventListener('change', () => { const i = +inp.dataset.tname, v = inp.value.trim(); const old = M.teams[i][0];
+    if (!v || M.teams.some((t, k) => k !== i && t[0] === v)) { inp.value = old; return; }
+    M.teams[i][0] = v; missions.logo = true; zvyazky(`Команду «${old}» у довіднику перейменовано на «${v}»`); }));
+  view.querySelectorAll('[data-logo]').forEach(s => s.addEventListener('change', () => { M.teams[+s.dataset.logo][1] = s.value; missions.logo = true; zvyazky(`Логотип «${M.teams[+s.dataset.logo][0]}» змінено на ${s.value}`); }));
+  view.querySelectorAll('[data-team]').forEach(s => s.addEventListener('change', () => { const i = +s.dataset.team; M.studs[i][1] = s.value.replace(/ — немає в довіднику$/, ''); if (M.studs[i][0] === 'Тарас') missions.move = true; zvyazky(`${M.studs[i][0]} тепер у команді «${s.value}»`); }));
+  view.querySelectorAll('[data-g]').forEach(inp => inp.addEventListener('change', () => {
+    const [i, k] = inp.dataset.g.split('-').map(Number); let v = inp.value.trim();
+    let n = v === '' ? null : Math.round(Number(v.replace(',', '.')));
+    if (n != null && (isNaN(n) || n < 1 || n > 12)) { inp.value = M.studs[i][2][k] ?? ''; return; }
+    M.studs[i][2][k] = n;
+    if (M.studs[i][0] === 'Андрій' && k === 2 && n === 12) missions.grade = true;
+    zvyazky(`${M.studs[i][0]}, ${M.dates[k]}: ${n == null ? 'пропуск' : 'оцінка ' + n}`);
+  }));
+  view.querySelector('#reset').addEventListener('click', () => { M = START(); prev = null; missions = { logo: false, grade: false, move: false }; zvyazky(''); });
+}
+// ---------- вправа 3: тренажер VLOOKUP ----------
+
+// ---------- аркуші-довідники ----------
+const VTEAMS = [['Лиси', '🦊'], ['Вовки', '🐺'], ['Сови', '🦉'], ['Бджоли', '🐝'], ['Дельфіни', '🐬'], ['Леви', '🦁']];
+const MEDALS = [[1, '🥇'], [2, '🥈'], [3, '🥉'], [4, '🏅'], [5, '⭐'], [6, '💪']];
+const DATES = [[1, '03.09'], [2, '10.09'], [3, '17.09'], [4, '24.09'], [5, '01.10'], [6, '08.10'], [7, '15.10'], [8, '22.10'], [9, '05.11'], [10, '12.11'], [11, '19.11'], [12, '26.11']];
+const CAPT = [['Лиси', '🦊', 'Софія'], ['Вовки', '🐺', 'Тарас'], ['Сови', '🦉', 'Марія'], ['Бджоли', '🐝', 'Максим'], ['Дельфіни', '🐬', 'Анна'], ['Леви', '🦁', 'Остап']];
+const CALC = [['Лиси', '🦊', 4, 9.2, 2, '🥈'], ['Вовки', '🐺', 4, 7.7, 5, '⭐'], ['Сови', '🦉', 4, 8.4, 4, '🏅'], ['Бджоли', '🐝', 4, 8.53, 3, '🥉'], ['Дельфіни', '🐬', 4, 7.45, 6, '💪'], ['Леви', '🦁', 4, 9.23, 1, '🥇']];
+const COL = c => String.fromCharCode(65 + c);
+// діапазон: {sheet, c0 (індекс першого стовпця), r0 (перший рядок), data}
+const RG = {
+  'Довідники!$A$3:$B$8': { name: 'Довідники', c0: 0, r0: 3, data: VTEAMS },
+  'Довідники!$D$3:$E$8': { name: 'Довідники', c0: 3, r0: 3, data: MEDALS },
+  'Довідники!$G$3:$H$14': { name: 'Довідники', c0: 6, r0: 3, data: DATES },
+  'Капітани!$A$3:$C$8': { name: 'Капітани', c0: 0, r0: 3, data: CAPT },
+  'Розрахунки!$H$3:$M$8': { name: 'Розрахунки', c0: 7, r0: 3, data: CALC },
+};
+const vfmt = v => typeof v === 'number' && !Number.isInteger(v) ? String(v).replace('.', ',') : String(v);
+function vlookup(val, rangeKey, col, exact, shift = 0) {
+  const r = RG[rangeKey]; const data = r.data.slice(shift);
+  if (col < 1) return { err: '#VALUE!' };
+  if (col > r.data[0].length) return { err: '#REF!', why: `у діапазоні лише ${r.data[0].length} стовпці` };
+  if (!exact) return { err: 'TRUE', why: 'приблизний пошук' };
+  const i = data.findIndex(row => String(row[0]) === String(val));
+  if (i < 0) return { err: '#N/A', why: `значення «${val}» немає в першому стовпці діапазону` };
+  return { v: data[i][col - 1], row: i + shift };
+}
+// ---------- рівні ----------
+const LV = [
+  { t: 'build', title: 'Логотип команди', story: 'Який логотип у команди Андрія?',
+    target: { cols: ['A', 'B', 'C'], heads: ['Учень', 'Команда', 'Лого'], cells: { A: 'Андрій Г.', B: 'Дельфіни' }, key: 'B', out: 'C' },
+    want: '🐬', show: 'Довідники!$A$3:$B$8', hint: 'Шукаємо назву команди (B3). Логотип у довіднику команд — у 2-му стовпці.' },
+  { t: 'build', title: 'Капітан команди', story: 'Хто капітан команди Івана? Довідник «Капітани» має три стовпці.',
+    target: { cols: ['A', 'B', 'C', 'D'], heads: ['Учень', 'Команда', 'Лого', 'Капітан'], cells: { A: 'Іван Д.', B: 'Вовки', C: '🐺' }, key: 'B', out: 'D' },
+    want: 'Тарас', show: 'Капітани!$A$3:$C$8', hint: 'Капітан — у 3-му стовпці діапазону «Капітани».' },
+  { t: 'build', title: 'Медалька команди учня', story: 'Яка медалька в команди Марії? Шукаємо в таблиці команд H3:M8.',
+    target: { cols: ['A', 'B', '…', 'F'], heads: ['Учень', 'Команда', '', 'Медалька'], cells: { A: 'Марія П.', B: 'Сови' }, key: 'B', out: 'F' },
+    want: '🏅', show: 'Розрахунки!$H$3:$M$8', hint: 'Номер стовпця рахуємо від першого стовпця діапазону: H — це 1, I — 2… Медалька — у стовпці M.' },
+];
+LV.push({ t: 'trap', title: 'Пастка: «Ведмеді» і TRUE', story: 'Олегові вписали команду «Ведмеді», якої немає в довіднику. Довідник відсортовано за абеткою, а у формулі замість FALSE — TRUE. Що з’явиться в C3?' });
+LV.forEach(l => { if (!l.target) return; l.vals = {}; Object.entries(l.target.cells).forEach(([c, v]) => l.vals[c + '3'] = v); });
+const WHAT = ['A3', 'B3', 'C3', 'H3', 'L3', 'A20'];
+const WHERE = Object.keys(RG);
+let VST = {}; try { VST = JSON.parse(localStorage.getItem('vl-st2') || '{}') || {}; } catch (e) { VST = {}; }
+const vsave = () => { try { localStorage.setItem('vl-st2', JSON.stringify(VST)); } catch (e) {} };
+
+
+
+function sheetHTML(key, hl) { // hl: {row (індекс у data), col (1..)}
+  const r = RG[key], w = r.data[0].length;
+  const heads = { 'Довідники!$A$3:$B$8': ['Команда', 'Логотип'], 'Довідники!$D$3:$E$8': ['Місце', 'Медалька'], 'Довідники!$G$3:$H$14': ['№', 'Дата'], 'Капітани!$A$3:$C$8': ['Команда', 'Логотип', 'Капітан'], 'Розрахунки!$H$3:$M$8': ['Команда', 'Лого', 'Учнів', 'Сер.', 'Місце', 'Медаль'] }[key];
+  let h = `<div class="sheetname"><span class="bd b2">2</span> ${r.name}, ${esc(key.split('!')[1].replace(/\$/g, ''))}</div><div class="tw"><table class="sh"><tr><th></th>${heads.map((_, j) => `<th>${COL(r.c0 + j)}</th>`).join('')}</tr>`;
+  h += `<tr><th class="cnl"><span class="bd b3">3</span></th>${heads.map((_, j) => `<th class="cn">${j + 1}</th>`).join('')}</tr>`;
+  h += `<tr><td class="rn">${r.r0 - 1}</td>${heads.map(x => `<td><b>${x}</b></td>`).join('')}</tr>`;
+  r.data.forEach((row, i) => {
+    h += `<tr class="${hl && hl.row === i ? 'match' : ''}"><td class="rn">${r.r0 + i}</td>${row.map((v, j) => `<td class="inr ${j === 0 ? 'first l c1' : ''} ${hl && hl.col === j + 1 && hl.row !== i ? 'col' : ''} ${hl && hl.row === i && hl.col === j + 1 ? 'hit' : ''}">${esc(vfmt(v))}</td>`).join('')}</tr>`;
+  });
+  return h + '</table></div>';
+}
+function renderNav(cur) { const nav = document.getElementById('vlnav'); if (!nav) return; nav.innerHTML = `<a href="#vl0" ${cur === -1 ? 'aria-current="page"' : ''} title="Як працює VLOOKUP">0 · як це працює</a>` + LV.map((l, k) => `<a href="#vl${k + 1}" class="${VST[k] && VST[k].ok ? 'done' : ''}" ${cur === k ? 'aria-current="page"' : ''} title="${esc(l.title)}">${k + 1}</a>`).join(''); }
+function vlevel(k) {
+  const lv = LV[k], S = VST[k] = VST[k] || {};
+  if (lv.t === 'trap') return vtrap(k);
+  let side = `<h2>${esc(lv.title)}</h2><p>${esc(lv.story)}</p>`;
+  let main = '', hl = null, showKey = (S.sel && S.sel.where) || lv.show || lv.look[1];
+  if (lv.t === 'build') {
+    const sel = S.sel || { what: '', where: '', col: '', m: '' };
+    const T = lv.target, res = S.ok ? lv.want : '?';
+    side += `<div class="sheetname">Розрахунки</div><div class="tw"><table class="sh tg"><tr><th></th>${T.cols.map(c => `<th>${c}</th>`).join('')}</tr>
+      <tr><td class="rn">2</td>${T.heads.map(x => `<td><b>${esc(x)}</b></td>`).join('')}</tr>
+      <tr><td class="rn">3</td>${T.cols.map(c => c === '…' ? '<td class="gap">…</td>' : c === T.out ? `<td class="tgt">${esc(res)}</td>` : `<td class="${c === T.key ? 'k1' : ''}">${esc(T.cells[c] || '')}</td>`).join('')}</tr></table></div>`;
+    const op = (name, arr, cur) => `<select data-s="${name}"><option value="">— оберіть —</option>${arr.map(v => `<option ${String(v) === String(cur) ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
+    const f = `=VLOOKUP(${sel.what || '?'};${sel.where || '?'};${sel.col || '?'};${sel.m || '?'})`;
+    side += `<div class="slots">
+      <div class="slot"><label><span class="bd b1">1</span> Що шукаємо</label>${op('what', lv.target.cols.filter(c => c !== '…' && c !== lv.target.out).map(c => c + '3'), sel.what)}</div>
+      <div class="slot"><label><span class="bd b2">2</span> Де шукаємо</label>${op('where', WHERE, sel.where)}</div>
+      <div class="slot"><label><span class="bd b3">3</span> Який стовпець</label>${op('col', [1, 2, 3, 4, 5, 6], sel.col)}</div>
+      <div class="slot"><label><span class="bd b4">4</span> Збіг</label>${op('m', ['FALSE', 'TRUE'], sel.m)}</div></div>
+      <div class="code">${esc(f)}</div>
+      <div class="row"><button class="primary" type="button" id="chk" ${sel.what && sel.where && sel.col && sel.m ? '' : 'disabled'}>Перевірити</button><button class="ghost" type="button" id="hint">Підказка</button></div>
+      ${S.hint ? `<p class="note">${esc(lv.hint)}</p>` : ''}`;
+    if (S.res) {
+      const r = S.res; showKey = sel.where;
+      if (r.row != null) hl = { row: r.row, col: +sel.col };
+      const ok = S.ok;
+      const msg = ok ? '' : r.err === 'TRUE' ? 'TRUE — приблизний пошук. Для назв завжди FALSE.' : r.err === '#N/A' ? `#N/A — ${esc(r.why)}.` : r.err === '#REF!' ? `#REF! — ${esc(r.why)}.` : `Треба «${esc(lv.want)}». Перевірте номер стовпця.`;
+      main += `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Правильно!' : 'Ще ні.'} Результат: <span class="res">${esc(r.err ? (r.err === 'TRUE' ? '?' : r.err) : vfmt(r.v))}</span>${msg ? `<p>${msg}</p>` : ''}</div>`;
+    }
+  } else {
+    side += `<div class="code">${esc(lv.f)}</div><div class="opts">${lv.opts.map((o, j) => `<label class="opt ${S.pick != null && j === lv.right ? 'right' : ''} ${S.pick === j && j !== lv.right ? 'wrong' : ''}"><input type="radio" name="p" value="${j}" ${S.pick === j ? 'checked' : ''} ${S.pick != null ? 'disabled' : ''}>${esc(o)}</label>`).join('')}</div>`;
+    if (S.pick != null) {
+      const [val, key, col, shift] = lv.look; const r = vlookup(val, key, col, true, shift || 0);
+      if (r.row != null) hl = { row: r.row, col };
+      main += `<div class="fb ${S.pick === lv.right ? 'ok' : 'no'}">${S.pick === lv.right ? 'Так!' : 'Ні.'} Результат: <span class="res">${esc(r.err || vfmt(r.v))}</span><p>${esc(lv.why)}</p></div>`;
+      if (shift) main += `<p class="note">Таблиця показує довідник A3:B8. Формула без $ у рядку 8 дивиться вже на A8:B13 — «Лиси» (рядок 3) туди не потрапляють.</p>`;
+    }
+  }
+  const done = S.ok || S.pick != null;
+  main = sheetHTML(showKey, hl) + main + (done ? `<div class="row">${k < LV.length - 1 ? `<button class="primary" type="button" id="next">Наступний рівень →</button>` : '<span class="fb ok">Усі рівні пройдено! VLOOKUP — у вас.</span>'}</div>` : '');
+  view.innerHTML = `<section class="card"><h2>3. Тренажер VLOOKUP</h2><p><b>Знайди значення в 1-му стовпці довідника — візьми з того ж рядка потрібний стовпець.</b></p><nav class="lv" id="vlnav"></nav><article class="vcard"><div class="side">${side}</div><div class="main">${main}</div></article></section>`;
+  renderNav(k);
+  view.querySelectorAll('select[data-s]').forEach(s => s.addEventListener('change', () => { S.sel = S.sel || {}; S.sel[s.dataset.s] = s.value; delete S.res; vsave(); vlevel(k); }));
+  const chk = view.querySelector('#chk'); if (chk) chk.addEventListener('click', () => { const s = S.sel; S.res = vlookup(lv.vals[s.what] ?? '', s.where, +s.col, s.m === 'FALSE'); S.ok = !S.res.err && String(S.res.v) === String(lv.want); vsave(); vlevel(k); renderNav(k); });
+  const hint = view.querySelector('#hint'); if (hint) hint.addEventListener('click', () => { S.hint = true; vsave(); vlevel(k); });
+  view.querySelectorAll('input[name=p]').forEach(r => r.addEventListener('change', () => { S.pick = +r.value; S.ok = S.pick === lv.right; vsave(); vlevel(k); renderNav(k); }));
+  const nx = view.querySelector('#next'); if (nx) nx.addEventListener('click', () => { location.hash = 'vl' + (k + 2); });
+}
+
+
+
+
+// ---------- рівень 4: пастка TRUE ----------
+const ABC = [['Бджоли', '🐝'], ['Вовки', '🐺'], ['Дельфіни', '🐬'], ['Леви', '🦁'], ['Лиси', '🦊'], ['Сови', '🦉']];
+const TOPTS = ['🐻', '🐝', '🐺', '#N/A'], TRIGHT = 1;
+let trapTimer = null;
+function vtrap(k) {
+  clearInterval(trapTimer);
+  const lv = LV[k], S = VST[k] = VST[k] || {};
+  const picked = S.pick != null, cmp = !!S.cmp;
+  const res = !picked ? '?' : cmp ? '#N/A' : '🐝';
+  const tgt = `<div class="sheetname">Розрахунки</div><div class="tw"><table class="sh tg"><tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+    <tr><td class="rn">2</td><td><b>Учень</b></td><td><b>Команда</b></td><td><b>Лого</b></td></tr>
+    <tr><td class="rn">3</td><td>Олег Т.</td><td class="k1">Ведмеді</td><td class="tgt ${picked && !cmp ? 'bad' : ''}">${res}</td></tr></table></div>`;
+  const f = `=VLOOKUP(<span class="fp p1 on">B3</span>;<span class="fp p2 on">Довідники!$A$3:$B$8</span>;<span class="fp p3 on">2</span>;<span class="fp ${cmp ? 'p4 on' : 'tr'}">${cmp ? 'FALSE' : 'TRUE'}</span>)`;
+  let side = `<h2>${esc(lv.title)}</h2><p>${esc(lv.story)}</p>${tgt}<div class="code big">${f}</div>`;
+  side += `<div class="opts">${TOPTS.map((o, j) => `<label class="opt ${picked && j === TRIGHT ? 'right' : ''} ${S.pick === j && j !== TRIGHT ? 'wrong' : ''}"><input type="radio" name="tp" value="${j}" ${S.pick === j ? 'checked' : ''} ${picked ? 'disabled' : ''}>${o}</label>`).join('')}</div>`;
+  const rows = ABC.map((t, i) => `<tr data-r="${i}"><td class="rn">${i + 3}</td><td class="first l inr">${t[0]}</td><td class="inr">${t[1]}</td></tr>`).join('');
+  let main = `<div class="sheetname"><span class="bd b2">2</span> Довідники, A3:B8 — за абеткою</div><div class="tw"><table class="sh rng" id="abc"><tr><th></th><th>A</th><th>B</th></tr><tr><td class="rn">2</td><td><b>Команда</b></td><td><b>Логотип</b></td></tr>${rows}</table></div>`;
+  main += `<div class="scanlog" id="slog" aria-live="polite"></div>`;
+  if (picked) {
+    main += cmp
+      ? `<div class="fb ok">З FALSE: <span class="res">#N/A</span><p>Точного збігу немає — і формула чесно про це каже. Помилку видно одразу, її легко знайти й виправити.</p></div>`
+      : `<div class="fb ${S.pick === TRIGHT ? 'ok' : 'no'}">${S.pick === TRIGHT ? 'Так!' : 'Ні.'} Результат: <span class="res">🐝</span><p>TRUE шукає не «те саме», а останнє значення, яке за абеткою не далі за «Ведмеді». «Бджоли» — ще до «Ведмедів», «Вовки» — уже після. Тож формула мовчки взяла рядок Бджіл. Помилки не видно — це й небезпечно.</p></div>`;
+    main += `<div class="row">${cmp ? '<button class="ghost" type="button" id="tcmp">← Знову з TRUE</button>' : '<button class="primary" type="button" id="tcmp">А якщо FALSE? →</button>'}</div>`;
+    if (cmp) main += `<div class="fb ok">Висновок: <b>для назв, кодів і номерів завжди пишемо FALSE.</b><p>Якщо четвертий аргумент не написати, таблиця вважає, що там TRUE.</p></div><div class="row"><span class="fb ok">Усі рівні пройдено! VLOOKUP — у вас.</span></div>`;
+  }
+  view.innerHTML = `<section class="card"><h2>3. Тренажер VLOOKUP</h2><p><b>Знайди значення в 1-му стовпці довідника — візьми з того ж рядка потрібний стовпець.</b></p><nav class="lv" id="vlnav"></nav><article class="vcard"><div class="side">${side}</div><div class="main">${main}</div></article></section>`;
+  renderNav(k);
+  view.querySelectorAll('input[name=tp]').forEach(r => r.addEventListener('change', () => { S.pick = +r.value; S.ok = true; vsave(); vtrap(k); renderNav(k); }));
+  const tc = view.querySelector('#tcmp'); if (tc) tc.addEventListener('click', () => { S.cmp = !S.cmp; vsave(); vtrap(k); });
+  if (picked) { // анімація перебору
+    const trs = [...view.querySelectorAll('#abc tr[data-r]')], log = view.querySelector('#slog');
+    const steps = cmp
+      ? ABC.map((t, i) => [i, 'no', `«${t[0]}» ≠ «Ведмеді»`]).concat([[-1, 'end', 'Точного збігу немає → #N/A']])
+      : [[0, 'ok', '«Бджоли» — до «Ведмедів» за абеткою: запам’ятали, йдемо далі'], [1, 'stop', '«Вовки» — вже після «Ведмедів»: зупинка'], [0, 'take', 'Беремо останній підхожий рядок — Бджоли → 🐝']];
+    const apply = n => { trs.forEach(tr => tr.classList.remove('scan', 'match', 'nope'));
+      for (let q = 0; q <= n; q++) { const [ri, kind] = steps[q]; if (ri < 0) continue; const tr = trs[ri];
+        tr.classList.remove('scan', 'nope'); tr.classList.add(kind === 'take' ? 'match' : kind === 'stop' || kind === 'no' ? 'nope' : 'scan'); }
+      log.innerHTML = steps.slice(0, n + 1).map(x => `<div>${x[2]}</div>`).join('');
+      if (!cmp && n === steps.length - 1) { const c = trs[0].children[2]; c.classList.add('hit'); } };
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) apply(steps.length - 1); else { let n = 0; apply(0); trapTimer = setInterval(() => { n++; apply(n); if (n >= steps.length - 1) clearInterval(trapTimer); }, 900); }
+  }
+}
+// ---------- рівень 0: як працює VLOOKUP ----------
+const EXP = [
+  'Формула VLOOKUP має чотири частини. Розберімо їх на прикладі: який логотип у команди Андрія?',
+  '<b>1 — що шукаємо.</b> Значення з клітинки B3: «Дельфіни».',
+  '<b>2 — де шукаємо.</b> У таблиці-довіднику. Шукати будемо тільки в її першому стовпці.',
+  '<b>4 — точний збіг (FALSE).</b> VLOOKUP іде першим стовпцем зверху вниз, поки не знайде точно такий самий текст.',
+  '<b>3 — який стовпець узяти.</b> Стовпці рахуємо всередині довідника: 1 — Команда, 2 — Логотип. З того самого рядка беремо 2-й.',
+  'Результат з’являється там, де написана формула, — у C3. Протягнемо вниз — кожен рядок знайде логотип своєї команди.',
+];
+let expTimer = null;
+function vexplain(step) {
+  clearInterval(expTimer);
+  const part = (n, t) => `<span class="fp p${n} ${({ 1: [1], 2: [2], 3: [4], 4: [3], 5: [1, 2, 3, 4] })[step]?.includes(n) ? 'on' : ''}">${t}</span>`;
+  const formula = `=VLOOKUP(${part(1, 'B3')};${part(2, 'Довідники!$A$3:$B$8')};${part(3, '2')};${part(4, 'FALSE')})`;
+  const found = step >= 4 || step === 5, res = step >= 5 ? '🐬' : '?';
+  const tgt = `<div class="sheetname">Розрахунки</div><div class="tw"><table class="sh tg"><tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+    <tr><td class="rn">2</td><td><b>Учень</b></td><td><b>Команда</b></td><td><b>Лого</b></td></tr>
+    <tr><td class="rn">3</td><td>Андрій Г.</td><td class="${step >= 1 ? 'k1' : ''}">Дельфіни</td><td class="tgt">${res}</td></tr></table></div>`;
+  const rows = VTEAMS.map((t, i) => `<tr data-r="${i}" class="${step >= 4 && i === 4 ? 'match' : ''}"><td class="rn">${i + 3}</td><td class="first l ${step >= 2 ? 'inr' : ''}">${t[0]}</td><td class="${step >= 2 ? 'inr' : ''} ${step >= 4 && i === 4 ? 'hit' : ''}">${t[1]}</td></tr>`).join('');
+  const dov = `<div class="sheetname">${step >= 2 ? '<span class="bd b2">2</span> ' : ''}Довідники, A3:B8</div><div class="tw"><table class="sh ${step >= 2 ? 'rng' : ''}"><tr><th></th><th>A</th><th>B</th></tr>
+    ${step >= 4 ? '<tr><th class="cnl"><span class="bd b3">3</span></th><th class="cn">1</th><th class="cn">2</th></tr>' : ''}
+    <tr><td class="rn">2</td><td><b>Команда</b></td><td><b>Логотип</b></td></tr>${rows}</table></div>`;
+  view.innerHTML = `<section class="card"><h2>3. Тренажер VLOOKUP</h2><p><b>Знайди значення в 1-му стовпці довідника — візьми з того ж рядка потрібний стовпець.</b></p><nav class="lv" id="vlnav"></nav>
+    <article class="vcard"><div class="side"><h2>Як працює VLOOKUP</h2><div class="code big">${formula}</div>
+      <div class="expl">${EXP[step]}</div>
+      <div class="dots">${EXP.map((_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="row">${step > 0 ? '<button class="ghost" type="button" id="eb">← Назад</button>' : ''}${step < EXP.length - 1 ? '<button class="primary" type="button" id="en">Далі →</button>' : '<button class="primary" type="button" id="eg">До рівня 1 →</button>'}</div>
+      ${tgt}</div>
+    <div class="main">${dov}</div></article></section>`;
+  renderNav(-1);
+  const eb = view.querySelector('#eb'); if (eb) eb.addEventListener('click', () => vexplain(step - 1));
+  const en = view.querySelector('#en'); if (en) en.addEventListener('click', () => vexplain(step + 1));
+  const eg = view.querySelector('#eg'); if (eg) eg.addEventListener('click', () => { location.hash = 'vl1'; });
+  if (step === 3) { // анімація: перебір першого стовпця
+    const trs = [...view.querySelectorAll('tr[data-r]')]; let i = 0;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = k => trs.forEach((tr, j) => { tr.classList.toggle('scan', j === k && k < 4); tr.classList.toggle('match', j === 4 && k >= 4); });
+    if (reduce) show(4); else { show(0); expTimer = setInterval(() => { i++; show(i); if (i >= 4) clearInterval(expTimer); }, 650); }
+  }
+}
+function route() {
+  const h = location.hash.slice(1) || 'rozklad';
+  const vm = h.match(/^vl(\d+)$/); const sec = vm ? 'vl0' : h;
+  document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (vm) { if (+vm[1] === 0) vexplain(0); else vlevel(Math.min(LV.length, Math.max(1, +vm[1])) - 1); window.scrollTo(0, 0); return; }
+  if (h === 'zvyazky') { prev = null; zvyazky(''); } else rozklad();
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
