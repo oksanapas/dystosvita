@@ -160,6 +160,14 @@
   "nazva": "Дані від ШІ"
  },
  {
+  "url": "dash1.html",
+  "klas": [
+   10
+  ],
+  "tema": "",
+  "nazva": "Дашборд (ч1)"
+ },
+ {
   "url": "nmt.html",
   "klas": [
    10
