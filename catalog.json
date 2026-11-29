@@ -168,6 +168,14 @@
   "nazva": "Дашборд (ч1)"
  },
  {
+  "url": "dash2.html",
+  "klas": [
+   10
+  ],
+  "tema": "",
+  "nazva": "Дашборд (ч2)"
+ },
+ {
   "url": "nmt.html",
   "klas": [
    10
