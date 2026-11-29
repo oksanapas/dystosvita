@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест з інформатики</title>
+<script>
+  // Адреса веб-застосунку з «Розгорнути → Керувати розгортаннями» (закінчується на /exec)
+  var APP = 'https://script.google.com/macros/s/AKfycbxnJu7KMcliLDj8SnK-U1yldYJPWMlHp-KElGtqX5NgbSn16yxRED6OnPkT4fHrtuix/exec';
+  // Коротке посилання: …/t/?6-kr1  →  APP?test=6-kr1
+  var id = decodeURIComponent(location.search.replace(/^\?/, '').split('&')[0] || '').replace(/^test=/, '');
+  location.replace(APP + (id ? '?test=' + encodeURIComponent(id) : ''));
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;padding:24px">Відкриваю тест…</body>
+</html>
