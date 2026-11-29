@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Хто перемагає?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* Дві вправи: «Куди це записати?» (розкласти по аркушах) і «Простеж зв'язок» (жива міні-модель журналу) */
+:root{
+  --bg:#F6F5FC; --surface:#FFFFFF; --ink:#1E1A4A; --muted:#66638A; --line:#DCD9F0;
+  --indigo:#26215C; --lav:#9791E0; --tint:#EFEEFB; --amber:#F2A900; --amber-soft:#FFF4D1;
+  --l1:#2E8B57; --l2:#1F5F8B; --l3:#7A1F5C; --l4:#E08A3C;
+  --l1s:#E3F3EA; --l2s:#E3EEF7; --l3s:#F5E4EF; --l4s:#FCEBDD;
+  --ok:#2E7D4F; --ok-soft:#E3F3EA; --bad:#B8322A; --bad-soft:#FBE7E5; --flash:#FFE08A;
+  --btn-bg:#26215C; --btn-fg:#FFFFFF;
+  --row:#FFE08A; --colh:#D9D6F7; --hit:#F2A900; --code:#7A1F5C; --f-mono:"JetBrains Mono",Consolas,monospace; --grid:#ECEAF7;
+  --f-display:"Montserrat","Segoe UI",system-ui,sans-serif; --f-body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#110F27; --surface:#1B1838; --ink:#ECEAFB; --muted:#A5A2C9; --line:#332F5C;
+  --indigo:#C9C5FA; --lav:#8F89E6; --tint:#23204A; --amber:#F5B82E; --amber-soft:#3A3116;
+  --l1:#5CC08A; --l2:#6FB0E0; --l3:#E07FB8; --l4:#F0A35E;
+  --l1s:#173326; --l2s:#16283A; --l3s:#33182A; --l4s:#3A2716;
+  --ok:#6FD39A; --ok-soft:#173326; --bad:#FF8A80; --bad-soft:#3A1C1A; --flash:#6B5410;
+  --btn-bg:#8F89E6; --btn-fg:#110F27; --row:#5A4712; --colh:#3A3570; --hit:#F5B82E; --code:#F0A6D2; --grid:#262247; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110F27; --surface:#1B1838; --ink:#ECEAFB; --muted:#A5A2C9; --line:#332F5C;
+  --indigo:#C9C5FA; --lav:#8F89E6; --tint:#23204A; --amber:#F5B82E; --amber-soft:#3A3116;
+  --l1:#5CC08A; --l2:#6FB0E0; --l3:#E07FB8; --l4:#F0A35E;
+  --l1s:#173326; --l2s:#16283A; --l3s:#33182A; --l4s:#3A2716;
+  --ok:#6FD39A; --ok-soft:#173326; --bad:#FF8A80; --bad-soft:#3A1C1A; --flash:#6B5410;
+  --btn-bg:#8F89E6; --btn-fg:#110F27; --row:#5A4712; --colh:#3A3570; --hit:#F5B82E; --code:#F0A6D2; --grid:#262247; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:max(20px,env(safe-area-inset-top,0px)) max(40px,env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1;margin:4px 0 6px}
+h2{font-family:var(--f-display);font-size:21px;margin:0;text-wrap:balance}
+h3{font-family:var(--f-display);font-size:15px;margin:0;display:flex;gap:8px;align-items:center}
+p{margin:0}
+.lead{color:var(--muted);max-width:70ch}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:7px 13px;font-weight:800}
+nav a[aria-current="page"]{border-color:var(--indigo);background:var(--tint)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.legend4{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.lay{border-radius:12px;padding:10px 12px;border-left:6px solid}
+.lay b{font-family:var(--f-display)}
+.lay small{display:block;color:var(--muted);font-weight:700}
+.L1{border-color:var(--l1);background:var(--l1s)} .L2{border-color:var(--l2);background:var(--l2s)}
+.L3{border-color:var(--l3);background:var(--l3s)} .L4{border-color:var(--l4);background:var(--l4s)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.item{border:2px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.item .t{font-weight:800}
+.item.ok{border-color:var(--ok);background:var(--ok-soft)} .item.no{border-color:var(--bad);background:var(--bad-soft)}
+.choices{display:flex;flex-wrap:wrap;gap:5px}
+.choices button{font:700 13px var(--f-body);border-radius:8px;padding:4px 8px;cursor:pointer;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.choices button.c1{border-color:var(--l1)} .choices button.c2{border-color:var(--l2)} .choices button.c3{border-color:var(--l3)} .choices button.c4{border-color:var(--l4)}
+.choices button:disabled{opacity:.45;cursor:default}
+.choices button.pick{opacity:1;color:#fff}
+.choices button.pick.c1{background:var(--l1)} .choices button.pick.c2{background:var(--l2)} .choices button.pick.c3{background:var(--l3)} .choices button.pick.c4{background:var(--l4)}
+.why{font-size:14px;color:var(--muted)}
+.score{font-family:var(--f-display);font-weight:800;font-size:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button.primary{font:800 15px var(--f-body);border-radius:10px;padding:9px 14px;cursor:pointer;border:0;background:var(--btn-bg);color:var(--btn-fg)}
+button.ghost{font:700 14px var(--f-body);border-radius:10px;padding:7px 12px;cursor:pointer;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+/* модель */
+.model{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.model{grid-template-columns:1fr}}
+.sheet{border-radius:14px;padding:12px;border-top:6px solid;background:var(--surface);border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:8px}
+.sheet.S1{border-top-color:var(--l1)} .sheet.S2{border-top-color:var(--l2)} .sheet.S3{border-top-color:var(--l3)} .sheet.S4{border-top-color:var(--l4)}
+.sheet .tagline{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:var(--tint);font-size:12px;color:var(--muted)}
+td.l{text-align:left}
+td.calc{background:var(--l3s)}
+td.out{background:var(--l4s)}
+td input,td select{font:700 14px var(--f-body);width:100%;min-width:42px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);padding:2px 4px;text-align:center}
+td select{min-width:96px;text-align:left}
+.flash{animation:fl 1.6s ease-out}
+@keyframes fl{0%,40%{background:var(--flash);box-shadow:inset 0 0 0 2px var(--amber)}100%{}}
+td.stale{background:var(--bad-soft);color:var(--bad);font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--l4s);border-radius:10px;padding:8px 10px}
+.tile .k{font-size:12px;color:var(--muted);font-weight:800}
+.tile .v{font-family:var(--f-display);font-weight:800;font-size:22px}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:90px 1fr 44px;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.bar i{display:block;height:14px;border-radius:4px;background:var(--l4);transition:width .5s}
+.log{border:2px solid var(--amber);background:var(--amber-soft);border-radius:12px;padding:10px 12px;font-weight:700;min-height:48px}
+.missions{display:flex;flex-direction:column;gap:6px}
+.mis{display:flex;gap:8px;align-items:flex-start;font-weight:700}
+.mis .ck{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
+.mis.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.note{font-size:13px;color:var(--muted)}
+/* ---- вправа 3: тренажер VLOOKUP ---- */
+table.sh th,table.sh td{padding:4px 7px;min-width:0}
+table.sh td.k1{outline:3px solid var(--amber);outline-offset:-3px;font-weight:800;background:var(--amber-soft)}
+table.sh td.tgt{outline:3px dashed var(--l3);outline-offset:-3px;background:var(--l3s);font-weight:800;font-size:18px;min-width:70px}
+table.sh td.gap{color:var(--muted);border-style:dashed}
+table.sh th.cn{background:var(--l1s);color:var(--l1);font-weight:800}
+table.sh th.cnl{background:var(--l1s)}
+table.sh td.c1{box-shadow:inset 4px 0 0 var(--amber)}
+.bd{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 13px var(--f-display);color:#fff;vertical-align:middle}
+.b1{background:var(--amber);color:#1E1A4A} .b2{background:var(--lav)} .b3{background:var(--l1)} .b4{background:var(--muted)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.flow .chip{border-radius:8px;padding:3px 8px;border:2px solid}
+.flow .c1{border-color:var(--amber);background:var(--amber-soft)} .flow .c2{border-color:var(--lav)} .flow .c3{border-color:var(--l1)} .flow .c4{border-color:var(--l3);border-style:dashed;background:var(--l3s)}
+.flow .ar{color:var(--muted)}
+.sheetname .bd{margin-right:4px}
+.fp.tr{background:var(--bad-soft);outline:2px solid var(--bad);border-radius:5px;padding:1px 3px}
+table.sh td.tgt.bad{background:var(--bad-soft);outline-color:var(--bad)}
+table.sh tr.nope td:not(.rn){background:var(--bad-soft);color:var(--muted)}
+.scanlog{display:flex;flex-direction:column;gap:2px;font-size:14px;font-weight:700;min-height:20px}
+.code.big{font-size:16px;white-space:normal;word-break:break-all}
+.fp{border-radius:5px;padding:1px 3px;transition:background .3s}
+.fp.on.p1{background:var(--amber-soft);outline:2px solid var(--amber)} .fp.on.p2{background:var(--tint);outline:2px solid var(--lav)}
+.fp.on.p3{background:var(--l1s);outline:2px solid var(--l1)} .fp.on.p4{background:var(--tint);outline:2px solid var(--muted)}
+.expl{font-size:17px;min-height:78px}
+.dots{display:flex;gap:6px} .dots span{width:9px;height:9px;border-radius:50%;background:var(--line)} .dots span.on{background:var(--indigo)}
+table.sh.rng{outline:3px solid var(--lav);outline-offset:-1px}
+table.sh tr.scan td:not(.rn){background:var(--amber-soft)}
+table.sh tr.scan td.first{outline:2px solid var(--amber);outline-offset:-2px}
+nav.lv a{min-width:42px;text-align:center;padding:5px 9px}
+nav.lv a.done{border-color:var(--ok)} nav.lv a.done::after{content:" ✓";color:var(--ok)}
+.vcard{border:1px solid var(--line)}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 26px}
+.vcard.vtiles{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}
+@media (min-width:861px){.vcard.vtiles .side{position:sticky;top:12px;align-self:start}}
+.vtiles .tile2{display:flex;flex-direction:column;gap:6px;align-items:stretch}.vtiles .tile2 label{text-align:left}.vtiles .slots{display:flex;flex-direction:column;gap:12px}
+@media (max-width:860px){.vcard,.vcard.vtiles{grid-template-columns:1fr}}
+.vcard .side,.vcard .main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tag{align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--btn-fg);background:var(--btn-bg);border-radius:6px;padding:3px 9px}
+.task{background:var(--tint);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.code{font-family:var(--f-mono);font-weight:700;color:var(--code);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap;font-size:15px}
+.slots{display:flex;flex-direction:column;gap:8px}
+.slot{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center}
+@media (max-width:480px){.slot{grid-template-columns:1fr}}
+.slot label{font-weight:800;font-size:14px}
+.slot label small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+select{font:700 15px var(--f-mono);border:2px solid var(--line);border-radius:8px;padding:5px 8px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;font-weight:700}
+.opt input{accent-color:var(--indigo)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)} .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+
+
+
+.fb{border-radius:12px;padding:10px 12px;font-weight:700}
+.fb.ok{background:var(--ok-soft);color:var(--ok);border:2px solid var(--ok)} .fb.no{background:var(--bad-soft);color:var(--bad);border:2px solid var(--bad)}
+.fb p{color:var(--ink);font-weight:600;margin-top:4px}
+.sheetname{font-weight:800;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.tw{overflow-x:auto}
+table.sh{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.sh th,table.sh td{border:1px solid var(--line);padding:4px 10px;text-align:center;white-space:nowrap;min-width:40px}
+table.sh th{background:var(--tint);color:var(--muted);font-size:12px}
+table.sh td.rn{background:var(--tint);color:var(--muted);font-size:12px;min-width:30px}
+table.sh td.l{text-align:left}
+table.sh td.inr{box-shadow:inset 0 0 0 9999px rgba(151,145,224,.12)}
+table.sh td.first{font-weight:800}
+table.sh tr.match td:not(.rn){background:var(--row)}
+table.sh td.col{background:var(--colh)}
+table.sh td.hit{background:var(--hit)!important;color:#1E1A4A;font-weight:800;outline:3px solid var(--hit)}
+.steps{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.steps div{display:flex;gap:8px}
+.steps b{font-family:var(--f-display);color:var(--amber)}
+.res{font-family:var(--f-display);font-weight:800;font-size:26px}
+
+.cellrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.cellrow span.c{font-family:var(--f-mono);font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.cellrow span.v{font-weight:800}
+
+@media (prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.bar i{transition:none}}
+
+/* ---- «Хто перемагає?» ---- */
+table.sh td.src1{background:var(--amber-soft);box-shadow:inset 0 0 0 2px var(--amber)}
+table.sh td.src2{background:var(--tint);box-shadow:inset 0 0 0 2px var(--lav)}
+table.sh td.src3{background:var(--l1s);box-shadow:inset 0 0 0 2px var(--l1)}
+table.sh td.src4{background:var(--tint);box-shadow:inset 0 0 0 2px var(--muted)}
+.cnum{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--l1);color:#fff;font:800 11px var(--f-display);vertical-align:1px;margin-left:3px}
+.code.big{word-break:normal;overflow-wrap:normal}
+.code.big .fp{white-space:nowrap}
+.vcard table.sh{font-size:13.5px}
+.vcard table.sh th,.vcard table.sh td{padding:4px 5px;white-space:normal}
+.vcard table.sh td.l{white-space:nowrap}
+.vcard table.sh td.gap{padding:4px 2px}
+table.sh tr.hitrow td:not(.rn){background:var(--amber-soft)}
+table.sh td.take{background:var(--l1s)!important;outline:2px solid var(--l1);outline-offset:-2px;font-weight:800}
+table.sh td.filled{background:var(--l3s);font-weight:800}
+table.sh td.dim{color:var(--muted)}
+.counter{font-family:var(--f-display);font-weight:800;font-size:20px;min-height:30px}
+.bars2{display:flex;flex-direction:column;gap:4px}
+.bars2 .b{display:grid;grid-template-columns:110px 1fr 50px;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.bars2 i{display:block;height:16px;border-radius:4px;background:var(--lav);transition:width .4s}
+.bars2 .b.me i{background:var(--amber)}
+.bars2 .b.me{color:var(--ink)}
+.srcmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.srcmap button{text-align:left;font:700 14px var(--f-body);border-radius:10px;padding:10px 12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.srcmap button[aria-pressed="true"]{border-color:var(--indigo);background:var(--tint)}
+.srcmap b{font-family:var(--f-display);display:block}
+.tile2{display:grid;grid-template-columns:160px minmax(0,1fr);gap:8px;align-items:center}
+@media (max-width:480px){.tile2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Командний журнал-дашборд · урок 11</div>
+    <h1>Хто перемагає?</h1>
+    <p class="lead">Перш ніж заповнювати таблиці «Команди» і «Дашборд», зберіть кожну формулу тут і подивіться, як вона рахує.</p>
+  </header>
+  <nav id="nav"></nav>
+  <main id="view"></main>
+  <p class="note">Формули — для Google Таблиць з українськими налаштуваннями (аргументи через «;»). Оцінки вигадані.</p>
+</div>
+<script>
+"use strict";
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const fmt = v => typeof v === 'number' ? String(Math.round(v * 100) / 100).replace('.', ',') : String(v);
+// ---- дані (як у вашій таблиці; команди — для прикладу) ----
+const J = [['Андрій Г.', 'Вовки', 10, 4.9], ['Софія Н.', 'Лиси', 10, 7.9], ['Максим Н.', 'Бджоли', 11, 9.2], ['Анна Д.', 'Сови', 10, 9.1], ['Дмитро С.', 'Сови', 7, 8.3],
+           ['Марія П.', 'Лиси', 12, 10.0], ['Олександр Н.', 'Дельфіни', 11, 8.9], ['Вікторія Н.', 'Бджоли', 11, 8.9], ['Назар Ш.', 'Вовки', 11, 6.6], ['Дарина К.', 'Леви', 9, 9.0]];
+const TEAMS = [['Лиси', '🦊'], ['Вовки', '🐺'], ['Сови', '🦉'], ['Бджоли', '🐝'], ['Дельфіни', '🐬'], ['Леви', '🦁']];
+const MED = ['🥇', '🥈', '🥉', '🏅', '⭐', '💪'];
+const LOGO = Object.fromEntries(TEAMS);
+const T = TEAMS.map(([t, l]) => { const m = J.filter(r => r[1] === t); return { t, l, n: m.length, avg: m.reduce((a, r) => a + r[3], 0) / m.length }; });
+T.forEach(x => { x.place = 1 + T.filter(y => y.avg > x.avg).length; x.medal = MED[x.place - 1]; });
+const ME = 0; // рядок 3 = Лиси
+// ---- журнал: показуємо A, B, (…), S, T ----
+function journal(hl = {}) {
+  return `<div class="sheetname">Журнал</div><div class="tw"><table class="sh"><tr><th></th><th>A</th><th>B</th><th>…</th><th>S</th><th>T</th></tr>
+  <tr><td class="rn">1</td><td><b>Учень</b></td><td><b>Команда</b></td><td class="gap">…</td><td><b>Оцінок</b></td><td><b>Середній</b></td></tr>
+  ${J.map((r, i) => `<tr data-r="${i}" class="${hl.rows && hl.rows.includes(i) ? 'hitrow' : ''}"><td class="rn">${i + 2}</td><td class="l ${hl.col === 'A' ? 'inr' : ''}">${r[0]}</td><td class="l ${hl.col === 'B' || hl.colB ? 'inr' : ''}">${r[1]}</td><td class="gap">…</td><td class="${hl.col === 'S' ? 'inr' : ''}">${r[2]}</td><td class="${hl.col === 'T' || hl.colT ? 'inr' : ''} ${hl.take && hl.rows && hl.rows.includes(i) ? 'take' : ''}">${fmt(r[3])}</td></tr>`).join('')}</table></div>`;
+}
+// ---- таблиця «Команди» ----
+const COLS = ['A', 'B', 'C', 'D', 'E', 'F'], HEADS = ['Команда', 'Лого', 'Учнів', 'Середній бал', 'Місце', 'Медалька'];
+function teams(o = {}) { // o.fill: скільки стовпців уже заповнено (2..6), o.target: стовпець з «?», o.res, o.key: стовпець-ключ, o.all: заповнити всю колонку target
+  const val = (x, c) => ({ A: x.t, B: x.l, C: x.n, D: fmt(x.avg), E: x.place, F: x.medal })[c];
+  return `<div class="sheetname">Команди</div><div class="tw"><table class="sh"><tr><th></th>${COLS.map(c => `<th>${c}</th>`).join('')}</tr>
+  <tr><td class="rn">2</td>${HEADS.map(h => `<td><b>${h}</b></td>`).join('')}</tr>
+  ${T.map((x, i) => `<tr><td class="rn">${i + 3}</td>${COLS.map((c, j) => {
+    if (c === o.target) { if (i === ME) return `<td class="tgt">${esc(o.res ?? '?')}</td>`; return `<td class="${o.all ? 'filled' : ''}">${o.all ? esc(val(x, c)) : ''}</td>`; }
+    if (j < (o.fill ?? 2)) return `<td class="${i === ME && (o.key || []).includes(c) ? 'k1' : ''} ${j === 0 ? 'l' : ''}">${esc(val(x, c))}</td>`;
+    return '<td></td>'; }).join('')}</tr>`).join('')}</table></div>`;
+}
+// ---- рівні ----
+const LV = [
+  { id: 'n', title: 'Учнів у команді', ask: 'Скільки учнів у команді «Лиси»?', cell: 'C3', fn: 'COUNTIF', target: 'C', fill: 2, key: ['A'],
+    slots: [['діапазон', 'де рахуємо', ['Журнал!$B$2:$B$11', 'Журнал!$A$2:$A$11', 'Журнал!$T$2:$T$11']], ['критерій', 'що рахуємо', ['A3', 'B3', 'C3']]],
+    right: ['Журнал!$B$2:$B$11', 'A3'], res: () => T[ME].n,
+    wrong: s => s[0] !== 'Журнал!$B$2:$B$11' ? 'Команди записані в стовпці B журналу.' : 'Назва команди — у клітинці A3.' },
+  { id: 'avg', title: 'Середній бал команди', ask: 'Який середній бал у «Лис»?', cell: 'D3', fn: 'AVERAGEIF', target: 'D', fill: 3, key: ['A'],
+    slots: [['діапазон умови', 'де шукаємо команду', ['Журнал!$B$2:$B$11', 'Журнал!$A$2:$A$11', 'Журнал!$T$2:$T$11']], ['критерій', 'яку команду', ['A3', 'B3', 'C3']], ['діапазон середнього', 'що усереднюємо', ['Журнал!$T$2:$T$11', 'Журнал!$S$2:$S$11', 'Журнал!$B$2:$B$11']]],
+    right: ['Журнал!$B$2:$B$11', 'A3', 'Журнал!$T$2:$T$11'], res: () => fmt(T[ME].avg),
+    wrong: s => s[0] !== 'Журнал!$B$2:$B$11' ? 'Команду шукаємо в стовпці B.' : s[1] !== 'A3' ? 'Назва команди — в A3.' : s[2] === 'Журнал!$S$2:$S$11' ? 'S — це кількість оцінок, а нам потрібен середній бал (T).' : 'Усереднюємо середні бали учнів — стовпець T.' },
+  { id: 'rank', title: 'Місце команди', ask: 'Яке місце в «Лис»?', cell: 'E3', fn: 'RANK', target: 'E', fill: 4, key: ['D'],
+    slots: [['число', 'чиє місце', ['D3', 'C3', 'A3']], ['діапазон', 'серед кого', ['$D$3:$D$8', 'D3:D8', '$C$3:$C$8']]],
+    right: ['D3', '$D$3:$D$8'], res: () => T[ME].place,
+    wrong: s => s[0] !== 'D3' ? 'Місце — за середнім балом (D3).' : s[1] === 'D3:D8' ? 'Без $ діапазон «поїде» вниз, коли протягнете: у рядку 4 буде D4:D9.' : 'Порівнюємо середні бали — стовпець D.' },
+  { id: 'med', title: 'Медалька за місце', ask: 'Яка медалька за місце «Лис»?', cell: 'F3', fn: 'VLOOKUP', target: 'F', fill: 5, key: ['E'],
+    slots: [['що шукаємо', 'місце', ['E3', 'A3', 'D3']], ['де шукаємо', 'довідник медальок', ['Довідники!$D$3:$E$8', 'Довідники!$A$3:$B$8']], ['стовпець', '', ['2', '1']], ['збіг', '', ['FALSE', 'TRUE']]],
+    right: ['E3', 'Довідники!$D$3:$E$8', '2', 'FALSE'], res: () => T[ME].medal,
+    wrong: s => s[0] !== 'E3' ? 'Медалька залежить від місця — E3.' : s[1] !== 'Довідники!$D$3:$E$8' ? 'Медальки — у довіднику D3:E8.' : s[2] !== '2' ? 'Стовпець 1 — це місце, медалька — у 2-му.' : 'Для точного пошуку — FALSE.' },
+  { id: 'sort', title: 'Рейтинг на дашборді', ask: 'Як вивести всі команди від найкращої?', cell: 'Дашборд!A9', fn: 'SORT', target: null,
+    slots: [['діапазон', 'що сортуємо', ['Команди!A3:F8', 'Команди!A2:F8', 'Команди!D3:D8']], ['стовпець', 'за яким', ['4', '1', '5']], ['порядок', '', ['FALSE', 'TRUE']]],
+    right: ['Команди!A3:F8', '4', 'FALSE'], res: () => 'рейтинг',
+    wrong: s => s[0] === 'Команди!A2:F8' ? 'Рядок 2 — заголовки: вони теж «посортуються» між командами.' : s[0] === 'Команди!D3:D8' ? 'Так посортуються лише числа, без назв команд.' : s[1] === '1' ? 'Стовпець 1 — назви: вийде абетка, а не рейтинг.' : s[1] === '5' ? 'Можна і за місцем (5), але тоді порядок TRUE. Тут сортуємо за середнім (4).' : 'FALSE — від більшого до меншого. TRUE поставить найслабших угорі.' },
+];
+let ST = {}; try { ST = JSON.parse(localStorage.getItem('hto-st') || '{}') || {}; } catch (e) { ST = {}; }
+const save = () => { try { localStorage.setItem('hto-st', JSON.stringify(ST)); } catch (e) {} };
+const view = document.getElementById('view'), nav = document.getElementById('nav');
+let timer = null, fresh = false;
+function renderNav(cur) {
+  nav.innerHTML = `<a href="#start" ${cur === 'start' ? 'aria-current="page"' : ''}>0 · звідки що береться</a>` + LV.map((l, k) => `<a href="#${l.id}" class="${ST[l.id] && ST[l.id].ok ? 'done' : ''}" ${cur === l.id ? 'aria-current="page"' : ''}>${k + 1} · ${l.fn}</a>`).join('') + `<a href="#tiles" ${cur === 'tiles' ? 'aria-current="page"' : ''}>6 · показники</a>`;
+}
+// ---- 0: звідки що береться ----
+const MAP = [['C', 'Учнів', 'рахуємо, скільки разів команда трапляється в Журналі, стовпець B', { col: 'B' }],
+  ['D', 'Середній бал', 'знаходимо учнів команди в стовпці B і усереднюємо їхні бали зі стовпця T', { colB: true, colT: true }],
+  ['E', 'Місце', 'порівнюємо середні бали команд між собою — тут же, у стовпці D', null],
+  ['F', 'Медалька', 'шукаємо місце в довіднику медальок', null]];
+function start(sel = 0) {
+  const m = MAP[sel];
+  const rows = m[3] && m[3].col === 'B' ? J.map((r, i) => r[1] === 'Лиси' ? i : -1).filter(i => i >= 0) : m[3] && m[3].colB ? J.map((r, i) => r[1] === 'Лиси' ? i : -1).filter(i => i >= 0) : [];
+  const right = sel === 3 ? `<div class="sheetname">Довідники</div><div class="tw"><table class="sh"><tr><th></th><th>D</th><th>E</th></tr><tr><td class="rn">2</td><td><b>Місце</b></td><td><b>Медалька</b></td></tr>${MED.map((x, i) => `<tr class="${i + 1 === T[ME].place ? 'hitrow' : ''}"><td class="rn">${i + 3}</td><td class="inr">${i + 1}</td><td class="inr">${x}</td></tr>`).join('')}</table></div>`
+    : sel === 2 ? teams({ fill: 4, target: 'E', key: ['D'] }) : journal({ ...(m[3] || {}), rows, take: sel === 1 });
+  view.innerHTML = `<section class="card"><h2>Звідки що береться</h2><p>Таблицю «Команди» заповнюємо зліва направо. Оберіть стовпець — побачите, звідки беруться дані (на прикладі «Лис»).</p>
+    <div class="srcmap">${MAP.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === sel}"><b>${x[0]} · ${x[1]}</b>${x[2]}</button>`).join('')}</div>
+    <div class="vcard"><div class="side">${teams({ fill: 2 + sel, target: m[0], key: sel < 2 ? ['A'] : sel === 2 ? ['D'] : ['E'] })}</div><div class="main">${right}</div></div>
+    <div class="row"><button class="primary" type="button" id="go">До формул →</button></div></section>`;
+  view.querySelectorAll('.srcmap button').forEach(b => b.addEventListener('click', () => start(+b.dataset.i)));
+  view.querySelector('#go').addEventListener('click', () => { location.hash = 'n'; });
+}
+// ---- рівні 1–5 ----
+function level(k) {
+  clearInterval(timer);
+  const lv = LV[k], S = ST[lv.id] = ST[lv.id] || { sel: [] };
+  const sel = S.sel, ready = lv.slots.every((_, i) => sel[i]);
+  const f = `=${lv.fn}(${lv.slots.map((_, i) => `<span class="fp p${(i % 4) + 1} on">${esc(sel[i] || '?')}</span>`).join(';\u200b')})`;
+  let side = `<h2>${esc(lv.title)}</h2><p>${esc(lv.ask)} Формула — у клітинці ${lv.cell}.</p><div class="code big">${f}</div>`;
+  side += lv.id === 'sort' ? dashTable(S.ok) : teams({ fill: lv.fill, target: lv.target, key: lv.key, res: S.ok ? lv.res() : '?', all: S.ok });
+  side += `<div class="slots">${lv.slots.map(([n, h, opts], i) => `<div class="slot"><label><span class="bd b${(i % 4) + 1}">${i + 1}</span> ${esc(n)}${h ? `<small>${esc(h)}</small>` : ''}</label><select data-i="${i}"><option value="">— оберіть —</option>${opts.map(o => `<option ${o === sel[i] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>
+    <div class="row"><button class="primary" type="button" id="chk" ${ready ? '' : 'disabled'}>Перевірити</button></div>`;
+  let main = '';
+  if (lv.id === 'n' || lv.id === 'avg') main = journal({ col: 'B', colT: lv.id === 'avg' }) + `<div class="counter" id="cnt"></div>`;
+  else if (lv.id === 'rank') main = `<div class="sheetname">Середні бали команд (стовпець D)</div><div class="bars2" id="bars">${T.map(x => `<div class="b ${x.t === 'Лиси' ? 'me' : ''}"><span>${x.l} ${x.t}</span><span><i style="width:${(x.avg / 12 * 100).toFixed(1)}%"></i></span><span>${fmt(x.avg)}</span></div>`).join('')}</div><div class="counter" id="cnt"></div>`;
+  else if (lv.id === 'med') main = `<div class="sheetname"><span class="bd b2">2</span> Довідники, D3:E8</div><div class="tw"><table class="sh" id="dov"><tr><th></th><th>D <span class="cnum">1</span></th><th>E <span class="cnum">2</span></th></tr><tr><td class="rn">2</td><td><b>Місце</b></td><td><b>Медалька</b></td></tr>${MED.map((x, i) => `<tr data-r="${i}"><td class="rn">${i + 3}</td><td class="inr first">${i + 1}</td><td class="inr">${x}</td></tr>`).join('')}</table></div>`;
+  else main = teams({ fill: 6 });
+  if (S.res != null) main += `<div class="fb ${S.ok ? 'ok' : 'no'}">${S.ok ? 'Правильно!' : 'Ще ні.'}${S.ok ? '' : `<p>${esc(lv.wrong(sel))}</p>`}</div>`;
+  if (S.ok) main += `<div class="row">${k < LV.length - 1 ? `<button class="primary" type="button" id="next">Далі →</button>` : '<button class="primary" type="button" id="next">До показників →</button>'}</div>`;
+  view.innerHTML = `<section class="card"><article class="vcard"><div class="side">${side}</div><div class="main">${main}</div></article></section>`;
+  view.querySelectorAll('select[data-i]').forEach(s => s.addEventListener('change', () => { S.sel[+s.dataset.i] = s.value; delete S.res; S.ok = false; save(); level(k); }));
+  view.querySelector('#chk').addEventListener('click', () => { S.ok = lv.right.every((r, i) => sel[i] === r); S.res = 1; save(); fresh = S.ok; level(k); renderNav(lv.id); });
+  const nx = view.querySelector('#next'); if (nx) nx.addEventListener('click', () => { location.hash = k < LV.length - 1 ? LV[k + 1].id : 'tiles'; });
+  if (S.ok) { animate(lv.id, !fresh); fresh = false; }
+}
+function dashTable(done) {
+  const sorted = [...T].sort((a, b) => b.avg - a.avg);
+  return `<div class="sheetname">Дашборд</div><div class="tw"><table class="sh"><tr><th></th>${['A', 'B', 'C', 'D', 'E', 'F'].map(c => `<th>${c}</th>`).join('')}</tr>
+  <tr><td class="rn">8</td>${HEADS.map(h => `<td><b>${h}</b></td>`).join('')}</tr>
+  ${sorted.map((x, i) => `<tr><td class="rn">${i + 9}</td>${i === 0 && !done ? `<td class="tgt" colspan="6">?</td>` : done ? [x.t, x.l, x.n, fmt(x.avg), x.place, x.medal].map((v, j) => `<td class="filled ${j === 0 ? 'l' : ''}">${esc(v)}</td>`).join('') : '<td></td>'.repeat(6)}</tr>`).join('')}</table></div>`;
+}
+function animate(id, instant) {
+  const reduce = instant || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const cnt = view.querySelector('#cnt');
+  if (id === 'n' || id === 'avg') {
+    const trs = [...view.querySelectorAll('tr[data-r]')]; let i = 0, n = 0, sum = 0, got = [];
+    const step = () => { trs.forEach(t => t.classList.remove('scan')); if (i >= J.length) { clearInterval(timer);
+        cnt.innerHTML = id === 'n' ? `«Лиси» трапилися ${n} ${n === 1 ? 'раз' : n < 5 ? 'рази' : 'разів'} → <b>${n}</b>` : `(${got.map(fmt).join(' + ')}) ÷ ${n} = <b>${fmt(sum / n)}</b>`; return; }
+      const r = J[i], tr = trs[i]; tr.classList.add('scan');
+      if (r[1] === 'Лиси') { n++; sum += r[3]; got.push(r[3]); tr.classList.add('hitrow'); if (id === 'avg') tr.lastElementChild.classList.add('take'); }
+      cnt.textContent = id === 'n' ? `знайдено: ${n}` : `знайдено: ${got.map(fmt).join(', ')}`; i++; };
+    if (reduce) { for (let q = 0; q <= J.length; q++) step(); } else { step(); timer = setInterval(step, 350); }
+  } else if (id === 'rank') {
+    const bars = view.querySelector('#bars'), rows = [...bars.children], order = [...T.keys()].sort((a, b) => T[b].avg - T[a].avg);
+    const done = () => { order.forEach(i => bars.appendChild(rows[i])); const better = T.filter(x => x.avg > T[ME].avg).length; cnt.innerHTML = `Більший середній — у ${better} команд → місце <b>${better} + 1 = ${T[ME].place}</b>`; };
+    if (reduce) done(); else timer = setTimeout(done, 500);
+  } else if (id === 'med') {
+    const tr = view.querySelector(`#dov tr[data-r="${T[ME].place - 1}"]`); if (tr) { tr.classList.add('match'); tr.lastElementChild.classList.add('hit'); }
+  }
+}
+// ---- 6: показники ----
+const TL = [['Учнів', 'A4', '=COUNTA(Журнал!A2:A11)', 10], ['Середній бал класу', 'B4', '=ROUND(AVERAGE(Журнал!T2:T11);1)', '8,3'], ['Оцінок поставлено', 'C4', '=SUM(Журнал!S2:S11)', 102], ['Команда-лідер', 'D4', '=A9&" "&B9', 'Бджоли 🐝']];
+const TOPT = ['=COUNTA(Журнал!A2:A11)', '=ROUND(AVERAGE(Журнал!T2:T11);1)', '=SUM(Журнал!S2:S11)', '=A9&" "&B9', '=SUM(Журнал!T2:T11)', '=COUNT(Журнал!S2:S11)'];
+// які клітинки «читає» кожна формула-варіант → для підсвічування джерел
+const REFS = { '=COUNTA(Журнал!A2:A11)': ['jA'], '=ROUND(AVERAGE(Журнал!T2:T11);1)': ['jT'], '=SUM(Журнал!S2:S11)': ['jS'], '=A9&" "&B9': ['dAB'], '=SUM(Журнал!T2:T11)': ['jT'], '=COUNT(Журнал!S2:S11)': ['jS'] };
+function tiles() {
+  const S = ST.tiles = ST.tiles || { sel: [] }; const chk = S.chk;
+  const ok = TL.every((t, i) => S.sel[i] === t[2]);
+  const mark = {}; S.sel.forEach((o, i) => (REFS[o] || []).forEach(r => { mark[r] = i + 1; }));
+  const mc = r => mark[r] ? `src${mark[r]}` : '';
+  const sorted = [...T].sort((a, b) => b.avg - a.avg);
+  const dash = `<div class="sheetname">Дашборд</div><div class="tw"><table class="sh"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr>
+    <tr><td class="rn">1</td><td class="l" colspan="6"><b>Дашборд класу</b></td></tr>
+    <tr><td class="rn">3</td>${TL.map((t, i) => `<td><span class="bd b${i + 1}">${i + 1}</span> <b>${t[0]}</b></td>`).join('')}<td></td><td></td></tr>
+    <tr><td class="rn">4</td>${TL.map((t, i) => `<td class="${chk && S.sel[i] === t[2] ? 'filled' : 'tgt'}">${chk && S.sel[i] === t[2] ? esc(t[3]) : '?'}</td>`).join('')}<td></td><td></td></tr>
+    <tr><td class="rn">…</td><td colspan="6" class="dim">Рейтинг команд (від найкращої) — з рівня 5</td></tr>
+    <tr><td class="rn">8</td>${HEADS.map(h => `<td><b>${h}</b></td>`).join('')}</tr>
+    ${sorted.map((x, k) => `<tr><td class="rn">${k + 9}</td>${[x.t, x.l, x.n, fmt(x.avg), x.place, x.medal].map((v, c) => `<td class="${k === 0 && c < 2 ? mc('dAB') : ''} ${c === 0 ? 'l' : ''}">${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const jr = `<div class="sheetname">Журнал</div><div class="tw"><table class="sh"><tr><th></th><th>A</th><th>B</th><th>…</th><th>S</th><th>T</th></tr>
+    <tr><td class="rn">1</td><td><b>Учень</b></td><td><b>Команда</b></td><td class="gap">…</td><td><b>Оцінок</b></td><td><b>Середній</b></td></tr>
+    ${J.map((r, i) => `<tr><td class="rn">${i + 2}</td><td class="l ${mc('jA')}">${r[0]}</td><td class="l">${r[1]}</td><td class="gap">…</td><td class="${mc('jS')}">${r[2]}</td><td class="${mc('jT')}">${fmt(r[3])}</td></tr>`).join('')}</table></div>`;
+  view.innerHTML = `<section class="card"><article class="vcard vtiles"><div class="side"><h2>Показники дашборда</h2><p>Що порахувати в кожній клітинці рядка 4? Оберіть формулу — у таблицях праворуч підсвітяться дані, які вона бере (колір = номер показника).</p>
+      <div class="slots">${TL.map(([n, c], i) => `<div class="tile2"><label><span class="bd b${i + 1}">${i + 1}</span> <b>${c}</b> · ${n}</label><select data-i="${i}"><option value="">— оберіть —</option>${TOPT.map(o => `<option ${o === S.sel[i] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>`).join('')}</div>
+      <div class="row"><button class="primary" type="button" id="tchk">Перевірити</button></div>
+      ${chk ? `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? 'Усе правильно! Дашборд готовий.' : 'Перевірте клітинки з «?»: COUNTA рахує непорожні клітинки з текстом, SUM додає, AVERAGE — середнє. Лідер — перший рядок рейтингу (A9 і B9).'}</div>` : ''}</div>
+    <div class="main">${jr}${dash}</div></article></section>`;
+  view.querySelectorAll('select[data-i]').forEach(x => x.addEventListener('change', () => { S.sel[+x.dataset.i] = x.value; S.chk = false; save(); tiles(); }));
+  view.querySelector('#tchk').addEventListener('click', () => { S.chk = true; save(); tiles(); });
+}
+function route() {
+  clearInterval(timer);
+  const h = location.hash.slice(1) || 'start', k = LV.findIndex(l => l.id === h);
+  renderNav(k >= 0 ? h : h === 'tiles' ? 'tiles' : 'start');
+  if (k >= 0) level(k); else if (h === 'tiles') tiles(); else start(0);
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
