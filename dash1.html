@@ -181,6 +181,28 @@ table.sh td.hit{background:var(--hit)!important;color:#1E1A4A;font-weight:800;ou
 .cellrow span.v{font-weight:800}
 
 @media (prefers-reduced-motion:reduce){.flash{animation:none;background:var(--flash)}.bar i{transition:none}}
+/* ---- вправа 3: спадне меню з довідника ---- */
+.gmenu{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);font-size:14px}
+.gbar{display:flex;flex-wrap:wrap;gap:2px;padding:6px;background:var(--tint)}
+.gbar span{padding:3px 8px;border-radius:6px;font-weight:700}
+.gbar span.on{background:var(--amber-soft);outline:2px solid var(--amber)}
+.gdrop{margin:4px 8px 10px clamp(8px,22%,150px);max-width:270px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:4px 0;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.gdrop div{padding:5px 12px}
+.gdrop div.on{background:var(--amber-soft);font-weight:800;outline:2px solid var(--amber);outline-offset:-2px}
+.gpanel{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:10px;max-width:360px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.gph{display:flex;justify-content:space-between;font-weight:800;font-size:16px}
+.gpf{display:flex;flex-direction:column;gap:5px}
+.gpf small{color:var(--muted);font-weight:700;font-size:13px}
+.gin{border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-family:var(--f-mono);font-size:13px;font-weight:700}
+.gin.hl,.gbtn.hl{outline:3px solid var(--amber);outline-offset:1px;background:var(--amber-soft)}
+.gchips{display:flex;flex-wrap:wrap;gap:5px}
+.gchip{border:1px solid var(--line);border-radius:6px;padding:2px 10px;font-size:13px;background:var(--tint)}
+.grad{font-size:14px}.grad.on{font-weight:800}
+.gbtn{display:inline-block;border-radius:8px;padding:5px 12px;font-weight:800;background:var(--tint);align-self:flex-start}
+table.sh td.spbad{background:var(--bad-soft);color:var(--bad);font-weight:800}
+table.sh td.spsel{background:var(--amber-soft);outline:2px solid var(--amber);outline-offset:-2px;min-width:110px}
+table.sh td.spnew{background:var(--bad-soft);font-weight:800}
+table.sh td input.sptype{font:700 14px var(--f-body);min-width:120px;text-align:left}
 </style>
 </head>
 <body>
@@ -188,9 +210,9 @@ table.sh td.hit{background:var(--hit)!important;color:#1E1A4A;font-weight:800;ou
   <header>
     <div class="eyebrow">Командний журнал-дашборд · уроки 10–11</div>
     <h1>Чотири аркуші</h1>
-    <p class="lead">У дашборді кожен аркуш має одну роль. Розкладіть речі по аркушах, змінюйте дані в міні-журналі й дивіться, що оновлюється саме, — а потім потренуйте VLOOKUP.</p>
+    <p class="lead">У дашборді кожен аркуш має одну роль. Розкладіть речі по аркушах, змінюйте дані в міні-журналі й дивіться, що оновлюється саме, зробіть спадне меню з довідника — а потім потренуйте VLOOKUP.</p>
   </header>
-  <nav id="nav"><a href="#rozklad">1. Куди це записати?</a><a href="#zvyazky">2. Простеж зв’язок</a><a href="#vl0">3. Тренажер VLOOKUP</a></nav>
+  <nav id="nav"><a href="#rozklad">1. Куди це записати?</a><a href="#zvyazky">2. Простеж зв’язок</a><a href="#spysok">3. Спадне меню</a><a href="#vl0">4. Тренажер VLOOKUP</a></nav>
 
   <main id="view"></main>
 </div>
@@ -495,11 +517,85 @@ function vexplain(step) {
     if (reduce) show(4); else { show(0); expTimer = setInterval(() => { i++; show(i); if (i >= 4) clearInterval(expTimer); }, 650); }
   }
 }
+// ---------- вправа 3: спадне меню з довідника ----------
+const SPS = [
+  '<b>Навіщо?</b> Якщо назву команди друкувати вручну, легко помилитися: «Лиси␣» з пробілом чи «Совы». COUNTIF і VLOOKUP таких учнів не знайдуть.',
+  '<b>Крок 1.</b> На аркуші <b>Журнал</b> виділіть клітинки стовпця «Команда»: <b>B2:B11</b>.',
+  '<b>Крок 2.</b> Меню <b>Дані → Перевірка даних</b>.',
+  '<b>Крок 3.</b> Праворуч відкриється панель. Натисніть <b>Додати правило</b>. «Застосувати до діапазону»: <b>\'Журнал\'!B2:B11</b>.',
+  '<b>Крок 4.</b> Критерії: <b>Спадне меню (з діапазону)</b>. Діапазон — назви команд у довіднику: <b>\'Довідники\'!A3:A8</b>. Список підтягнеться сам.',
+  '<b>Крок 5.</b> Розширені параметри → «Якщо дані недійсні»: <b>Відхиляти введені дані</b>. Натисніть <b>Готово</b>.',
+  '<b>Спробуйте!</b> Оберіть команди зі списку. Дарині надрукуйте назву вручну — спершу з помилкою, потім правильно.',
+  '<b>Перевірте себе.</b> У Довідники додали 7-му команду «Тигри» в рядок 9. Чи з’явиться вона у спадному меню журналу?',
+];
+const SPST = [['Андрій Г.', 'Вовки'], ['Софія Н.', 'Лиси'], ['Максим Н.', 'Бджоли'], ['Анна Д.', 'Сови']];
+const SPQ = [['Так, з’явиться сама', 'Ні: діапазон A3:A8 закінчується на рядку 8. Треба змінити правило на A3:A9 (або одразу взяти з запасом, наприклад A3:A20)', 'Ні, спадне меню після створення змінити не можна'], 1];
+let SP = { step: 0, picks: {}, typed: '', msg: '', q: null };
+function spJournal(mode) {
+  const bad = ['Вовки', 'Лиси ', 'Бджоли', 'Совы'];
+  const rows = SPST.map(([n], i) => {
+    let c;
+    if (mode === 'bad') { const v = bad[i]; const ok = VTEAMS.some(x => x[0] === v); c = `<td class="l ${ok ? '' : 'spbad'}">${esc(v.replace(/ $/, '␣'))}</td>`; }
+    else if (mode === 'live') c = `<td class="l"><select data-sp="${i}" aria-label="Команда: ${n}"><option value="">▾ оберіть</option>${VTEAMS.map(([t]) => `<option ${SP.picks[i] === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>`;
+    else c = `<td class="l ${mode === 'sel' ? 'spsel' : ''}"></td>`;
+    return `<tr><td class="rn">${i + 2}</td><td class="l">${n}</td>${c}</tr>`;
+  }).join('');
+  const last = mode === 'live' ? `<tr><td class="rn">6</td><td class="l">Дарина К.</td><td class="l ${SP.msg && SP.msg[0] === '✗' ? 'spbad' : ''}"><input class="sptype" id="sptype" value="${esc(SP.typed)}" placeholder="надрукуйте…" aria-label="Команда: Дарина К."></td></tr>`
+    : `<tr><td class="rn">…</td><td class="l" style="color:var(--muted)">…</td><td class="${mode === 'sel' ? 'spsel' : ''}"></td></tr>`;
+  return `<div class="sheetname">Журнал${mode === 'sel' ? ' · виділено B2:B11' : ''}</div><div class="tw"><table class="sh"><tr><th></th><th>A</th><th>B</th></tr><tr><td class="rn">1</td><td><b>Учень</b></td><td><b>Команда</b></td></tr>${rows}${last}</table></div>`;
+}
+function spDov(hl, extra) {
+  const rows = VTEAMS.map((t, i) => `<tr><td class="rn">${i + 3}</td><td class="l ${hl ? 'inr' : ''}">${t[0]}</td><td>${t[1]}</td></tr>`).join('')
+    + (extra ? `<tr><td class="rn">9</td><td class="l spnew">Тигри</td><td class="spnew">🐯</td></tr>` : '');
+  return `<div class="sheetname">${hl ? '<span class="bd b2" style="width:auto;padding:0 6px;border-radius:11px">A3:A8</span> ' : ''}Довідники</div><div class="tw"><table class="sh"><tr><th></th><th>A</th><th>B</th></tr><tr><td class="rn">2</td><td><b>Команда</b></td><td><b>Логотип</b></td></tr>${rows}</table></div>`;
+}
+const spMenu = () => `<div class="gmenu"><div class="gbar">${['Файл', 'Змінити', 'Вигляд', 'Вставка', 'Формат', 'Дані', 'Інструменти'].map(m => `<span class="${m === 'Дані' ? 'on' : ''}">${m}</span>`).join('')}</div>
+  <div class="gdrop">${['Сортувати аркуш', 'Сортувати діапазон', 'Створити фільтр', 'Іменовані діапазони', 'Перевірка даних', 'Очищення даних'].map(x => `<div class="${x === 'Перевірка даних' ? 'on' : ''}">${x}</div>`).join('')}</div></div>`;
+const spPanel = k => `<div class="gpanel"><div class="gph">Правила перевірки даних <span aria-hidden="true">×</span></div>
+  ${k === 3 ? '<span class="gbtn hl">+ Додати правило</span>' : ''}
+  <div class="gpf"><small>Застосувати до діапазону</small><div class="gin ${k === 3 ? 'hl' : ''}">'Журнал'!B2:B11</div></div>
+  ${k >= 4 ? `<div class="gpf"><small>Критерії</small><div class="gin ${k === 4 ? 'hl' : ''}">Спадне меню (з діапазону) ▾</div><div class="gin ${k === 4 ? 'hl' : ''}">'Довідники'!A3:A8</div><div class="gchips">${VTEAMS.map(([t]) => `<span class="gchip">${t}</span>`).join('')}</div></div>` : ''}
+  ${k >= 5 ? `<div class="gpf"><small>Розширені параметри → Якщо дані недійсні:</small><span class="grad">○ Показувати попередження</span><span class="grad on gin hl" style="font-family:inherit">● Відхиляти введені дані</span></div><span class="gbtn hl">Готово</span>` : ''}</div>`;
+function spysok(step) {
+  SP.step = step = Math.max(0, Math.min(SPS.length - 1, step));
+  let main = '';
+  if (step === 0) main = spJournal('bad') + spDov(false);
+  else if (step === 1) main = spJournal('sel');
+  else if (step === 2) main = spMenu() + spJournal('sel');
+  else if (step === 3) main = spPanel(3);
+  else if (step === 4) main = spPanel(4) + spDov(true);
+  else if (step === 5) main = spPanel(5);
+  else if (step === 6) main = spJournal('live');
+  else main = spDov(true, true);
+  const all = SPST.every((_, i) => SP.picks[i]);
+  let extra = '';
+  if (step === 0) extra = '<div class="fb no">«Лиси␣» і «Совы» — не такі, як у довіднику. Для формул це інші команди.</div>';
+  if (step === 6) extra = (SP.msg ? `<div class="fb ${SP.msg[0] === '✓' ? 'ok' : 'no'}">${SP.msg}</div>` : '') + (all ? '<div class="fb ok">Усі назви — точно як у довіднику. Тепер COUNTIF і VLOOKUP знайдуть кожного.</div>' : '');
+  if (step === 7) extra = `<div class="opts">${SPQ[0].map((o, j) => `<label class="opt ${SP.q != null && j === SPQ[1] ? 'right' : ''} ${SP.q === j && j !== SPQ[1] ? 'wrong' : ''}"><input type="radio" name="spq" value="${j}" ${SP.q === j ? 'checked' : ''}> ${o}</label>`).join('')}</div>`
+    + (SP.q != null ? `<div class="fb ${SP.q === SPQ[1] ? 'ok' : 'no'}">${SP.q === SPQ[1] ? 'Так! Правило бачить лише вказаний діапазон.' : 'Подивіться: правило бере тільки A3:A8, а «Тигри» — у рядку 9.'}</div>` : '');
+  view.innerHTML = `<section class="card"><h2>3. Спадне меню з Довідника</h2><p><b>Назви команд у журналі не друкуємо — обираємо зі списку, який береться з Довідників.</b></p>
+    <article class="vcard"><div class="side"><div class="expl">${SPS[step]}</div>${extra}
+      <div class="dots">${SPS.map((_, i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="row">${step > 0 ? '<button class="ghost" type="button" id="spb">← Назад</button>' : ''}${step < SPS.length - 1 ? '<button class="primary" type="button" id="spn">Далі →</button>' : '<button class="primary" type="button" id="spg">До тренажера VLOOKUP →</button>'}</div></div>
+    <div class="main">${main}</div></article></section>`;
+  const q = s => view.querySelector(s);
+  if (q('#spb')) q('#spb').addEventListener('click', () => spysok(step - 1));
+  if (q('#spn')) q('#spn').addEventListener('click', () => spysok(step + 1));
+  if (q('#spg')) q('#spg').addEventListener('click', () => { location.hash = 'vl0'; });
+  view.querySelectorAll('select[data-sp]').forEach(s => s.addEventListener('change', () => { SP.picks[+s.dataset.sp] = s.value; spysok(6); }));
+  const ti = q('#sptype'); if (ti) ti.addEventListener('change', () => { SP.typed = ti.value; const v = ti.value;
+    SP.msg = VTEAMS.some(x => x[0] === v) ? `✓ «${esc(v)}» є в довіднику — прийнято.` : `✗ «${esc(v.replace(/ $/, '␣'))}» відхилено: такого значення немає в діапазоні 'Довідники'!A3:A8.`;
+    if (SP.msg[0] === '✗') SP.typed = ''; spysok(6); });
+  view.querySelectorAll('input[name="spq"]').forEach(r => r.addEventListener('change', () => { SP.q = +r.value; spysok(7); }));
+}
+// нумерація: тренажер тепер 4-а вправа
+new MutationObserver(() => view.querySelectorAll('h2').forEach(h => { if (h.textContent === '3. Тренажер VLOOKUP') h.textContent = '4. Тренажер VLOOKUP'; })).observe(view, { childList: true });
 function route() {
   const h = location.hash.slice(1) || 'rozklad';
   const vm = h.match(/^vl(\d+)$/); const sec = vm ? 'vl0' : h;
   document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + sec) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (vm) { if (+vm[1] === 0) vexplain(0); else vlevel(Math.min(LV.length, Math.max(1, +vm[1])) - 1); window.scrollTo(0, 0); return; }
+  if (h === 'spysok') { spysok(SP.step); window.scrollTo(0, 0); return; }
   if (h === 'zvyazky') { prev = null; zvyazky(''); } else rozklad();
 }
 window.addEventListener('hashchange', route);
