@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Список у Google Документах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дружній, як учитель біля дошки — великий текст, один крок за раз
+   IDEA: живий екран документа, яким «керує» рука вчителя
+   PICTURE: спрощене вікно редактора з вказівником, що сам клацає
+   COLOUR and TYPE: білий аркуш, синій акцент документів, жовтий маркер-підказка; Nunito + Roboto у вікні
+   LAYOUT: вікно зліва, картка кроку справа; на вузьких — одне під одним */
+:root{color-scheme:light dark;--bg:light-dark(#eaf1fb,#0f1a2b);--ink:light-dark(#14213d,#e8eef8);--muted:light-dark(#4a5a75,#a9b6cc);--card:light-dark(#fff,#18263d);--blue:#1a73e8;--yel:#ffd84a;--line:light-dark(#d5deeb,#2a3a55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 6px;max-width:1320px;margin:auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0;font-weight:900;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;padding:16px max(4vw,16px) 28px;max-width:1320px;margin:auto;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+/* ---- вікно-імітація ---- */
+#stage{position:relative;background:#f9fbfd;border-radius:14px;box-shadow:0 14px 40px #1a2b4a2e,0 0 0 1px #c9d4e4;overflow:hidden;font-family:Roboto,Arial,sans-serif;color:#1f1f1f;user-select:none}
+.tb1{display:flex;align-items:center;gap:10px;padding:10px 14px 2px}
+.dicon{width:24px;height:30px;background:var(--blue);border-radius:3px;position:relative;flex:none}
+.dicon::after{content:"";position:absolute;left:5px;right:5px;top:9px;height:12px;background:repeating-linear-gradient(#fff 0 2px,transparent 2px 5px)}
+.dname{font-size:17px}
+.menu{display:flex;gap:12px;font-size:13.5px;color:#444;padding:0 14px 6px 48px;flex-wrap:wrap}
+.tools{display:flex;align-items:center;gap:2px;margin:0 10px;padding:5px 8px;background:#edf2fa;border-radius:20px;flex-wrap:wrap}
+.tbtn{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;color:#444;position:relative;transition:background .2s}
+.tbtn svg{width:20px;height:20px;fill:currentColor}
+.tbtn.on{background:#d3e3fd;color:#0b57d0}
+.tbtn.hot{background:#c2d7fb;outline:2px solid var(--blue)}
+.tsel{font-size:13px;padding:0 8px;height:30px;display:flex;align-items:center;color:#333}
+.dd{width:14px;height:30px;display:grid;place-items:center;font-size:10px;color:#444;border-radius:4px;margin-left:-3px}
+.dd.hot{background:#c2d7fb;outline:2px solid var(--blue)}
+.mk.ms{background:#c2dbff;outline:1px solid var(--blue);border-radius:2px}
+#dlg{position:absolute;z-index:7;left:50%;top:54%;transform:translate(-50%,-50%);width:min(380px,92%);background:#fff;border-radius:10px;box-shadow:0 10px 30px #0005;padding:14px 16px;display:none}
+#dlg.show{display:block;animation:fade .3s}
+.dh{display:flex;justify-content:space-between;font-size:17px;margin-bottom:10px}
+.dsel{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.dsel span{border:1px solid #bbb;border-radius:4px;padding:3px 8px;font-size:13px}
+.eg{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;font-size:22px;text-align:center}
+.eg span{border-radius:4px;padding:2px 0}.eg .hot{background:#d3e3fd;outline:2px solid var(--blue)}
+.mn{position:absolute;z-index:7;background:#fff;border-radius:6px;box-shadow:0 4px 16px #0004;padding:6px 0;font-size:13.5px;display:none;white-space:nowrap}
+.mn.show{display:block}.mn>div{padding:6px 14px;display:flex;justify-content:space-between;gap:18px}.mn b{font-weight:400;font-size:10px;color:#555}
+.mn hr{border:0;border-top:1px solid #ddd;margin:5px 0}.mn .hot{background:#e8eaed}.mn .off{color:#9aa0a6}
+.mn .sw{gap:8px;justify-content:flex-start}.sw span{width:30px;height:30px;border:1px solid #ccc;display:grid;place-items:center;font-size:15px}.sw span.hot{background:#d3e3fd;outline:2px solid var(--blue)}
+#mFmt.hot{background:#e8eaed;border-radius:4px}
+.sep{width:1px;height:20px;background:#c7c7c7;margin:0 4px}
+@media(max-width:640px){.hide-s{display:none}}
+.canvas{background:#f9fbfd;padding:16px 0 24px;height:clamp(300px,38vw,400px);overflow:hidden}
+.page{background:#fff;width:min(560px,calc(100% - 28px));margin:auto;height:100%;box-shadow:0 1px 3px #0002;padding:34px clamp(20px,6%,54px);font-size:17px;line-height:1.6}
+.ln{display:flex;align-items:baseline;min-height:1.6em;position:relative}
+.ln.h{font-size:22px;font-weight:500;margin-bottom:4px}
+.ln.ul,.ln.ol{padding-left:12px}
+.mk{width:28px;flex:none;color:#1f1f1f}
+.mk.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(0);color:var(--blue)}60%{transform:scale(1.6);color:var(--blue)}100%{transform:scale(1)}}
+.tx{white-space:pre}
+.ln.sel .tx{background:#c2dbff}
+.caret{display:inline-block;width:2px;height:1.15em;background:#000;margin-left:1px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#ptr{position:absolute;left:0;top:0;width:26px;height:26px;z-index:30;pointer-events:none;transition:transform .7s cubic-bezier(.45,.05,.3,1);filter:drop-shadow(1px 2px 2px #0005)}
+.rip{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--yel);background:#ffd84a55;z-index:29;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
+#tip{position:absolute;z-index:28;background:#3c4043;color:#fff;font-size:13px;padding:5px 9px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+#tip.show{opacity:1}
+#key{position:absolute;left:50%;bottom:18px;transform:translate(-50%,20px);z-index:6;opacity:0;transition:.25s;background:#fff;border:2px solid #14213d;border-bottom-width:5px;border-radius:9px;padding:6px 16px;font:800 20px Nunito,sans-serif;color:#14213d;pointer-events:none;white-space:nowrap}
+#key.show{opacity:1;transform:translate(-50%,0)}
+.badge{position:absolute;right:12px;bottom:10px;font:12px Nunito,sans-serif;color:#7a869a}
+/* ---- картка кроку ---- */
+#panel{background:var(--card);border-radius:16px;padding:22px 22px 18px;box-shadow:0 0 0 1px var(--line)}
+.num{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:26px}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.ph small{display:block;color:var(--muted);font-size:14px;font-weight:700}
+#ttl{font-size:clamp(22px,2.3vw,28px);line-height:1.12;margin:0;font-weight:900;text-wrap:balance}
+#txt{font-size:18px;margin:10px 0 8px;min-height:5.5em}
+#keys{display:flex;flex-wrap:wrap;gap:8px;min-height:38px}
+kbd{font:800 15px Nunito,sans-serif;border:2px solid currentColor;border-bottom-width:4px;border-radius:7px;padding:2px 9px;background:light-dark(#fff,#0f1a2b)}
+.kl{font-size:14px;color:var(--muted);align-self:center}
+.dots{display:flex;gap:6px;margin:16px 0 14px;flex-wrap:wrap}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:none;color:var(--muted);font:800 14px Nunito,sans-serif;cursor:pointer}
+.dot.done{background:#d3e3fd;border-color:#d3e3fd;color:#0b57d0}
+.dot.cur{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit}
+.b{min-height:46px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:none;color:var(--ink);font-weight:800;font-size:16px;cursor:pointer}
+.b.main{background:var(--blue);border-color:var(--blue);color:#fff;flex:1}
+.b:focus-visible,.dot:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opts{display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{width:20px;height:20px}
+.opts select{font:inherit;font-size:16px;padding:4px;border-radius:8px}
+/* ---- підсумок ---- */
+#sum{position:absolute;inset:0;background:#fffdf2;z-index:8;display:none;padding:26px clamp(18px,5%,44px);font-family:Nunito,sans-serif;color:#14213d;overflow:auto}
+#sum.show{display:block;animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+#sum h2{margin:0 0 12px;font-size:30px;font-weight:900}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 0 0 1px #eadfae}
+.row kbd{background:#fff;white-space:nowrap}
+.task{margin-top:14px;background:var(--yel);border-radius:12px;padding:12px 16px;font-size:17px}
+@media(prefers-reduced-motion:reduce){#ptr{transition:none}.mk.pop,.rip,.caret{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Як створити список у Google Документах</h1>
+  <p>Покрокова анімація для 5 класу. Натискай «Далі» або вмикай автопоказ.</p>
+</header>
+<main>
+  <div id="stage" aria-label="Імітація вікна Google Документів">
+    <div class="tb1"><div class="dicon"></div><div class="dname">Документ без назви</div></div>
+    <div class="menu"><span>Файл</span><span>Змінити</span><span>Вигляд</span><span>Вставити</span><span id="mFmt">Формат</span><span class="hide-s">Інструменти</span><span class="hide-s">Розширення</span><span class="hide-s">Довідка</span></div>
+    <div class="tools">
+      <div class="tbtn"><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 1-6.9 2.6L2 7v9h9l-3.6-3.6A8 8 0 0 1 20.2 16l2.4-.8A10.5 10.5 0 0 0 12.5 8z"/></svg></div>
+      <div class="tbtn hide-s"><svg viewBox="0 0 24 24"><path d="M11.5 8c2.6 0 5 1 6.9 2.6L22 7v9h-9l3.6-3.6A8 8 0 0 0 3.8 16l-2.4-.8A10.5 10.5 0 0 1 11.5 8z"/></svg></div>
+      <div class="sep"></div>
+      <div class="tsel hide-s">Звичайний текст ▾</div><div class="sep hide-s"></div>
+      <div class="tsel">Arial ▾</div><div class="sep"></div>
+      <div class="tbtn"><b style="font-size:17px">B</b></div>
+      <div class="tbtn"><i style="font:italic 17px serif">I</i></div>
+      <div class="tbtn hide-s"><u style="font-size:16px">U</u></div>
+      <div class="sep"></div>
+      <div class="tbtn hide-s"><svg viewBox="0 0 24 24"><path d="M3 4h18v2H3zm0 4h12v2H3zm0 4h18v2H3zm0 4h12v2H3z"/></svg></div>
+      <div class="tbtn" id="bBul"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="5" cy="18" r="1.8"/><path d="M9 5h12v2H9zm0 6h12v2H9zm0 6h12v2H9z"/></svg></div>
+      <div class="dd" id="bDd">▼</div>
+      <div class="tbtn" id="bNum"><svg viewBox="0 0 24 24"><path d="M3 4h2v4H4V5H3zm0 7h3v1H4.3L6 13.8V15H3v-1h1.7L3 12.2zm0 6h3v4H3v-1h2v-.5H4v-1h1V18H3zm6-12h12v2H9zm0 6h12v2H9zm0 6h12v2H9z"/></svg></div>
+    </div>
+    <div class="canvas"><div class="page" id="page"></div></div>
+    <svg id="ptr" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6.9 3.9 7.3-3 1.5-3.8-7.4L4 20z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <div id="tip"></div>
+    <div class="mn" id="fm"><div>Текст<b>▸</b></div><div>Стилі абзацу<b>▸</b></div><div>Вирівнювання та відступи<b>▸</b></div><div>Інтервали між рядками й абзацами<b>▸</b></div><div>Стовпці<b>▸</b></div><div id="iMk">Маркери й нумерація<b>▸</b></div><hr><div>Верхні та нижні колонтитули</div><div>Номери сторінок</div><div>Орієнтація сторінки</div></div>
+    <div class="mn" id="sm"><div id="iPar">Параметри списку<b>▸</b></div><div>Меню у вигляді нумерованого списку<b>▸</b></div><div>Меню у вигляді маркованого списку<b>▸</b></div><div>Меню у вигляді контрольного списку<b>▸</b></div></div>
+    <div class="mn" id="pm"><div class="sw"><span>1</span><span>A</span><span>a</span><span>I</span><span>i</span></div><hr><div class="sw"><span>●</span><span>○</span><span>■</span><span>➢</span><span id="sStar">★</span></div><hr><div class="sw"><span>☑</span></div><hr><div class="off">Почати нумерацію заново</div><div class="off">Продовжити попередню нумерацію</div><div id="iMore">Інші маркери списку</div><div class="off">Редагувати префікс і суфікс</div></div>
+    <div id="dlg"><div class="dh"><span>Вставити спеціальні символи</span><span>✕</span></div><div class="dsel"><span>Емодзі ▾</span><span>Усмішки й тварини ▾</span></div><div class="eg" id="eg"></div></div>
+    <div id="key"></div>
+    <div class="badge">спрощена імітація</div>
+    <div id="sum">
+      <h2>Запам'ятай!</h2>
+      <div class="rows">
+        <div class="row"><span>Маркований список — кнопка з крапочками</span><kbd>● ☰</kbd></div>
+        <div class="row"><span>Змінити маркер: Формат → Маркери й нумерація → Параметри списку</span><kbd>★</kbd></div>
+        <div class="row"><span>Маркер-смайлик: … → Параметри списку → Інші маркери списку</span><kbd>😊</kbd></div>
+        <div class="row"><span>Нумерований список — кнопка з цифрами</span><kbd>1. ☰</kbd></div>
+        <div class="row"><span>Новий пункт списку</span><kbd>Enter</kbd></div>
+        <div class="row"><span>Закінчити список</span><kbd>Enter + Enter</kbd></div>
+        <div class="row"><span>Можна й навпаки: спершу натисни кнопку списку, а потім пиши пункти</span><span></span></div>
+      </div>
+      <div class="task"><b>Завдання:</b> створи документ «Мої улюблені книжки» і склади нумерований список із 5 книжок. Потім перетвори його на маркований і зроби маркери смайликами.</div>
+    </div>
+  </div>
+
+  <section id="panel" aria-live="polite">
+    <div class="ph"><span class="num" id="n">1</span><div><small id="of">Крок 1 з 11</small><h2 id="ttl"></h2></div></div>
+    <p id="txt"></p>
+    <div id="keys"></div>
+    <div class="dots" id="dots"></div>
+    <div class="ctrl">
+      <button class="b" id="prev">◀ Назад</button>
+      <button class="b" id="again">↻ Ще раз</button>
+      <button class="b main" id="next">Далі ▶</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="auto"> Автопоказ</label>
+      <label>Швидкість <select id="spd"><option value="0.6">повільно</option><option value="1" selected>звичайно</option><option value="1.6">швидко</option></select></label>
+      <button class="b" id="fs" style="min-height:38px">⛶ На весь екран</button>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),page=$('page'),ptr=$('ptr'),tip=$('tip'),keyEl=$('key');
+const MARKS=[['●','○','■'],['❖','➢','■'],['➔','◆','▪'],['➢','▪','◆'],['★','○','■'],['✓','●','■']];
+const EMO=['😀','😊','😎','🤩','🥳','🤓','😺','🐶','🐱','🦊','🐼','🐝','🌟','🌈','🍎','📚'];
+const ITEMS=['Інформатика','Математика','Українська мова','Пізнаємо природу'];
+const CANCEL={};
+let S,run=0,instant=false,speed=1,cur=0,px=0,py=0;
+
+function reset(){S={lines:[{t:'',k:'p'}],caret:null,sel:null,pop:false,mk:'●',ms:false};px=stage.clientWidth*0.7;py=stage.clientHeight*0.8;place(true);tip.classList.remove('show');keyEl.classList.remove('show');$('sum').classList.remove('show');closeM();$('dlg').classList.remove('show');hot(null)}
+function render(){
+  let n=0;
+  page.innerHTML=S.lines.map((l,i)=>{
+    n=l.k==='ol'?n+1:0;
+    const mk=l.k==='ul'?S.mk:l.k==='ol'?n+'.':'';
+    const sel=S.sel&&i>=S.sel[0]&&i<=S.sel[1];
+    return `<div class="ln ${l.k}${sel?' sel':''}">${mk?`<span class="mk${S.pop?' pop':''}${S.ms&&l.k==='ul'?' ms':''}" id="m${i}">${mk}</span>`:''}<span class="tx" id="t${i}">${esc(l.t)}</span>${S.caret===i?'<span class="caret"></span>':''}</div>`}).join('');
+  S.pop=false;
+  const ln=S.lines[S.caret??S.sel?.[0]]?.k;
+  $('bBul').classList.toggle('on',ln==='ul');$('bNum').classList.toggle('on',ln==='ol');
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}
+function sleep(ms){const id=run;if(instant)return Promise.resolve().then(()=>{if(id!==run)throw CANCEL});return new Promise((r,j)=>setTimeout(()=>id===run?r():j(CANCEL),ms/speed))}
+function place(now){ptr.style.transition=now||instant?'none':`transform ${.7/speed}s cubic-bezier(.45,.05,.3,1)`;ptr.style.transform=`translate(${px-4}px,${py-2}px)`}
+function rel(el){const a=el.getBoundingClientRect(),b=stage.getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
+async function moveTo(el,where='c'){const r=rel(el);px=where==='l'?r.x:where==='r'?r.x+r.w:r.x+r.w/2;py=r.y+r.h/2;place();await sleep(750)}
+async function click(){if(instant)return;const d=document.createElement('div');d.className='rip';d.style.left=px+'px';d.style.top=py+'px';stage.appendChild(d);setTimeout(()=>d.remove(),600);await sleep(350)}
+async function showTip(el,text){if(instant)return;const r=rel(el);tip.textContent=text;tip.style.top=(r.y+r.h+8)+'px';tip.classList.add('show');const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(stage.clientWidth-w-6,r.x+r.w/2-w/2))+'px';await sleep(1200)}
+function hideTip(){tip.classList.remove('show')}
+function hot(id){for(const b of ['bBul','bNum','bDd'])$(b).classList.toggle('hot',b===id)}
+async function key(label){if(instant)return;keyEl.textContent='⌨ '+label;keyEl.classList.add('show');await sleep(700);keyEl.classList.remove('show');await sleep(150)}
+async function type(i,text){S.caret=i;for(const ch of text){S.lines[i].t+=ch;render();await sleep(70)}}
+async function enter(kind){await key('Enter');const k=kind??S.lines[S.caret].k;S.lines.splice(S.caret+1,0,{t:'',k});S.caret++;render();await sleep(250)}
+
+function closeM(){for(const id of ['fm','sm','pm'])$(id).classList.remove('show');document.querySelectorAll('#stage .hot').forEach(e=>e.classList.remove('hot'))}
+function showAt(id,x,y){const m=$(id);m.classList.add('show');const W=stage.clientWidth;m.style.left=Math.max(4,Math.min(W-m.offsetWidth-4,x))+'px';m.style.top=Math.max(4,Math.min(stage.clientHeight-m.offsetHeight-4,y))+'px'}
+async function hov(el){await moveTo(el);el.classList.add('hot');await sleep(250)}
+async function openList(){const f=$('mFmt');await hov(f);await click();let r=rel(f);showAt('fm',r.x-6,r.y+r.h+2);await sleep(300);
+  const a=$('iMk');await hov(a);r=rel(a);showAt('sm',r.x+r.w-8,r.y-6);await sleep(300);
+  const b=$('iPar');await hov(b);r=rel(b);showAt('pm',r.x+r.w-8,Math.max(4,r.y-6));await sleep(400)}
+const STEPS=[
+ {t:'Ось наш аркуш',x:'Перед тобою порожній аркуш документа. Клацни на ньому — з’явиться блимаючий курсор. Тут ми писатимемо.',k:[],
+  async p(){render();await sleep(300);await moveTo($('t0'),'l');await click();S.caret=0;render();await sleep(500)}},
+ {t:'Напиши заголовок',x:'Надрукуй назву списку: «Мої улюблені предмети». Потім натисни Enter, щоб перейти на новий рядок.',k:['Enter'],
+  async p(){await type(0,'Мої улюблені предмети');await sleep(300);S.lines[0].k='h';render();await enter('p')}},
+ {t:'Напиши кожен пункт з нового рядка',x:'Надрукуй назви предметів. Після кожного натискай Enter — так кожен пункт буде на окремому рядку.',k:['Enter'],
+  async p(){for(let j=0;j<ITEMS.length;j++){await type(S.caret,ITEMS[j]);await sleep(200);if(j<ITEMS.length-1)await enter()}await sleep(400)}},
+ {t:'Виділи пункти',x:'Наведи вказівник на початок першого пункту, затисни ліву кнопку миші й протягни до кінця останнього. Виділені рядки стануть синіми.',k:[],
+  async p(){await moveTo($('t1'),'l');S.caret=null;render();await click();
+   for(let i=1;i<=4;i++){S.sel=[1,i];render();await moveTo($('t'+i),'r')}await sleep(400)}},
+ {t:'Натисни «Маркований список»',x:'На панелі інструментів знайди кнопку з крапочками й рисками та клацни її. Перед кожним пунктом з’явиться маркер ●.',k:[],
+  async p(){hot('bBul');await moveTo($('bBul'));await showTip($('bBul'),'Маркований список');await click();hideTip();hot(null);
+   for(let i=1;i<=4;i++)S.lines[i].k='ul';S.pop=true;render();await sleep(900)}},
+ {t:'Зміни вигляд маркера',x:'Пункти ще виділені. Відкрий меню «Формат» → «Маркери й нумерація» → «Параметри списку» і обери інший маркер, наприклад зірочку ★.',k:[],
+  async p(){await openList();const st=$('sStar');await moveTo(st);st.classList.add('hot');await sleep(300);await click();st.classList.remove('hot');closeM();
+   S.mk='★';S.pop=true;render();await sleep(1000)}},
+ {t:'Маркер-смайлик або символ',x:'Хочеш смайлик? Пройди той самий шлях: «Формат» → «Маркери й нумерація» → «Параметри списку», але внизу обери «Інші маркери списку». У вікні з символами знайди емодзі й клацни на нього.',k:[],
+  async p(){await openList();const m=$('iMore');await moveTo(m);m.classList.add('hot');await sleep(300);await click();m.classList.remove('hot');closeM();
+   $('eg').innerHTML=EMO.map((e,i)=>`<span id="e${i}">${e}</span>`).join('');$('dlg').classList.add('show');await sleep(800);
+   const t=$('e1');await moveTo(t);t.classList.add('hot');await sleep(400);await click();
+   $('dlg').classList.remove('show');S.mk='😊';S.pop=true;render();await sleep(1100)}},
+ {t:'Хочеш номери? Обери «Нумерований список»',x:'Пункти ще виділені. Клацни кнопку з цифрами 1, 2, 3 — і маркери зміняться на номери. Так легко перемикатися між видами списку!',k:[],
+  async p(){hot('bNum');await moveTo($('bNum'));await showTip($('bNum'),'Нумерований список');await click();hideTip();hot(null);
+   for(let i=1;i<=4;i++)S.lines[i].k='ol';S.pop=true;render();await sleep(900)}},
+ {t:'Додай ще один пункт',x:'Клацни в кінці останнього пункту й натисни Enter. Новий номер з’явиться сам! Надрукуй ще один предмет.',k:['Enter'],
+  async p(){await moveTo($('t4'),'r');await click();S.sel=null;S.caret=4;render();await sleep(300);await enter();await type(S.caret,'Мистецтво');await sleep(500)}},
+ {t:'Закінчи список',x:'Натисни Enter двічі: на порожньому пункті номер зникне, і далі можна писати звичайний текст.',k:['Enter','Enter'],
+  async p(){await enter();await sleep(400);await key('Enter');S.lines[S.caret].k='p';render();await sleep(400);await type(S.caret,'Готово! Це мій список.');await sleep(500)}},
+ {t:'Перевір себе',x:'Ось головні кнопки й клавіші. Виконай завдання у своєму документі!',k:[],
+  async p(){$('sum').classList.add('show')}}
+];
+
+$('dots').innerHTML=STEPS.map((_,i)=>`<button class="dot" data-i="${i}" aria-label="Крок ${i+1}">${i+1}</button>`).join('');
+
+async function go(n){
+  cur=Math.max(0,Math.min(STEPS.length-1,n));const id=++run;
+  const s=STEPS[cur];$('n').textContent=cur+1;$('of').textContent=`Крок ${cur+1} з ${STEPS.length}`;$('ttl').textContent=s.t;$('txt').textContent=s.x;
+  $('keys').innerHTML=(s.k.length&&s.kl?`<span class="kl">${s.kl}</span>`:'')+s.k.map(k=>k==='+'?'<span class="kl">+</span>':`<kbd>${k}</kbd>`).join('');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.className='dot'+(i<cur?' done':i===cur?' cur':''));
+  $('prev').disabled=cur===0;$('next').textContent=cur===STEPS.length-1?'З початку ↻':'Далі ▶';
+  try{
+    reset();instant=true;render();for(let i=0;i<cur;i++)await STEPS[i].p();instant=false;place(true);
+    await sleep(200);await s.p();
+    if($('auto').checked&&cur<STEPS.length-1){await sleep(1800);if(id===run)go(cur+1)}
+  }catch(e){instant=false;if(e!==CANCEL)throw e}
+}
+$('next').onclick=()=>go(cur===STEPS.length-1?0:cur+1);
+$('prev').onclick=()=>go(cur-1);
+$('again').onclick=()=>go(cur);
+$('dots').onclick=e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)};
+$('auto').onchange=()=>{if($('auto').checked)go(cur)};
+$('spd').onchange=e=>{speed=+e.target.value};
+$('fs').onclick=()=>{try{const el=document.documentElement;(document.fullscreenElement?document.exitFullscreen():el.requestFullscreen()).catch(()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>go(cur),300)});
+reset();render();setTimeout(()=>{go(0);ro.observe(stage)},300);
+}
+</script>
+</body>
+</html>
