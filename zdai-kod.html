@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Здай код · Python · 8 клас</title>
+<style>
+  :root{
+    --maroon:#7a2a4a; --pink:#e07a9a; --ink:#262626; --muted:#666;
+    --bg:#ffffff; --soft:#f7f1f4; --ok:#2e7d32; --okbg:#e8f5e9; --bad:#c62828; --badbg:#fdecea;
+    --warn:#8a6d00; --warnbg:#fff8e1; --line:#e3d7dd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.45}
+  header{background:var(--maroon);color:#fff;padding:18px 20px}
+  header h1{margin:0;font-size:24px}
+  header p{margin:4px 0 0;opacity:.9;font-size:14px}
+  main{max-width:900px;margin:0 auto;padding:20px}
+  section{margin-bottom:22px}
+  h2{font-size:18px;color:var(--maroon);margin:0 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:700px){.grid{grid-template-columns:1fr 1fr}}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--pink);border-color:transparent}
+  .tasks{display:flex;flex-wrap:wrap;gap:8px}
+  .tasks button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;font-size:15px;cursor:pointer}
+  .tasks button.active{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+  .taskinfo{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:15px}
+  textarea{width:100%;min-height:230px;padding:12px;border:1px solid var(--line);border-radius:10px;
+    font-family:"Courier New",Consolas,monospace;font-size:15px;tab-size:4;resize:vertical}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .btn{border:0;border-radius:10px;padding:11px 20px;font-size:16px;cursor:pointer;font-weight:bold}
+  .btn.check{background:#fff;color:var(--maroon);border:2px solid var(--maroon)}
+  .btn.send{background:var(--maroon);color:#fff}
+  .btn:disabled{opacity:.5;cursor:wait}
+  #status{margin-top:10px;font-size:15px;min-height:22px}
+  .summary{font-size:18px;font-weight:bold;margin:6px 0 10px}
+  .test{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+  .test .head{padding:8px 12px;font-weight:bold;display:flex;justify-content:space-between;gap:10px}
+  .test.ok .head{background:var(--okbg);color:var(--ok)}
+  .test.bad .head{background:var(--badbg);color:var(--bad)}
+  .test .body{padding:8px 12px;font-size:14px}
+  .test pre{background:#fafafa;border:1px solid #eee;border-radius:6px;padding:8px;margin:6px 0 0;
+    white-space:pre-wrap;word-break:break-word;font-family:"Courier New",Consolas,monospace;font-size:13px;max-height:180px;overflow:auto}
+  .hint{background:var(--warnbg);color:var(--warn);border-radius:6px;padding:6px 8px;margin-top:6px}
+  .msg-ok{color:var(--ok);font-weight:bold}
+  .msg-bad{color:var(--bad);font-weight:bold}
+  .inp{color:#1a4fd6;font-weight:bold}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Здай код</h1>
+  <p>Python · Введення та виведення даних · 8 клас</p>
+</header>
+
+<main>
+  <section>
+    <h2>1. Хто здає</h2>
+    <div class="grid">
+      <div><label for="surname">Прізвище</label><input id="surname" autocomplete="family-name"></div>
+      <div><label for="name">Ім’я</label><input id="name" autocomplete="given-name"></div>
+      <div><label for="klas">Клас</label><select id="klas"></select></div>
+      <div><label for="email">Ліцейна пошта</label><input id="email" type="email" autocomplete="email"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Яке завдання</h2>
+    <div class="tasks" id="tasks"></div>
+    <div class="taskinfo" id="taskinfo"></div>
+  </section>
+
+  <section>
+    <h2>3. Встав свій код</h2>
+    <textarea id="code" spellcheck="false" placeholder="Скопіюй сюди програму з ЄПайтона (Ctrl+A, Ctrl+C → Ctrl+V)"></textarea>
+    <div class="actions">
+      <button class="btn check" id="btnCheck">▶ Перевірити</button>
+      <button class="btn send" id="btnSend">📨 Здати вчителю</button>
+    </div>
+    <div id="status"></div>
+  </section>
+
+  <section id="results"></section>
+</main>
+<footer>ДистОсвіта · Оксана Пасічник · CC BY-NC-SA</footer>
+
+<script>
+/* ================= НАЛАШТУВАННЯ (для вчителя) ================= */
+// Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
+// Класи у списку
+const CLASSES = ["8А", "8В"];
+// Домен ліцейної пошти ("" — не перевіряти)
+const EMAIL_DOMAIN = "sykhivsky.ukr.education";
+/* ============================================================== */
+
+const TASKS = {
+  "1": {
+    title: "Завдання 1. Познайомитись ближче",
+    info: "Програма запитує ім’я, страву, снек і серіал, а потім друкує розповідь про людину з цими словами.",
+    mode: "words",
+    tests: [
+      { inputs: ["Оксана", "піца", "суші", "Теорія великого вибуху"] },
+      { inputs: ["Andrii", "borsch", "chips", "Friends"] }
+    ]
+  },
+  "2": {
+    title: "Завдання 2. Прямокутна клумба",
+    info: "Вводимо довжину a і ширину b. Програма друкує довжину огорожі і кількість саджанців (4 на 1 м²).",
+    mode: "numbers",
+    tests: [
+      { inputs: ["2", "3"],     expect: [[10], [24]] },
+      { inputs: ["5", "25"],    expect: [[60], [500]] },
+      { inputs: ["1", "8"],     expect: [[18], [32]] },
+      { inputs: ["123", "654"], expect: [[1554], [321768]] }
+    ]
+  },
+  "3": {
+    title: "Завдання 3. Фаренгейт → Цельсій",
+    info: "Вводимо температуру за Фаренгейтом. Програма друкує температуру за Цельсієм: (F − 32) / 1.8",
+    mode: "numbers",
+    tests: [
+      { inputs: ["65"],  expect: [[18.333333]] },
+      { inputs: ["30"],  expect: [[-1.111111]] },
+      { inputs: ["0"],   expect: [[-17.777778]] },
+      { inputs: ["15"],  expect: [[-9.444444]] },
+      { inputs: ["1.5"], expect: [[-16.944444]] }
+    ]
+  },
+  "4": {
+    title: "Завдання 4 ⭐. Кругла клумба",
+    info: "Вводимо радіус r. Програма друкує довжину огорожі (2·π·r) і кількість саджанців (4 на 1 м², площа π·r²), π = 3.14",
+    mode: "numbers",
+    tests: [
+      { inputs: ["1"],   expect: [[6.28], [12.56, 13, 12]] },
+      { inputs: ["5"],   expect: [[31.4], [314]] },
+      { inputs: ["2.5"], expect: [[15.7], [78.5, 79, 78]] },
+      { inputs: ["123"], expect: [[772.44], [190020.24, 190021, 190020]] }
+    ]
+  }
+};
+
+/* ---------- Перевірка (чисті функції) ---------- */
+const TOL = 0.051; // дозволяє округлення до десятих/сотих
+
+function extractNumbers(text) {
+  const re = /-?\d+(?:[.,]\d+)?(?:e[-+]?\d+)?/gi;
+  return (text.match(re) || []).map(s => parseFloat(s.replace(",", ".")));
+}
+
+function close(a, b) {
+  return Math.abs(a - b) <= Math.max(TOL, Math.abs(b) * 1e-9);
+}
+
+// Повертає {ok, missing:[...]} — missing: список очікуваних значень, яких не знайшли
+function checkNumbers(printed, expect) {
+  const nums = extractNumbers(printed);
+  const used = new Array(nums.length).fill(false);
+  const missing = [];
+  for (const alts of expect) {
+    let found = -1;
+    for (let i = 0; i < nums.length && found < 0; i++) {
+      if (!used[i] && alts.some(v => close(nums[i], v))) found = i;
+    }
+    if (found >= 0) used[found] = true; else missing.push(alts[0]);
+  }
+  return { ok: missing.length === 0, missing };
+}
+
+function checkWords(printed, inputs) {
+  const low = printed.toLowerCase();
+  const missing = inputs.filter(w => !low.includes(w.toLowerCase()));
+  return { ok: missing.length === 0, missing };
+}
+
+function hintFor(err) {
+  if (!err) return "";
+  if (/invalid literal for int\(\)/.test(err))
+    return "Введено число з крапкою, а програма чекає ціле. Спробуй float() замість int().";
+  if (/could not convert string to float/.test(err))
+    return "Python не зміг перетворити текст на число. Дробові числа пишемо з крапкою: 7.5";
+  if (/can only concatenate str|unsupported operand type|can't multiply sequence/.test(err))
+    return "Схоже, ти рахуєш з текстом. Перетвори введення на число: int(input(...)) або float(input(...))";
+  if (/^NameError/.test(err))
+    return "Python не знає такої назви. Перевір назву змінної: великі й малі літери, латиниця, однакове написання.";
+  if (/^SyntaxError|^IndentationError/.test(err))
+    return "Синтаксична помилка: перевір дужки, лапки, двокрапки і відступи в рядку, який вказано.";
+  if (/^EOFError/.test(err))
+    return "Програма просить ввести більше даних, ніж потрібно в цьому завданні. Перевір кількість input().";
+  if (/^ZeroDivisionError/.test(err)) return "Ділення на нуль.";
+  if (/^TimeoutError/.test(err)) return "Програма працює занадто довго. Можливо, вона зациклилась.";
+  return "";
+}
+
+/* ---------- Python у Web Worker (Pyodide) ---------- */
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+const WORKER_SRC = `
+importScripts("${PYODIDE_URL}pyodide.js");
+const HARNESS = \`
+import sys, json
+class _Out:
+    def __init__(self, full, printed):
+        self.full, self.printed = full, printed
+    def write(self, s):
+        self.full.append(s); self.printed.append(s); return len(s)
+    def flush(self): pass
+
+def _run(code, inputs):
+    vals = list(inputs); full = []; printed = []
+    def _input(prompt=""):
+        full.append(str(prompt))
+        if not vals:
+            raise EOFError("програма просить більше даних, ніж потрібно")
+        v = vals.pop(0); full.append(v + "\\\\n"); return v
+    g = {"__name__": "__main__", "input": _input}
+    old = sys.stdout; sys.stdout = _Out(full, printed); err = None
+    try:
+        exec(compile(code, "<твій код>", "exec"), g)
+    except SyntaxError as e:
+        err = "SyntaxError: " + str(e.msg) + " (рядок " + str(e.lineno) + ")"
+    except BaseException as e:
+        tb = e.__traceback__; line = None
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == "<твій код>": line = tb.tb_lineno
+            tb = tb.tb_next
+        err = type(e).__name__ + ": " + str(e) + (" (рядок " + str(line) + ")" if line else "")
+    finally:
+        sys.stdout = old
+    return json.dumps({"full": "".join(full)[:5000], "printed": "".join(printed)[:5000], "err": err})
+\`;
+let py = null;
+const ready = (async () => { py = await loadPyodide({ indexURL: "${PYODIDE_URL}" }); py.runPython(HARNESS); })();
+ready.then(() => postMessage({ type: "ready" }), e => postMessage({ type: "fail", error: String(e) }));
+onmessage = async (ev) => {
+  await ready;
+  const { code, tests, id } = ev.data;
+  const run = py.globals.get("_run");
+  const results = [];
+  for (const inputs of tests) {
+    results.push(JSON.parse(run(code, py.toPy(inputs))));
+  }
+  run.destroy();
+  postMessage({ type: "done", id, results });
+};
+`;
+
+let worker = null, workerReady = null;
+function startWorker() {
+  if (worker) worker.terminate();
+  const blob = new Blob([WORKER_SRC], { type: "application/javascript" });
+  worker = new Worker(URL.createObjectURL(blob));
+  workerReady = new Promise((res, rej) => {
+    worker.addEventListener("message", function f(e) {
+      if (e.data.type === "ready") { worker.removeEventListener("message", f); res(); }
+      if (e.data.type === "fail") { worker.removeEventListener("message", f); rej(new Error(e.data.error)); }
+    });
+  });
+}
+startWorker();
+
+let runId = 0;
+async function runCode(code, testsInputs) {
+  setStatus("⏳ Готую Python (перший раз може тривати до 20 секунд)…");
+  await workerReady;
+  setStatus("⏳ Запускаю твою програму…");
+  const id = ++runId;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      worker.removeEventListener("message", onMsg);
+      startWorker();
+      resolve(testsInputs.map(() => ({ full: "", printed: "", err: "TimeoutError: програма працювала понад 6 секунд" })));
+    }, 6000);
+    function onMsg(e) {
+      if (e.data.type === "done" && e.data.id === id) {
+        clearTimeout(timer); worker.removeEventListener("message", onMsg); resolve(e.data.results);
+      }
+    }
+    worker.addEventListener("message", onMsg);
+    worker.postMessage({ code, tests: testsInputs, id });
+  });
+}
+
+/* ---------- Інтерфейс ---------- */
+const $ = (id) => document.getElementById(id);
+let currentTask = new URLSearchParams(location.search).get("task");
+if (!TASKS[currentTask]) currentTask = "1";
+
+CLASSES.forEach(c => { const o = document.createElement("option"); o.textContent = c; $("klas").appendChild(o); });
+
+function store(k, v) { try { localStorage.setItem("zdai_" + k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem("zdai_" + k) || ""; } catch (e) { return ""; } }
+["surname", "name", "klas", "email"].forEach(k => {
+  const v = load(k); if (v) $(k).value = v;
+  $(k).addEventListener("change", () => store(k, $(k).value.trim()));
+});
+$("code").addEventListener("input", () => store("code_" + currentTask, $("code").value));
+
+function renderTasks() {
+  $("tasks").innerHTML = "";
+  Object.entries(TASKS).forEach(([k, t]) => {
+    const b = document.createElement("button");
+    b.textContent = "Завдання " + k + (k === "4" ? " ⭐" : "");
+    if (k === currentTask) b.className = "active";
+    b.onclick = () => { currentTask = k; renderTasks(); $("results").innerHTML = ""; setStatus(""); };
+    $("tasks").appendChild(b);
+  });
+  const t = TASKS[currentTask];
+  $("taskinfo").innerHTML = "<b>" + esc(t.title) + "</b><br>" + esc(t.info);
+  $("code").value = load("code_" + currentTask);
+}
+renderTasks();
+
+$("code").addEventListener("keydown", (e) => {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const ta = e.target, s = ta.selectionStart;
+    ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = s + 4;
+  }
+});
+
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function setStatus(html) { $("status").innerHTML = html; }
+function fmt(n) { return String(n).replace(".", "."); }
+
+function showTranscript(full, inputs) {
+  // підсвічуємо введені значення синім
+  let html = esc(full);
+  inputs.forEach(v => { html = html.replace(esc(v) + "\n", '<span class="inp">' + esc(v) + "</span>\n"); });
+  return html;
+}
+
+async function check() {
+  const code = $("code").value;
+  if (!code.trim()) { setStatus('<span class="msg-bad">Встав свій код у поле вище.</span>'); return null; }
+  const t = TASKS[currentTask];
+  let runs;
+  try {
+    runs = await runCode(code, t.tests.map(x => x.inputs));
+  } catch (e) {
+    setStatus('<span class="msg-bad">Не вдалося завантажити Python. Перевір інтернет і онови сторінку.</span>');
+    return null;
+  }
+  let passed = 0, html = "";
+  runs.forEach((r, i) => {
+    const test = t.tests[i];
+    const res = r.err ? { ok: false, missing: [] }
+      : (t.mode === "words" ? checkWords(r.printed, test.inputs) : checkNumbers(r.printed, test.expect));
+    if (res.ok) passed++;
+    const label = "Перевірка " + (i + 1) + ": ввели " + test.inputs.join(", ");
+    let body = "";
+    if (r.err) {
+      body += '<div class="msg-bad">Помилка: ' + esc(r.err) + "</div>";
+      const h = hintFor(r.err); if (h) body += '<div class="hint">💡 ' + esc(h) + "</div>";
+    } else if (!res.ok) {
+      body += t.mode === "words"
+        ? "<div>У відповіді програми немає: <b>" + esc(res.missing.join(", ")) + "</b></div>"
+        : "<div>Очікували побачити у виводі: <b>" + test.expect.map(a => fmt(a[0])).join(" і ") +
+          "</b>. Не знайшли: <b>" + res.missing.map(fmt).join(", ") + "</b></div>";
+    }
+    body += "<div style='margin-top:6px'>Що показала програма:</div><pre>" + (showTranscript(r.full, test.inputs) || "(нічого)") + "</pre>";
+    html += '<div class="test ' + (res.ok ? "ok" : "bad") + '"><div class="head"><span>' + esc(label) +
+            "</span><span>" + (res.ok ? "✅" : "❌") + '</span></div><div class="body">' + body + "</div></div>";
+  });
+  const total = runs.length;
+  const sum = passed === total ? "🎉 Усі перевірки пройдено: " + passed + " з " + total
+            : "Пройдено перевірок: " + passed + " з " + total;
+  $("results").innerHTML = '<h2>Результат</h2><div class="summary">' + sum + "</div>" + html;
+  setStatus("");
+  return { passed, total };
+}
+
+function validStudent() {
+  const s = $("surname").value.trim(), n = $("name").value.trim(), e = $("email").value.trim().toLowerCase();
+  if (!s || !n) return "Вкажи прізвище та ім’я.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return "Вкажи свою пошту.";
+  if (EMAIL_DOMAIN && !e.endsWith("@" + EMAIL_DOMAIN)) return "Вкажи ліцейну пошту (…@" + EMAIL_DOMAIN + ").";
+  return "";
+}
+
+$("btnCheck").onclick = async () => {
+  $("btnCheck").disabled = $("btnSend").disabled = true;
+  try { await check(); } finally { $("btnCheck").disabled = $("btnSend").disabled = false; }
+};
+
+$("btnSend").onclick = async () => {
+  const problem = validStudent();
+  if (problem) { setStatus('<span class="msg-bad">' + esc(problem) + "</span>"); $("surname").scrollIntoView({ behavior: "smooth" }); return; }
+  if (!SCRIPT_URL) { setStatus('<span class="msg-bad">Здачу ще не підключено. Скажи про це вчителю 🙂</span>'); return; }
+  $("btnCheck").disabled = $("btnSend").disabled = true;
+  try {
+    const r = await check();
+    if (!r) return;
+    setStatus("⏳ Надсилаю…");
+    const payload = {
+      surname: $("surname").value.trim(), name: $("name").value.trim(),
+      klas: $("klas").value, email: $("email").value.trim().toLowerCase(),
+      task: "Завдання " + currentTask, passed: r.passed, total: r.total,
+      code: $("code").value.slice(0, 20000)
+    };
+    await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+    setStatus('<span class="msg-ok">✅ Надіслано вчителю (' + r.passed + " з " + r.total + "). Можна виправити й здати ще раз — зарахується остання спроба.</span>");
+  } catch (e) {
+    setStatus('<span class="msg-bad">Не вдалося надіслати. Перевір інтернет і спробуй ще раз.</span>');
+  } finally {
+    $("btnCheck").disabled = $("btnSend").disabled = false;
+  }
+};
+
+// для тестів у Node
+if (typeof module !== "undefined") module.exports = { extractNumbers, checkNumbers, checkWords, hintFor, TASKS };
+</script>
+</body>
+</html>
