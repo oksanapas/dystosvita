@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таблиця в Google Документах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокійний покроковий урок, як учитель біля проєктора
+   IDEA: живе вікно редактора документів, де курсор сам виконує кожну дію
+   PICTURE: велика сцена-вікно з курсором, меню, сіткою вибору розміру та таблицею
+   COLOUR and TYPE: білий аркуш на сірому, синій акцент дій, жовтий бейдж клавіш; Golos Text
+   LAYOUT: заголовок, сцена на всю ширину, під нею картка кроку з кнопками і списком кроків */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14171c);--ink:light-dark(#1d232b,#e9edf2);--mut:light-dark(#5b6570,#a3adb8);--card:light-dark(#fff,#1e232a);--line:light-dark(#d9dee5,#2f3640);--acc:#1f6fe5;--key:#ffd54a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px);max-width:1080px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.lead{color:var(--mut);margin:0;max-width:62ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="band" style="padding-bottom:12px">
+<h1>Як створити таблицю в Google Документах</h1>
+<p class="lead">Покрокова анімація: від вибору місця до готової оформленої таблиці. Дивіться все підряд або натискайте окремі кроки.</p>
+</header>
+
+<style>
+.wrap{position:relative;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(10,20,40,.45),0 0 0 1px var(--line)}
+.stage{position:absolute;left:0;top:0;width:860px;height:520px;transform-origin:0 0;background:#f1f3f6;font:13px/1.4 "Golos Text",Arial,sans-serif;color:#202124;overflow:hidden;user-select:none}
+.tb{height:58px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px}
+.logo{width:26px;height:34px;border-radius:3px;background:#2a7cf0;position:relative}
+.logo::after{content:"";position:absolute;left:6px;right:6px;top:12px;height:12px;background:repeating-linear-gradient(#fff 0 2px,transparent 2px 5px)}
+.dname{font-size:16px}.menus{display:flex;gap:2px;margin-top:2px}
+.menus span{padding:2px 7px;border-radius:4px}.menus span.on{background:#e3e8ef}
+.tools{height:38px;margin:0 10px;background:#edf2fa;border-radius:20px;display:flex;align-items:center;gap:6px;padding:0 14px;color:#444}
+.tools i{display:inline-block;width:16px;height:16px;border-radius:3px;background:#c5ccd6}
+.tools .sep{width:1px;height:20px;background:#c7cdd6}.tools .tx{padding:2px 6px}
+.tools b.btn{width:26px;height:26px;display:grid;place-items:center;border-radius:5px;font-weight:700}
+.tools b.btn.on{background:#d3e3fd}
+.canvas{position:absolute;top:104px;left:0;right:0;bottom:0}
+.page{position:absolute;left:150px;width:560px;top:12px;bottom:-40px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:42px 56px}
+.page h2{font-size:22px;margin:0 0 8px;font-weight:600}.page p{margin:0 0 6px;font-size:14px}
+.line{height:22px}
+.caret{display:inline-block;width:1.5px;height:17px;background:#111;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+table.dt{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}
+table.dt td{border:1px solid #333;height:30px;padding:4px 7px;width:33.3%;transition:background .3s}
+table.dt td.b{font-weight:700}table.dt td.bg{background:#cfe3ff}table.dt td.sel{background:#c3d7f7}
+.pop{animation:pop .45s ease-out}@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.flash td{animation:fl 1s}@keyframes fl{from{background:#fff3b0}}
+.menu{position:absolute;background:#fff;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.22);padding:6px 0;display:none;z-index:5;min-width:210px}
+.menu.show{display:block;animation:pop .18s ease-out}
+.menu div{padding:3px 16px;display:flex;justify-content:space-between;gap:18px;align-items:center}.menu .k{color:#666}.bdg{font-style:normal;background:#1a5fd6;color:#fff;border-radius:9px;padding:0 7px;font-size:11px}.menu div.on{background:#e8eaed}
+.menu hr{border:0;border-top:1px solid #e3e3e3;margin:4px 0}
+.menu .grid{display:grid;padding:10px 12px 4px;gap:4px}.menu .glab{display:block;text-align:center;padding:4px 0 8px}
+.menu .ico{display:inline-flex;gap:10px;align-items:center}.menu svg{flex:none}
+.grid{display:grid;grid-template-columns:repeat(11,16px);gap:2px;padding:8px 12px 4px}
+.grid i{width:16px;height:16px;border:1px solid #c0c4ca;border-radius:2px}.grid i.h{background:#c6dafc;border-color:#4a86e8}
+.glab{text-align:center;padding:2px 0 6px;font-weight:600}
+.panel{position:absolute;right:0;top:96px;bottom:0;width:240px;background:#fff;box-shadow:-2px 0 10px rgba(0,0,0,.15);padding:14px;transform:translateX(110%);transition:transform .35s;z-index:4}
+.panel{background:#f1f4f9}.panel.show{transform:none}.panel h3{margin:0 0 10px;font-size:15px;font-weight:500;display:flex;justify-content:space-between}
+.acc{padding:6px 8px;border-radius:8px;border:2px solid transparent}.acc.open{border-color:#2b5c9c}#chev{display:inline-block;transition:transform .2s}.acc.open #chev{transform:rotate(90deg)}
+.accb{display:none;background:#e9edf3;border-radius:8px;padding:10px;margin-top:4px}.accb.show{display:block}.dds{display:flex;gap:8px;margin-top:6px}.dd{border:1px solid #888;border-radius:5px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}.dd i{width:16px;height:16px;border-radius:50%;display:inline-block}.dd i.none{background:linear-gradient(135deg,transparent 45%,#555 45% 55%,transparent 55%);border:1.5px solid #555}
+#sw{display:none}#sw.show{display:grid}
+.sw{grid-template-columns:repeat(6,22px);gap:6px;margin-top:8px}.sw i{height:24px;border-radius:50%;border:1px solid #ccc}
+#cur{position:absolute;left:0;top:0;width:22px;height:26px;z-index:9;transition:transform .6s cubic-bezier(.4,.1,.25,1);pointer-events:none}
+#cur svg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.rip{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;border:3px solid var(--acc);z-index:8;animation:rip .5s ease-out forwards;pointer-events:none}
+.rip.r{border-color:#e8590c}@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+#key{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--key);color:#222;font-weight:700;font-size:16px;padding:8px 18px;border-radius:10px;box-shadow:0 4px 0 #c9a521;opacity:0;transition:opacity .2s;z-index:10}
+#key.show{opacity:1}
+</style>
+<section class="band" style="padding-top:6px;padding-bottom:10px">
+<div class="wrap" id="wrap"><div class="stage" id="stage">
+ <div class="tb"><div class="logo"></div><div><div class="dname">Гуртки з інформатики</div>
+  <div class="menus"><span>Файл</span><span>Змінити</span><span>Вигляд</span><span id="mIns">Вставити</span><span>Формат</span><span>Інструменти</span><span>Розширення</span><span>Довідка</span></div></div></div>
+ <div class="tools"><span class="tx">⌕</span><span class="tx">↶</span><span class="tx">↷</span><i></i><i></i><span class="sep"></span><span class="tx">100% ▾</span><span class="sep"></span><span class="tx">Звичайни… ▾</span><span class="sep"></span><span class="tx">Arial ▾</span><span class="sep"></span><span class="tx">−</span><span class="tx" style="border:1px solid #888;border-radius:4px">11</span><span class="tx">+</span><span class="sep"></span><b class="btn" id="tbB">B</b><b class="btn" style="font-style:italic;font-weight:500">I</b><b class="btn" style="text-decoration:underline;font-weight:500">U</b><b class="btn">A</b><span class="sep"></span><i></i><i></i><i></i></div>
+ <div class="canvas"><div class="page"><h2>Розклад гуртків</h2><p>Нижче — гуртки на ІІ семестр для учнів 5–9 класів.</p><div class="line" id="line"></div><div id="host"></div></div></div>
+ <div class="menu" id="menu"><div>Зображення<span>▸</span></div><div id="iTab">Таблиця<span>▸</span></div><div>Шаблони<span>▸</span></div><div>Розумні чипи<span>▸</span></div><div>Електронний підпис<em class="bdg">Платні функції</em></div><div>Посилання<span class="k">Ctrl+K</span></div><div>Малюнок<span>▸</span></div><div>Діаграма<span>▸</span></div><div>Символи<span>▸</span></div><div>Формула</div><hr><div>Вкладка<span class="k">Shift+F11</span></div><div>Горизонтальна лінія</div><div>Розрив<span>▸</span></div><div>Закладка</div><div>Елементи сторінки<span>▸</span></div><hr><div>Коментар<span class="k">Ctrl+Alt+M</span></div></div>
+ <div class="menu" id="sub" style="min-width:0"><div style="padding:8px 16px"><span class="ico"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#444" stroke-width="1.4"><rect x="2" y="2.5" width="10" height="12" rx="1"/><path d="M4.5 6h5M4.5 9h5M4.5 12h3M13 1v4M11 3h4"/></svg>Шаблони</span><span>▸</span></div><hr><div class="grid" id="grid"></div><div class="glab" id="glab">1 x 1</div></div>
+ <div class="menu" id="ctx"><div>Вставити рядок вище</div><div id="cBelow">Вставити рядок нижче</div><div>Вставити стовпець зліва</div><div>Вставити стовпець справа</div><hr><div>Видалити рядок</div><div>Видалити стовпець</div><div>Видалити таблицю</div><hr><div>Закріпити рядок заголовка</div><div>Розділити клітинку</div><div>Сортувати таблицю<span>▸</span></div><div>Налаштувати тип стовпця<span>▸</span></div><div>Вирівняти висоту рядків</div><div>Вирівняти ширину стовпців</div><div id="cProps">Параметри таблиці</div><hr><div>Вставити посилання<span class="k">Ctrl+K</span></div><hr><div>Коментар<span class="k">Ctrl+Alt+M</span></div><hr><div>Переглянути інші дії<span>▸</span></div></div>
+ <div class="panel" id="panel"><h3><span>Параметри таблиці</span><span id="pX">✕</span></h3>
+  <div class="acc">›&nbsp; Швидкі макети</div><div class="acc">›&nbsp; Таблиця</div><div class="acc">›&nbsp; Стовпець</div><div class="acc">›&nbsp; Рядок</div><div class="acc">›&nbsp; Клітинка</div><div class="acc" id="aCol"><span id="chev">›</span>&nbsp; Колір</div>
+  <div class="accb" id="accb"><div>Межа таблиці</div><div class="dds"><span class="dd"><i style="background:#777"></i> ▾</span><span class="dd" style="flex:1">0.75 пт ▾</span></div>
+  <div style="margin-top:8px">Колір фону клітинок</div><div class="dds"><span class="dd" id="ddBg"><i id="ddI" class="none"></i> ▾</span></div>
+  <div class="sw" id="sw"><i style="background:#fff"></i><i style="background:#fde2e2"></i><i style="background:#fff2c2"></i><i style="background:#d9f2d9"></i><i id="swBlue" style="background:#cfe3ff"></i><i style="background:#e8dcff"></i></div></div></div>
+ <div id="cur"><svg width="22" height="26" viewBox="0 0 22 26"><path d="M2 2 L2 21 L7 16.5 L10.5 24 L13.5 22.6 L10 15.3 L17 15 Z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+ <div id="key"></div>
+</div></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:14px;padding:clamp(16px,2.5vw,26px);box-shadow:0 0 0 1px var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:start}
+.num{color:var(--acc);font-weight:600;font-size:14px}
+.card h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin:2px 0 8px}
+.card p{margin:0;max-width:62ch}.tip{margin-top:10px!important;color:var(--mut);font-size:15px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+.ctl button,.steps button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+.ctl button.main{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;min-width:130px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-top:14px;padding:0;list-style:none}
+.steps button{width:100%;text-align:start;display:flex;gap:10px;align-items:center;font-size:15px;padding:8px 12px}
+.steps b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-size:13px}
+.steps button.done b{background:#cfe3ff;color:#123}.steps button.now{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.steps button.now b{background:var(--acc);color:#fff}
+.note{color:var(--mut);font-size:13px;margin-top:14px}
+@media(max-width:600px){.card{grid-template-columns:1fr}.ctl button{flex:1}}
+</style>
+<section class="band" style="padding-top:8px">
+<div class="card"><div><div class="num" id="num">Крок 1 з 8</div><h2 id="sT"></h2><p id="sP"></p><p class="tip" id="sTip"></p></div>
+<div class="ctl"><button id="bPrev" aria-label="Попередній крок">← Назад</button><button class="main" id="bPlay">Пауза</button><button id="bNext" aria-label="Наступний крок">Далі →</button></div></div>
+<ul class="steps" id="steps"></ul>
+<p class="note">Інтерфейс показано спрощено; назви меню й пунктів — як в українській версії Google Документів. Зміст таблиці — приклад.</p>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage'),wrap=$('wrap'),cur=$('cur'),host=$('host'),key=$('key');
+const W=860,H=520;let scale=1;
+const fit=()=>{scale=wrap.clientWidth/W;stage.style.transform=`scale(${scale})`;wrap.style.height=H*scale+'px'};
+const ro=new ResizeObserver(fit);ro.observe(wrap);fit();
+
+const S=[
+ {t:'Постав курсор',p:'Клацни в документі там, де має з’явитися таблиця, — найкраще на порожньому рядку.',tip:'Порада: натисни Enter, щоб створити порожній рядок після тексту.'},
+ {t:'Відкрий меню «Вставити»',p:'У рядку меню вгорі натисни «Вставити».',tip:'Меню «Вставити» містить усе, що можна додати в документ: зображення, таблиці, малюнки, діаграми.'},
+ {t:'Наведи на «Таблиця»',p:'Наведи вказівник на пункт «Таблиця» — праворуч відкриється сітка з квадратиків.',tip:'Над сіткою є пункт «Шаблони» — готові таблиці для різних завдань.'},
+ {t:'Обери розмір таблиці',p:'Веди мишею по сітці. Підпис під нею показує розмір: спершу кількість стовпців, потім рядків. Для прикладу — 3 x 3.',tip:'Не страшно помилитися: рядки й стовпці можна додати пізніше.'},
+ {t:'Клацни, щоб вставити',p:'Одне клацання — і таблиця з’являється в документі. Курсор уже стоїть у першій клітинці.',tip:'Таблиця займає всю ширину сторінки, межі стовпців можна перетягувати.'},
+ {t:'Заповни клітинки',p:'Вводь текст. Щоб перейти до наступної клітинки, натискай Tab (назад — Shift + Tab).',tip:'Перший рядок зробимо заголовком: «Гурток», «День», «Кабінет».'},
+ {t:'Додай рядок',p:'Клацни правою кнопкою в останньому рядку й обери «Вставити рядок нижче».',tip:'У цьому ж меню можна вставити стовпець зліва чи справа або видалити рядок. Швидкий спосіб додати рядок: у останній клітинці натисни Tab.'},
+ {t:'Оформи заголовок',p:'Виділи перший рядок і натисни B (жирний). Потім правою кнопкою відкрий «Параметри таблиці», розгорни розділ «Колір» і в списку «Колір фону клітинок» обери колір.',tip:'У контекстному меню є ще «Закріпити рядок заголовка» — тоді заголовок повторюватиметься на кожній новій сторінці.'}
+];
+const D=[["Гурток","День","Кабінет"],["Робототехніка","Вівторок","214"],["Python","Четвер","305"],["Вебдизайн","П’ятниця","214"]];
+let T=null,run=0,cur_=-1,playing=true,busy=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>{const my=run;return new Promise((ok,no)=>setTimeout(()=>my===run?ok():no('stop'),ms))};
+const caret=document.createElement('span');caret.className='caret';
+
+/* grid */
+$('grid').innerHTML=Array.from({length:55},(_,i)=>`<i data-c="${i%11+1}" data-r="${Math.floor(i/11)+1}"></i>`).join('');
+const cell=(c,r)=>$('grid').querySelector(`i[data-c="${c}"][data-r="${r}"]`);
+const setGrid=(c,r)=>{for(const i of $('grid').children)i.classList.toggle('h',+i.dataset.c<=c&&+i.dataset.r<=r);$('glab').textContent=c&&r?`${c} x ${r}`:'1 x 1'};
+
+const pos=(el,fx=.5,fy=.5)=>{const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return[(r.left-s.left+r.width*fx)/scale,(r.top-s.top+r.height*fy)/scale]};
+let cx=430,cy=300;
+const place=(x,y)=>{cx=x;cy=y;cur.style.transform=`translate(${x-2}px,${y-2}px)`};
+const moveTo=async([x,y],ms=650)=>{cur.style.transitionDuration=ms+'ms';place(x,y);await sleep(ms+60)};
+const ripple=r=>{const d=document.createElement('div');d.className='rip'+(r?' r':'');d.style.left=cx+'px';d.style.top=cy+'px';stage.appendChild(d);setTimeout(()=>d.remove(),600)};
+const click=async(r)=>{ripple(r);await sleep(260)};
+const showKey=async(t,ms=650)=>{key.textContent=t;key.classList.add('show');await sleep(ms);key.classList.remove('show')};
+const td=(r,c)=>host.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+
+function drawTable(extra){
+ if(!T){host.innerHTML='';return}
+ host.innerHTML='<table class="dt '+(extra||'')+'">'+T.data.slice(0,T.rows).map((row,i)=>`<tr${i===T.flash?' class="flash"':''}>`+row.map((c,j)=>`<td data-r="${i}" data-c="${j}" class="${i===0&&T.bold?'b ':''}${i===0&&T.bg?'bg ':''}${i===0&&T.sel?'sel':''}">${esc(c)}</td>`).join('')+'</tr>').join('')+'</table>';
+ T.flash=-1;
+ if(T.at){const c=td(...T.at);if(c)c.appendChild(caret)}
+}
+const menuOpen=()=>{const m=$('menu'),[x,y]=pos($('mIns'),0,1);m.style.left=x+'px';m.style.top=(y+4)+'px';m.classList.add('show');$('mIns').classList.add('on')};
+const subOpen=()=>{const s=$('sub'),m=$('menu').getBoundingClientRect(),st=stage.getBoundingClientRect(),[,y]=pos($('iTab'),0,0);s.style.left=((m.right-st.left)/scale-4)+'px';s.style.top=(y-8)+'px';s.classList.add('show');$('iTab').classList.add('on')};
+const ctxOpen=()=>{const c=$('ctx');c.style.left=Math.min(cx+6,W-250)+'px';c.classList.add('show');c.style.top=Math.max(6,Math.min(cy,H-c.offsetHeight-6))+'px'};
+const closeAll=()=>{for(const id of['menu','sub','ctx'])$(id).classList.remove('show');for(const e of stage.querySelectorAll('.on'))e.classList.remove('on')};
+
+function setState(k){
+ closeAll();$('panel').classList.remove('show');$('accb').classList.remove('show');$('aCol').classList.remove('open');$('sw').classList.remove('show');$('ddI').className='none';$('ddI').style.background='';setGrid(0,0);caret.remove();T=null;
+ if(k>=0&&k<4)$('line').appendChild(caret);
+ if(k>=1&&k<4)menuOpen();
+ if(k>=2&&k<4)subOpen();
+ if(k===3)setGrid(3,3);
+ if(k>=4){T={rows:3,data:D.map(r=>r.map(()=>'')),at:[0,0],flash:-1};
+  if(k>=5){for(let i=0;i<3;i++)T.data[i]=[...D[i]];T.at=[2,2]}
+  if(k>=6){T.rows=4;T.data[3]=[...D[3]];T.at=[3,2]}
+  if(k>=7){T.bold=true;T.bg=true;T.at=null}}
+ drawTable();
+}
+async function typeRow(i,fin){
+ for(let j=0;j<3;j++){T.at=[i,j];const c=td(i,j);c.textContent='';c.appendChild(caret);
+  for(const ch of D[i][j]){T.data[i][j]+=ch;caret.before(ch);await sleep(55)}
+  if(!(fin&&j===2)){showKey('Tab',420);await sleep(330)}}
+}
+const A=[
+ async()=>{await moveTo(pos($('line'),.02,.5));await click();$('line').appendChild(caret)},
+ async()=>{await moveTo(pos($('mIns'),.5,.6));await click();menuOpen()},
+ async()=>{await moveTo(pos($('iTab'),.3,.5));subOpen()},
+ async()=>{await moveTo(pos(cell(1,1),.6,.6),500);setGrid(1,1);
+  for(const[c,r]of[[2,1],[2,2],[3,2],[3,3]]){await moveTo(pos(cell(c,r),.6,.6),300);setGrid(c,r);await sleep(150)}},
+ async()=>{await click();closeAll();caret.remove();T={rows:3,data:D.map(r=>r.map(()=>'')),at:[0,0],flash:-1};drawTable('pop');await sleep(400);await moveTo(pos(td(1,1),.5,.5),700)},
+ async()=>{for(let i=0;i<3;i++){await typeRow(i,i===2);if(i<2){T.at=[i+1,0];td(i+1,0).appendChild(caret)}}},
+ async()=>{await moveTo(pos(td(2,1),.5,.5));await showKey('Права кнопка миші',500);ripple(1);ctxOpen();await sleep(400);
+  await moveTo(pos($('cBelow'),.4,.5),500);$('cBelow').classList.add('on');await sleep(300);await click();closeAll();
+  T.rows=4;T.data[3]=['','',''];T.flash=3;T.at=[3,0];drawTable();await sleep(500);await typeRow(3,true)},
+ async()=>{caret.remove();T.at=null;await moveTo(pos(td(0,0),.08,.5));await showKey('Утримуй і тягни',450);
+  cur.style.transitionDuration='800ms';place(...pos(td(0,2),.9,.5));await sleep(200);T.sel=true;drawTable();await sleep(650);
+  await moveTo(pos($('tbB')));await click();$('tbB').classList.add('on');T.bold=true;drawTable();await sleep(400);$('tbB').classList.remove('on');
+  await moveTo(pos(td(0,1),.5,.5),600);ripple(1);ctxOpen();await sleep(350);await moveTo(pos($('cProps'),.4,.5),550);$('cProps').classList.add('on');await sleep(250);await click();closeAll();
+  $('panel').classList.add('show');await sleep(450);await moveTo(pos($('aCol'),.3,.5),600);await click();$('aCol').classList.add('open');$('accb').classList.add('show');await sleep(350);
+  await moveTo(pos($('ddBg')),500);await click();$('sw').classList.add('show');await sleep(300);await moveTo(pos($('swBlue')),500);await click();$('sw').classList.remove('show');$('ddI').className='';$('ddI').style.background='#cfe3ff';T.bg=true;drawTable();await sleep(600);
+  await moveTo(pos($('pX')),500);await click();$('panel').classList.remove('show');T.sel=false;drawTable();await moveTo([620,470],700)}
+];
+
+const list=$('steps');
+list.innerHTML=S.map((s,i)=>`<li><button data-i="${i}"><b>${i+1}</b>${esc(s.t)}</button></li>`).join('');
+function ui(){const s=S[Math.max(cur_,0)];$('num').textContent=`Крок ${Math.max(cur_,0)+1} з ${S.length}`;$('sT').textContent=s.t;$('sP').textContent=s.p;$('sTip').textContent=s.tip;
+ list.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('now',i===cur_);b.classList.toggle('done',i<cur_)});
+ $('bPlay').textContent=playing?'Пауза':(cur_>=S.length-1&&!busy?'Ще раз':'Відтворити');$('bPrev').disabled=cur_<=0;$('bNext').disabled=cur_>=S.length-1}
+async function go(k){
+ run++;cur_=k;busy=true;ui();setState(k-1);
+ try{await sleep(450);await A[k]();busy=false;ui();
+  if(playing){await sleep(1900);if(k<S.length-1)go(k+1);else{playing=false;ui()}}}catch(e){}
+}
+$('bPlay').onclick=()=>{if(playing){playing=false;ui();return}playing=true;if(busy){ui();return}go(cur_>=S.length-1?0:cur_+1)};
+$('bNext').onclick=()=>{if(cur_<S.length-1){playing=false;go(cur_+1)}};
+$('bPrev').onclick=()=>{if(cur_>0){playing=false;go(cur_-1)}};
+list.onclick=e=>{const b=e.target.closest('button');if(b){playing=false;go(+b.dataset.i)}};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft')$('bPrev').click()});
+place(620,470);setState(-1);ui();
+setTimeout(()=>go(0),700);
+}
+</script>
+</body></html>
