@@ -40,6 +40,14 @@
   "nazva": "Список у Google Документах"
  },
  {
+  "url": "table.html",
+  "klas": [
+   5
+  ],
+  "tema": "",
+  "nazva": "Таблиця у Google Документах"
+ },
+ {
   "url": "quiz_5_1.html",
   "klas": [
    5
