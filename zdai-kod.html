@@ -53,7 +53,7 @@
 <body>
 <header>
   <h1>Здай код</h1>
-  <p>Python · Введення та виведення даних · 8 клас</p>
+  <p>Python · 8 клас</p>
 </header>
 
 <main>
@@ -62,18 +62,18 @@
     <div class="grid">
       <div><label for="surname">Прізвище</label><input id="surname" autocomplete="family-name"></div>
       <div><label for="name">Ім’я</label><input id="name" autocomplete="given-name"></div>
-      <div><label for="klas">Клас</label><select id="klas"></select></div>
-      <div><label for="email">Ліцейна пошта</label><input id="email" type="email" autocomplete="email"></div>
+      <div><label for="klas">Клас</label><select id="klas"><option value="">…</option></select></div>
+      <div><label for="lesson">Дата уроку</label><select id="lesson"></select></div>
     </div>
   </section>
 
   <section>
-    <h2>2. Яке завдання</h2>
+    <h2>2. Завдання на цей урок</h2>
     <div class="tasks" id="tasks"></div>
     <div class="taskinfo" id="taskinfo"></div>
   </section>
 
-  <section>
+  <section id="workArea" style="display:none">
     <h2>3. Встав свій код</h2>
     <textarea id="code" spellcheck="false" placeholder="Скопіюй сюди програму з ЄПайтона (Ctrl+A, Ctrl+C → Ctrl+V)"></textarea>
     <div class="actions">
@@ -90,13 +90,14 @@
 <script>
 /* ================= НАЛАШТУВАННЯ (для вчителя) ================= */
 // Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
-// Класи у списку
-const CLASSES = ["8А", "8В"];
-// Домен ліцейної пошти ("" — не перевіряти)
-const EMAIL_DOMAIN = "sykhivsky.ukr.education";
+const SCRIPT_URL = "https://script.google.com/macros/library/d/1n_8t89rEqp2e79d4IVAIT5v9tWyCU_oJBN9nYVDJyzeoBX4b2TWgExKz/2";
+// Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
 /* ============================================================== */
 
+/* Банк завдань. Які з них бачать учні — визначає вкладка «Розклад» у таблиці.
+   Щоб додати завдання: скопіюйте блок, змініть номер, title, info і tests.
+   mode "numbers": expect — числа, які мають з'явитися у виводі (у [] можна дати кілька допустимих варіантів).
+   mode "words": у виводі мають з'явитися всі введені слова. star: true — позначка ⭐. */
 const TASKS = {
   "1": {
     title: "Завдання 1. Познайомитись ближче",
@@ -132,6 +133,7 @@ const TASKS = {
   },
   "4": {
     title: "Завдання 4 ⭐. Кругла клумба",
+    star: true,
     info: "Вводимо радіус r. Програма друкує довжину огорожі (2·π·r) і кількість саджанців (4 на 1 м², площа π·r²), π = 3.14",
     mode: "numbers",
     tests: [
@@ -285,24 +287,75 @@ async function runCode(code, testsInputs) {
 
 /* ---------- Інтерфейс ---------- */
 const $ = (id) => document.getElementById(id);
-let currentTask = new URLSearchParams(location.search).get("task");
-if (!TASKS[currentTask]) currentTask = "1";
-
-CLASSES.forEach(c => { const o = document.createElement("option"); o.textContent = c; $("klas").appendChild(o); });
+let currentTask = null;
+let SCHEDULE = []; // [{klas, date:"yyyy-mm-dd", tasks:["2","3"]}]
 
 function store(k, v) { try { localStorage.setItem("zdai_" + k, v); } catch (e) {} }
 function load(k) { try { return localStorage.getItem("zdai_" + k) || ""; } catch (e) { return ""; } }
-["surname", "name", "klas", "email"].forEach(k => {
+["surname", "name"].forEach(k => {
   const v = load(k); if (v) $(k).value = v;
   $(k).addEventListener("change", () => store(k, $(k).value.trim()));
 });
-$("code").addEventListener("input", () => store("code_" + currentTask, $("code").value));
+$("code").addEventListener("input", () => { if (currentTask) store("code_" + currentTask, $("code").value); });
+
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+const WD = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return String(d).padStart(2, "0") + "." + String(m).padStart(2, "0") + " (" + WD[new Date(y, m - 1, d).getDay()] + ")";
+}
+
+async function loadSchedule() {
+  $("tasks").innerHTML = "";
+  if (!SCRIPT_URL) { $("taskinfo").textContent = "Сторінку ще не підключено до таблиці. Скажи про це вчителю 🙂"; return; }
+  $("taskinfo").textContent = "⏳ Завантажую розклад…";
+  try {
+    const r = await fetch(SCRIPT_URL + "?action=schedule");
+    const data = await r.json();
+    const today = todayISO();
+    SCHEDULE = (data.schedule || []).filter(x => x.date <= today); // майбутні уроки не показуємо
+  } catch (e) {
+    $("taskinfo").textContent = "Не вдалося завантажити розклад. Перевір інтернет і онови сторінку.";
+    return;
+  }
+  const classes = [...new Set(SCHEDULE.map(x => x.klas))].sort();
+  $("klas").innerHTML = '<option value="">— обери —</option>' +
+    classes.map(c => "<option>" + esc(c) + "</option>").join("");
+  const saved = load("klas");
+  if (classes.includes(saved)) $("klas").value = saved;
+  fillDates();
+}
+
+function fillDates() {
+  const k = $("klas").value;
+  const dates = [...new Set(SCHEDULE.filter(x => x.klas === k).map(x => x.date))].sort().reverse();
+  $("lesson").innerHTML = dates.map(d => '<option value="' + d + '">' + fmtDate(d) + "</option>").join("");
+  $("lesson").disabled = !dates.length;
+  currentTask = null;
+  renderTasks();
+}
+
+function assignedTasks() {
+  const k = $("klas").value, d = $("lesson").value;
+  const list = [];
+  SCHEDULE.filter(x => x.klas === k && x.date === d)
+    .forEach(x => x.tasks.forEach(t => { if (TASKS[t] && !list.includes(t)) list.push(t); }));
+  return list;
+}
 
 function renderTasks() {
   $("tasks").innerHTML = "";
-  Object.entries(TASKS).forEach(([k, t]) => {
+  const list = assignedTasks();
+  if (!$("klas").value) { $("taskinfo").textContent = "Обери свій клас і дату уроку."; showWork(false); return; }
+  if (!list.length) { $("taskinfo").textContent = "На цю дату завдань немає."; showWork(false); return; }
+  if (!list.includes(currentTask)) currentTask = list[0];
+  list.forEach(k => {
+    const t = TASKS[k];
     const b = document.createElement("button");
-    b.textContent = "Завдання " + k + (k === "4" ? " ⭐" : "");
+    b.textContent = "Завдання " + k + (t.star ? " ⭐" : "");
     if (k === currentTask) b.className = "active";
     b.onclick = () => { currentTask = k; renderTasks(); $("results").innerHTML = ""; setStatus(""); };
     $("tasks").appendChild(b);
@@ -310,8 +363,16 @@ function renderTasks() {
   const t = TASKS[currentTask];
   $("taskinfo").innerHTML = "<b>" + esc(t.title) + "</b><br>" + esc(t.info);
   $("code").value = load("code_" + currentTask);
+  showWork(true);
 }
-renderTasks();
+
+function showWork(on) {
+  $("workArea").style.display = on ? "" : "none";
+  if (!on) $("results").innerHTML = "";
+}
+
+$("klas").addEventListener("change", () => { store("klas", $("klas").value); fillDates(); });
+$("lesson").addEventListener("change", () => { currentTask = null; renderTasks(); $("results").innerHTML = ""; setStatus(""); });
 
 $("code").addEventListener("keydown", (e) => {
   if (e.key === "Tab") {
@@ -374,10 +435,9 @@ async function check() {
 }
 
 function validStudent() {
-  const s = $("surname").value.trim(), n = $("name").value.trim(), e = $("email").value.trim().toLowerCase();
+  const s = $("surname").value.trim(), n = $("name").value.trim();
   if (!s || !n) return "Вкажи прізвище та ім’я.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return "Вкажи свою пошту.";
-  if (EMAIL_DOMAIN && !e.endsWith("@" + EMAIL_DOMAIN)) return "Вкажи ліцейну пошту (…@" + EMAIL_DOMAIN + ").";
+  if (!$("klas").value) return "Обери свій клас.";
   return "";
 }
 
@@ -397,7 +457,8 @@ $("btnSend").onclick = async () => {
     setStatus("⏳ Надсилаю…");
     const payload = {
       surname: $("surname").value.trim(), name: $("name").value.trim(),
-      klas: $("klas").value, email: $("email").value.trim().toLowerCase(),
+      klas: $("klas").value,
+      lesson: $("lesson").value,
       task: "Завдання " + currentTask, passed: r.passed, total: r.total,
       code: $("code").value.slice(0, 20000)
     };
@@ -409,6 +470,8 @@ $("btnSend").onclick = async () => {
     $("btnCheck").disabled = $("btnSend").disabled = false;
   }
 };
+
+loadSchedule();
 
 // для тестів у Node
 if (typeof module !== "undefined") module.exports = { extractNumbers, checkNumbers, checkWords, hintFor, TASKS };
