@@ -271,16 +271,6 @@ const STEPS = [
     txt("pros","pros"); txt("cons","cons"); },
   valid(){ return need(S.method,"#meth") && need(S.pros,"#pros") & need(S.cons,"#cons"); }},
 
- {title:"Практичне завдання", render(){return `
-  <h2>🎨 Практичне завдання</h2>
-  <p>У сервісі <b>Canva</b> створи презентацію про <b>5 порад</b>, які допоможуть уникнути непорозумінь в онлайн-спілкуванні.</p>
-  <div class="tip">Підказка: згадай ситуації з Марком та Софією. Одна порада — один слайд, коротко й з ілюстрацією.</div>
-  <div class="check ${S.canva?'on':''}" id="canva"><div class="box">${S.canva?'✓':''}</div>Виконано</div>
-  <label class="q" for="canvaLink">Посилання на презентацію (якщо є)</label>
-  <input type="url" id="canvaLink" value="${esc(S.canvaLink)}" placeholder="https://www.canva.com/design/...">`},
-  bind(){ $("#canva").onclick=()=>{S.canva=!S.canva;save();draw();}; txt("canvaLink","canvaLink"); },
-  valid(){ return need(S.canva?"1":"","#canva","Познач «Виконано», коли презентацію буде готово"); }},
-
  {title:"Готово!", final:true, render(){ const t=summary(); return `
   <div class="done-hero">🎉</div>
   <h2 style="text-align:center">Молодець, ${esc(S.name.split(" ")[0])}!</h2>
@@ -318,8 +308,7 @@ function summary(){
 `7. Ситуація 1 (Марко й Оля) — рішення:\n${S.sit1}`, ``,
 `8. Ситуація 2 (Софія й Аня) — рішення:\n${S.sit2}`, ``,
 `9. Рівень доступу (1 — максимальний, 5 — мінімальний):\n${PEOPLE.map(p=>`   ${p}: ${S.access[p]||"—"}`).join("\n")}`, ``,
-`10. ${S.method}\n   Переваги: ${S.pros}\n   Недоліки: ${S.cons}`, ``,
-`11. Презентація в Canva: ${S.canva?"Виконано":"Не виконано"}${S.canvaLink?"\n   "+S.canvaLink:""}`
+`10. ${S.method}\n   Переваги: ${S.pros}\n   Недоліки: ${S.cons}`
   ].join("\n");
 }
 
