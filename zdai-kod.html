@@ -312,13 +312,29 @@ async function loadSchedule() {
   $("tasks").innerHTML = "";
   if (!SCRIPT_URL) { $("taskinfo").textContent = "Сторінку ще не підключено до таблиці. Скажи про це вчителю 🙂"; return; }
   $("taskinfo").textContent = "⏳ Завантажую розклад…";
+  let text = "";
   try {
     const r = await fetch(SCRIPT_URL + "?action=schedule");
-    const data = await r.json();
-    const today = todayISO();
-    SCHEDULE = (data.schedule || []).filter(x => x.date <= today); // майбутні уроки не показуємо
+    text = await r.text();
   } catch (e) {
-    $("taskinfo").textContent = "Не вдалося завантажити розклад. Перевір інтернет і онови сторінку.";
+    $("taskinfo").innerHTML = "Не вдалося завантажити розклад. Перевір інтернет і онови сторінку." +
+      "<br><small>Для вчителя: таблиця не відповідає. Перевір, що веб-застосунок має доступ «Усі», " +
+      "а SCRIPT_URL закінчується на /exec.</small>";
+    console.error(e);
+    return;
+  }
+  let data;
+  try { data = JSON.parse(text); } catch (e) {
+    $("taskinfo").innerHTML = "Не вдалося завантажити розклад." +
+      "<br><small>Для вчителя: застосунок відповів не розкладом, а текстом «" + esc(text.slice(0, 80)) +
+      "». Ймовірно, розгорнуто стару версію скрипту: Розгорнути → Керувати розгортаннями → ✏️ → Версія: «Нова версія».</small>";
+    return;
+  }
+  const today = todayISO();
+  SCHEDULE = (data.schedule || []).filter(x => x.date <= today); // майбутні уроки не показуємо
+  if (!SCHEDULE.length) {
+    $("taskinfo").innerHTML = "Поки що немає уроків із завданнями." +
+      "<br><small>Для вчителя: заповни вкладку «Розклад» (Клас | Дата уроку | Завдання); дати — сьогодні або раніше.</small>";
     return;
   }
   const classes = [...new Set(SCHEDULE.map(x => x.klas))].sort();
