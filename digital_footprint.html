@@ -96,6 +96,9 @@ pre.sum{white-space:pre-wrap;background:#f7f9fc;border:2px dashed var(--line);bo
 .done-hero{text-align:center;font-size:54px;margin:4px 0}
 .small{font-size:14px;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.saverow{text-align:center;margin-top:14px}
+.savebtn{font:inherit;font-weight:800;font-size:15px;background:none;border:2px dashed #b8c4d6;color:var(--muted);border-radius:12px;padding:9px 16px;cursor:pointer}
+.savebtn:hover{border-color:var(--pri);color:var(--pri)}.savebtn.sure{border-style:solid;border-color:var(--warn);background:var(--warn-soft);color:#7a5200}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -272,19 +275,22 @@ const STEPS = [
   valid(){ return need(S.method,"#meth") && need(S.pros,"#pros") & need(S.cons,"#cons"); }},
 
  {title:"Готово!", final:true, render(){ const t=summary(); return `
-  <div class="done-hero">🎉</div>
-  <h2 style="text-align:center">Молодець, ${esc(S.name.split(" ")[0])}!</h2>
-  <p class="lead" style="text-align:center">Залишився останній крок — надіслати відповіді вчительці.</p>
+  <div class="done-hero">${S.ret?'💾':'🎉'}</div>
+  <h2 style="text-align:center">${S.ret?'Результат збережено':'Молодець'}, ${esc(S.name.split(" ")[0])}!</h2>
+  ${S.ret?`<div class="tip">Ти виконав(ла) <b>${doneCount()} з ${STEPS.length-2}</b> кроків. Невиконані завдання позначено у відповідях як «не виконано». Можеш надіслати результат зараз або повернутися й продовжити.</div>
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="ret">← Повернутися до кроку ${S.ret+1} і продовжити</button></div>`:''}
+  <p class="lead" style="text-align:center">${S.ret?'Щоб надіслати те, що вже є:':'Залишився останній крок — надіслати відповіді вчительці.'}</p>
   <h3>Як надіслати</h3>
   <p>1. Натисни <b>«Скопіювати відповіді»</b>.<br>2. Встав їх у <b>приватний коментар</b> до завдання в Google Classroom <i>або</i> надішли листом на <b>${TEACHER_EMAIL}</b>.</p>
   <div class="row">
     <button class="btn ok" id="copy">📋 Скопіювати відповіді</button>
-    <a class="btn ghost" style="text-decoration:none" href="mailto:${TEACHER_EMAIL}?subject=${encodeURIComponent('Цифровий слід — '+S.cls+' — '+S.name)}&body=${encodeURIComponent(t)}">✉️ Відкрити лист</a>
+    <a class="btn ghost" style="text-decoration:none" href="mailto:${TEACHER_EMAIL}?subject=${encodeURIComponent('Цифровий слід — '+S.cls+' — '+S.name+(S.ret?' (не завершено)':''))}&body=${encodeURIComponent(t)}">✉️ Відкрити лист</a>
     <button class="btn ghost" id="dl">⬇️ Завантажити .txt</button>
   </div>
   <pre class="sum" id="sum">${esc(t)}</pre>
   <div class="row"><button class="btn ghost" id="reset">Почати спочатку</button></div>`},
   bind(){
+    $("#ret")&&($("#ret").onclick=()=>{S.step=S.ret;S.ret=null;save();draw();scrollTo(0,0);});
     $("#copy").onclick=async()=>{ try{ await navigator.clipboard.writeText(summary()); toast("Скопійовано! Тепер встав у Classroom або лист"); }
       catch(e){ const r=document.createRange(); r.selectNodeContents($("#sum")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); toast("Виділено — натисни Ctrl+C"); } };
     $("#dl").onclick=()=>{ try{ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([summary()],{type:"text/plain;charset=utf-8"}));
@@ -294,21 +300,26 @@ const STEPS = [
   }}
 ];
 
+const NA="— (не виконано)";
+function v(x){return String(x??"").trim()?x:NA}
+function doneCount(){const n=STEPS.length-1;return S.ret?Math.max(0,S.ret-1):n-1}
 function summary(){
   const fpSel = FP.filter(x=>S.fp.includes(x.id)).map(x=>x.t).join("; ")||"—";
+  const msgs=[...S.messengers, S.msgOther.trim()].filter(Boolean).join(", ");
   return [
 `ЦИФРОВИЙ СЛІД ТА ЦИФРОВА ІДЕНТИЧНІСТЬ`,
-`Клас: ${S.cls}`, `Учень/учениця: ${S.name}`, ``,
-`1. Що таке цифрова ідентичність:\n${S.identity}`, ``,
+`Клас: ${S.cls}`, `Учень/учениця: ${S.name}`,
+S.ret?`Збережено достроково: виконано кроків ${doneCount()} з ${STEPS.length-2}`:`Виконано всі завдання`, ``,
+`1. Що таке цифрова ідентичність:\n${v(S.identity)}`, ``,
 `2. Чим відрізняється від реальної особистості:\n${S.diff||"—"}`, ``,
-`3. Джерела цифрового сліду (обрано): ${fpSel}\n   Результат: ${S.fpScore} з ${FP.length}`, ``,
-`4. Способи спілкування: ${[...S.messengers, S.msgOther.trim()].filter(Boolean).join(", ")}`, ``,
-`5. Проблема, якщо не дотримуватись порад:\n${S.problem}`, ``,
-`6. Чи розуміли неправильно: ${S.misund}${S.misund==='Так'?'\n'+S.misundText:''}`, ``,
-`7. Ситуація 1 (Марко й Оля) — рішення:\n${S.sit1}`, ``,
-`8. Ситуація 2 (Софія й Аня) — рішення:\n${S.sit2}`, ``,
-`9. Рівень доступу (1 — максимальний, 5 — мінімальний):\n${PEOPLE.map(p=>`   ${p}: ${S.access[p]||"—"}`).join("\n")}`, ``,
-`10. ${S.method}\n   Переваги: ${S.pros}\n   Недоліки: ${S.cons}`
+`3. Джерела цифрового сліду: ${S.fpChecked?`обрано: ${fpSel}\n   Результат: ${S.fpScore} з ${FP.length}`:NA}`, ``,
+`4. Способи спілкування: ${v(msgs)}`, ``,
+`5. Проблема, якщо не дотримуватись порад:\n${v(S.problem)}`, ``,
+`6. Чи розуміли неправильно: ${v(S.misund)}${S.misund==='Так'?'\n'+v(S.misundText):''}`, ``,
+`7. Ситуація 1 (Марко й Оля) — рішення:\n${v(S.sit1)}`, ``,
+`8. Ситуація 2 (Софія й Аня) — рішення:\n${v(S.sit2)}`, ``,
+`9. Рівень доступу (1 — максимальний, 5 — мінімальний):\n${PEOPLE.some(p=>S.access[p])?PEOPLE.map(p=>`   ${p}: ${S.access[p]||"—"}`).join("\n"):"   "+NA}`, ``,
+`10. Переваги й недоліки: ${S.method?`${S.method}\n   Переваги: ${v(S.pros)}\n   Недоліки: ${v(S.cons)}`:NA}`
   ].join("\n");
 }
 
@@ -326,13 +337,15 @@ function toast(m){const t=$("#toast"); t.textContent=m; t.classList.add("show");
 function draw(){
   const st=STEPS[S.step], last=STEPS.length-1;
   $("#bar").style.width = (S.step/last*100)+"%";
-  $("#stepl").textContent = st.final ? "Усі завдання виконано" : `Крок ${S.step+1} з ${last} · ${st.title}`;
+  $("#stepl").textContent = st.final ? (S.ret?"Результат збережено (не всі завдання виконано)":"Усі завдання виконано") : `Крок ${S.step+1} з ${last} · ${st.title}`;
   $("#app").innerHTML = `<div class="card">${st.render()}<div class="errmsg" id="errmsg"></div></div>` +
-    (st.final ? "" : `<div class="nav"><button class="btn ghost" id="back" ${S.step===0?'disabled':''}>← Назад</button><button class="btn" id="next">${S.step===last-1?'Завершити ✓':'Далі →'}</button></div>`);
+    (st.final ? "" : `<div class="nav"><button class="btn ghost" id="back" ${S.step===0?'disabled':''}>← Назад</button><button class="btn" id="next">${S.step===last-1?'Завершити ✓':'Далі →'}</button></div>${S.step>0&&S.step<last-1?`<div class="saverow"><button class="savebtn" id="savenow">💾 Зберегти результат зараз</button></div>`:''}`);
   st.bind && st.bind();
   if(!st.final){
     $("#back").onclick=()=>{S.step--;save();draw();scrollTo(0,0);};
-    $("#next").onclick=()=>{ if(st.valid && !st.valid()) return; S.step++; save(); draw(); scrollTo(0,0); };
+    $("#next").onclick=()=>{ if(st.valid && !st.valid()) return; S.step++; if(S.step===last) S.ret=null; save(); draw(); scrollTo(0,0); };
+    $("#savenow")&&($("#savenow").onclick=()=>{const b=$("#savenow"); if(!b.dataset.sure){b.dataset.sure=1;b.classList.add("sure");b.textContent="Зберегти й отримати відповіді для надсилання? Натисни ще раз";return;}
+      S.ret=S.step; S.step=last; save(); draw(); scrollTo(0,0);});
   }
 }
 if(S.step>=STEPS.length) S.step=0;
