@@ -49,6 +49,39 @@
   .msg-ok{color:var(--ok);font-weight:bold}
   .msg-bad{color:var(--bad);font-weight:bold}
   .inp{color:#1a4fd6;font-weight:bold}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .row > div{min-width:140px}
+  .muted{color:var(--muted)} .small{font-size:13px}
+  .tmsg{margin-top:8px;font-size:14px}
+  .ttabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .ttabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;font-size:15px;cursor:pointer}
+  .ttabs button.active{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+  .ttabs .ghost{margin-left:auto;color:var(--muted)}
+  .tablewrap{overflow-x:auto;margin-top:12px}
+  table.t{border-collapse:collapse;font-size:14px;min-width:100%}
+  table.t th,table.t td{border:1px solid var(--line);padding:6px 9px;text-align:center;white-space:nowrap}
+  table.t th{background:var(--soft);font-weight:bold}
+  table.t td.nm,table.t th.nm{text-align:left}
+  table.t tfoot td{background:#fafafa;color:var(--muted);font-size:13px}
+  td.c{cursor:pointer;font-weight:bold}
+  td.c:hover{outline:2px solid var(--pink);outline-offset:-2px}
+  td.full{background:#c8e6c9} td.part{background:#fff3c4} td.zero{background:#f8c9c4} td.none{color:#bbb}
+  td.c small{font-weight:normal;color:var(--muted);margin-left:4px}
+  .checks{display:flex;flex-wrap:wrap;gap:8px}
+  .checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+    color:var(--ink);font-size:14px;margin:0;cursor:pointer}
+  .checks input{width:auto}
+  .linkbtn{border:0;background:none;cursor:pointer;font-size:16px;padding:2px 6px}
+  .future{color:var(--muted);font-style:italic}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;
+    padding:30px 12px;overflow:auto;z-index:10}
+  .mbox{background:#fff;border-radius:14px;max-width:820px;width:100%;padding:20px;position:relative}
+  .mclose{position:absolute;right:12px;top:10px;border:0;background:none;font-size:20px;cursor:pointer}
+  .codeview{background:#fafafa;border:1px solid #eee;border-radius:8px;padding:10px;white-space:pre-wrap;
+    font-family:"Courier New",Consolas,monospace;font-size:14px;max-height:360px;overflow:auto;margin:10px 0}
+  .attempts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .attempts button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:13px;cursor:pointer}
+  .attempts button.active{border-color:var(--maroon);color:var(--maroon);font-weight:bold}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 </style>
 </head>
@@ -58,7 +91,7 @@
   <p>Python · 8 клас</p>
 </header>
 
-<main>
+<main id="studentMain">
   <section>
     <h2>1. Хто здає</h2>
     <div class="grid">
@@ -88,12 +121,81 @@
 
   <section id="results"></section>
 </main>
+<main id="teacherMain" style="display:none">
+  <section id="tLogin">
+    <h2>Вхід для вчителя</h2>
+    <div class="row">
+      <input id="tCode" type="password" placeholder="Код вчителя" style="max-width:260px">
+      <button class="btn send" id="tLoginBtn">Увійти</button>
+    </div>
+    <div id="tLoginMsg" class="tmsg"></div>
+  </section>
+
+  <div id="tApp" style="display:none">
+    <div class="ttabs">
+      <button data-tab="res" class="active">📊 Результати</button>
+      <button data-tab="sch">📅 Розклад</button>
+      <button data-tab="bank">📚 Банк завдань</button>
+      <button id="tLogout" class="ghost">Вийти</button>
+    </div>
+
+    <section id="tab-res">
+      <div class="row">
+        <div><label for="rKlas">Клас</label><select id="rKlas"></select></div>
+        <div><label for="rLesson">Урок</label><select id="rLesson"></select></div>
+        <button class="btn check" id="rReload" style="align-self:flex-end">↻ Оновити</button>
+      </div>
+      <div id="rMsg" class="tmsg"></div>
+      <div id="rTable" class="tablewrap"></div>
+      <p class="muted small">Клітинка — остання спроба учня; ×N — кількість спроб. Натисніть клітинку, щоб побачити код.</p>
+    </section>
+
+    <section id="tab-sch" style="display:none">
+      <h2>Призначити завдання</h2>
+      <div class="row">
+        <div><label for="sKlas">Клас</label><input id="sKlas" list="sKlasList" style="width:110px"><datalist id="sKlasList"></datalist></div>
+        <div><label for="sDate">Дата уроку</label><input id="sDate" type="date"></div>
+      </div>
+      <div class="muted small" style="margin:10px 0 4px">Завдання на цей урок:</div>
+      <div id="sTasks" class="checks"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn send" id="sSave">💾 Зберегти урок</button>
+        <span id="sMsg" class="tmsg"></span>
+      </div>
+      <h2 style="margin-top:24px">Усі уроки</h2>
+      <div class="row"><div><label for="sFilter">Клас</label><select id="sFilter"></select></div></div>
+      <div id="sList" class="tablewrap"></div>
+    </section>
+
+    <section id="tab-bank" style="display:none">
+      <h2>Банк завдань на сторінці</h2>
+      <p class="muted small">Нові завдання додаються в zdai-kod.html (блок TASKS). Тут — перелік того, що вже є.</p>
+      <div id="bList"></div>
+    </section>
+  </div>
+</main>
+
+<div id="modal" class="modal" style="display:none">
+  <div class="mbox">
+    <button class="mclose" id="mClose">✕</button>
+    <h2 id="mTitle"></h2>
+    <div id="mMeta" class="muted small"></div>
+    <div id="mAttempts" class="attempts"></div>
+    <pre id="mCode" class="codeview"></pre>
+    <div class="row">
+      <button class="btn check" id="mRun">▶ Перезапустити тести</button>
+      <button class="btn check" id="mCopy">📋 Копіювати код</button>
+    </div>
+    <div id="mResult"></div>
+  </div>
+</div>
+
 <footer>ДистОсвіта · Оксана Пасічник · CC BY-NC-SA</footer>
 
 <script>
 /* ================= НАЛАШТУВАННЯ (для вчителя) ================= */
 // Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
+const SCRIPT_URL = "";
 // Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
 /* ============================================================== */
 
@@ -413,16 +515,15 @@ function showTranscript(full, inputs) {
   return html;
 }
 
-async function check() {
-  const code = $("code").value;
-  if (!code.trim()) { setStatus('<span class="msg-bad">Встав свій код у поле вище.</span>'); return null; }
-  const t = TASKS[currentTask];
+// Запускає тести завдання на коді; повертає {passed, total, html} або {error}
+async function evaluate(taskKey, code) {
+  const t = TASKS[taskKey];
+  if (!t) return { error: "Завдання " + taskKey + " немає в банку завдань на сторінці." };
   let runs;
   try {
     runs = await runCode(code, t.tests.map(x => x.inputs));
   } catch (e) {
-    setStatus('<span class="msg-bad">Не вдалося завантажити Python. Перевір інтернет і онови сторінку.</span>');
-    return null;
+    return { error: "Не вдалося завантажити Python. Перевір інтернет і онови сторінку." };
   }
   let passed = 0, html = "";
   runs.forEach((r, i) => {
@@ -448,9 +549,17 @@ async function check() {
   const total = runs.length;
   const sum = passed === total ? "🎉 Усі перевірки пройдено: " + passed + " з " + total
             : "Пройдено перевірок: " + passed + " з " + total;
-  $("results").innerHTML = '<h2>Результат</h2><div class="summary">' + sum + "</div>" + html;
+  return { passed, total, html: '<div class="summary">' + sum + "</div>" + html };
+}
+
+async function check() {
+  const code = $("code").value;
+  if (!code.trim()) { setStatus('<span class="msg-bad">Встав свій код у поле вище.</span>'); return null; }
+  const r = await evaluate(currentTask, code);
   setStatus("");
-  return { passed, total };
+  if (r.error) { setStatus('<span class="msg-bad">' + esc(r.error) + "</span>"); return null; }
+  $("results").innerHTML = "<h2>Результат</h2>" + r.html;
+  return { passed: r.passed, total: r.total };
 }
 
 function validStudent() {
@@ -490,7 +599,259 @@ $("btnSend").onclick = async () => {
   }
 };
 
-loadSchedule();
+/* ================= Режим вчителя (?teacher) ================= */
+const IS_TEACHER = new URLSearchParams(location.search).has("teacher");
+let TCODE = "", T_SCHED = [], T_CACHE = {}, M = null;
+
+function sget(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+function sset(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) {} }
+
+async function api(body) {
+  const r = await fetch(SCRIPT_URL, {
+    method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ teacherCode: TCODE }, body))
+  });
+  const text = await r.text();
+  try { return JSON.parse(text); }
+  catch (e) { return { error: "Таблиця відповіла не так, як очікувалось. Можливо, розгорнуто стару версію Code.gs (потрібна «Нова версія»)." }; }
+}
+
+function taskNum(t) { return Number(String(t).replace(/\D/g, "")); }
+function fmtTime(iso) {
+  const d = new Date(iso); if (isNaN(d)) return iso;
+  return d.toLocaleString("uk-UA", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+function scoreClass(score) {
+  const [p, t] = String(score).split("/").map(Number);
+  return t > 0 && p === t ? "full" : p > 0 ? "part" : "zero";
+}
+
+function initTeacher() {
+  document.querySelector("header h1").textContent = "Здай код · вчитель";
+  $("studentMain").style.display = "none";
+  $("teacherMain").style.display = "";
+  $("tLoginBtn").onclick = () => tLogin($("tCode").value.trim());
+  $("tCode").addEventListener("keydown", e => { if (e.key === "Enter") $("tLoginBtn").click(); });
+  $("tLogout").onclick = () => { sset("zdai_tcode", ""); location.reload(); };
+  document.querySelectorAll(".ttabs button[data-tab]").forEach(b => b.onclick = () => tTab(b.dataset.tab));
+  $("rKlas").onchange = () => { tFillLessons(); tLoadResults(); };
+  $("rLesson").onchange = tRenderResults;
+  $("rReload").onclick = () => { delete T_CACHE[$("rKlas").value]; tLoadResults(); };
+  $("sSave").onclick = tSaveLesson;
+  $("sFilter").onchange = tRenderSchedule;
+  $("sDate").value = todayISO();
+  $("mClose").onclick = () => { $("modal").style.display = "none"; };
+  $("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").style.display = "none"; });
+  $("mRun").onclick = tRerun;
+  $("mCopy").onclick = () => { try { navigator.clipboard.writeText($("mCode").textContent); $("mCopy").textContent = "✅ Скопійовано"; } catch (e) {} };
+  tRenderBank();
+  if (!SCRIPT_URL) { $("tLoginMsg").innerHTML = '<span class="msg-bad">Вкажіть SCRIPT_URL у zdai-kod.html.</span>'; return; }
+  const saved = sget("zdai_tcode");
+  if (saved) tLogin(saved);
+}
+
+async function tLogin(code) {
+  if (!code) return;
+  TCODE = code;
+  $("tLoginMsg").textContent = "⏳ Перевіряю…";
+  let r;
+  try { r = await api({ action: "login" }); } catch (e) { r = { error: "Немає зв’язку з таблицею." }; }
+  if (r.error) { $("tLoginMsg").innerHTML = '<span class="msg-bad">' + esc(r.error) + "</span>"; sset("zdai_tcode", ""); return; }
+  sset("zdai_tcode", code);
+  T_SCHED = r.schedule || [];
+  $("tLogin").style.display = "none";
+  $("tApp").style.display = "";
+  tFillClasses();
+  tRenderSchedule();
+  tLoadResults();
+}
+
+function tTab(name) {
+  document.querySelectorAll(".ttabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  ["res", "sch", "bank"].forEach(n => { $("tab-" + n).style.display = n === name ? "" : "none"; });
+}
+
+function tClasses() { return [...new Set(T_SCHED.map(x => x.klas))].sort(); }
+
+function tFillClasses() {
+  const cls = tClasses(), keep = $("rKlas").value;
+  $("rKlas").innerHTML = cls.map(c => "<option>" + esc(c) + "</option>").join("");
+  if (cls.includes(keep)) $("rKlas").value = keep;
+  $("sKlasList").innerHTML = cls.map(c => '<option value="' + esc(c) + '">').join("");
+  const fk = $("sFilter").value;
+  $("sFilter").innerHTML = '<option value="">усі класи</option>' + cls.map(c => "<option>" + esc(c) + "</option>").join("");
+  $("sFilter").value = fk;
+  tFillLessons();
+}
+
+function tFillLessons() {
+  const k = $("rKlas").value, keep = $("rLesson").value, today = todayISO();
+  const dates = [...new Set(T_SCHED.filter(x => x.klas === k).map(x => x.date))].sort().reverse();
+  $("rLesson").innerHTML = '<option value="">усі уроки</option>' +
+    dates.map(d => '<option value="' + d + '">' + fmtDate(d) + (d > today ? " — заплановано" : "") + "</option>").join("");
+  if (dates.includes(keep)) $("rLesson").value = keep;
+  else { const past = dates.find(d => d <= today); if (past) $("rLesson").value = past; }
+}
+
+async function tLoadResults() {
+  const k = $("rKlas").value;
+  if (!k) { $("rTable").innerHTML = '<p class="muted">Додайте урок у «Розкладі».</p>'; return; }
+  if (!T_CACHE[k]) {
+    $("rMsg").textContent = "⏳ Завантажую здачі…";
+    const r = await api({ action: "results", klas: k });
+    if (r.error) { $("rMsg").innerHTML = '<span class="msg-bad">' + esc(r.error) + "</span>"; return; }
+    T_CACHE[k] = r.attempts || [];
+  }
+  $("rMsg").textContent = "";
+  tRenderResults();
+}
+
+function tRenderResults() {
+  const k = $("rKlas").value, lesson = $("rLesson").value;
+  const all = T_CACHE[k] || [];
+  const att = lesson ? all.filter(a => a.lesson === lesson) : all;
+  // стовпці-завдання
+  let tasks;
+  if (lesson) {
+    tasks = [];
+    T_SCHED.filter(x => x.klas === k && x.date === lesson).forEach(x => x.tasks.forEach(t => { if (!tasks.includes(t)) tasks.push(t); }));
+  } else {
+    tasks = [...new Set(T_SCHED.filter(x => x.klas === k).flatMap(x => x.tasks).concat(all.map(a => String(taskNum(a.task)))))];
+  }
+  tasks.sort((a, b) => a - b);
+  // учні — усі, хто будь-коли здавав у цьому класі
+  const people = {};
+  all.forEach(a => {
+    const key = (a.surname + " " + a.name).toLowerCase().replace(/\s+/g, " ").trim();
+    if (!people[key] || a.time > people[key].time) people[key] = { surname: a.surname, name: a.name, time: a.time };
+  });
+  const keys = Object.keys(people).sort((x, y) => (people[x].surname + people[x].name).localeCompare(people[y].surname + people[y].name, "uk"));
+  if (!keys.length) { $("rTable").innerHTML = '<p class="muted">Ще ніхто з ' + esc(k) + " не здавав.</p>"; return; }
+  if (!tasks.length) { $("rTable").innerHTML = '<p class="muted">На цей урок не призначено завдань.</p>'; return; }
+  // остання спроба для кожної пари учень × завдання
+  const cell = {};
+  att.forEach(a => {
+    const key = (a.surname + " " + a.name).toLowerCase().replace(/\s+/g, " ").trim() + "|" + taskNum(a.task);
+    (cell[key] = cell[key] || []).push(a);
+  });
+  Object.values(cell).forEach(list => list.sort((x, y) => x.time < y.time ? -1 : 1));
+  const full = {}, sent = {};
+  let html = '<table class="t"><thead><tr><th class="nm">Учень</th>' +
+    tasks.map(t => "<th>Завд. " + esc(t) + (TASKS[t] && TASKS[t].star ? " ⭐" : "") + "</th>").join("") + "</tr></thead><tbody>";
+  keys.forEach(key => {
+    const p = people[key];
+    html += '<tr><td class="nm">' + esc(p.surname + " " + p.name) + "</td>";
+    tasks.forEach(t => {
+      const list = cell[key + "|" + t];
+      if (!list) { html += '<td class="none">—</td>'; return; }
+      const last = list[list.length - 1];
+      sent[t] = (sent[t] || 0) + 1;
+      if (scoreClass(last.score) === "full") full[t] = (full[t] || 0) + 1;
+      html += '<td class="c ' + scoreClass(last.score) + '" data-key="' + esc(key + "|" + t) + '">' + esc(last.score) +
+        (list.length > 1 ? "<small>×" + list.length + "</small>" : "") + "</td>";
+    });
+    html += "</tr>";
+  });
+  html += '</tbody><tfoot><tr><td class="nm">Усе пройдено / здали</td>' +
+    tasks.map(t => "<td>" + (full[t] || 0) + " / " + (sent[t] || 0) + "</td>").join("") + "</tr></tfoot></table>";
+  $("rTable").innerHTML = html;
+  $("rTable").querySelectorAll("td.c").forEach(td => td.onclick = () => tOpen(cell[td.dataset.key], people[td.dataset.key.split("|")[0]], td.dataset.key.split("|")[1]));
+}
+
+function tOpen(list, person, task) {
+  M = { list, task, idx: list.length - 1 };
+  $("mTitle").textContent = person.surname + " " + person.name + " · Завдання " + task;
+  $("mAttempts").innerHTML = list.length > 1 ? list.map((a, i) =>
+    '<button data-i="' + i + '">' + fmtTime(a.time) + " · " + esc(a.score) + "</button>").join("") : "";
+  $("mAttempts").querySelectorAll("button").forEach(b => b.onclick = () => tShowAttempt(Number(b.dataset.i)));
+  tShowAttempt(M.idx);
+  $("modal").style.display = "flex";
+}
+
+function tShowAttempt(i) {
+  M.idx = i;
+  const a = M.list[i];
+  $("mMeta").textContent = "Здано: " + fmtTime(a.time) + (a.lesson ? " · урок " + fmtDate(a.lesson) : "") +
+    " · результат " + a.score + " · спроба " + (i + 1) + " з " + M.list.length;
+  $("mAttempts").querySelectorAll("button").forEach(b => b.classList.toggle("active", Number(b.dataset.i) === i));
+  $("mCode").textContent = a.code;
+  $("mResult").innerHTML = "";
+  $("mCopy").textContent = "📋 Копіювати код";
+}
+
+async function tRerun() {
+  $("mRun").disabled = true;
+  $("mResult").innerHTML = '<p class="muted">⏳ Запускаю тести…</p>';
+  const _set = setStatus; setStatus = (h) => { if (h) $("mResult").innerHTML = '<p class="muted">' + h + "</p>"; };
+  try {
+    const r = await evaluate(M.task, M.list[M.idx].code);
+    $("mResult").innerHTML = r.error ? '<p class="msg-bad">' + esc(r.error) + "</p>" : r.html;
+  } finally { setStatus = _set; $("mRun").disabled = false; }
+}
+
+function tRenderTaskChecks(selected) {
+  $("sTasks").innerHTML = Object.keys(TASKS).sort((a, b) => a - b).map(k =>
+    '<label title="' + esc(TASKS[k].info) + '"><input type="checkbox" value="' + k + '"' + (selected.includes(k) ? " checked" : "") +
+    "> " + esc(k) + ". " + esc(TASKS[k].title.replace(/^Завдання \d+ ?⭐?\.\s*/, "")) + "</label>").join("");
+}
+
+function tRenderSchedule() {
+  const f = $("sFilter").value, today = todayISO();
+  const rows = T_SCHED.filter(x => !f || x.klas === f).slice()
+    .sort((a, b) => a.date === b.date ? a.klas.localeCompare(b.klas) : a.date < b.date ? 1 : -1);
+  if (!$("sTasks").innerHTML) tRenderTaskChecks([]);
+  if (!rows.length) { $("sList").innerHTML = '<p class="muted">Уроків ще немає.</p>'; return; }
+  $("sList").innerHTML = '<table class="t"><thead><tr><th>Клас</th><th>Дата</th><th class="nm">Завдання</th><th></th></tr></thead><tbody>' +
+    rows.map((x, i) => "<tr><td>" + esc(x.klas) + '</td><td class="' + (x.date > today ? "future" : "") + '">' + fmtDate(x.date) +
+      (x.date > today ? " · заплановано" : "") + '</td><td class="nm">' + esc(x.tasks.join(", ")) +
+      '</td><td><button class="linkbtn" title="Змінити" data-edit="' + i + '">✏️</button>' +
+      '<button class="linkbtn" title="Видалити" data-del="' + i + '">🗑</button></td></tr>').join("") + "</tbody></table>";
+  $("sList").querySelectorAll("[data-edit]").forEach(b => b.onclick = () => {
+    const x = rows[Number(b.dataset.edit)];
+    $("sKlas").value = x.klas; $("sDate").value = x.date; tRenderTaskChecks(x.tasks);
+    $("sMsg").textContent = "Змініть завдання і натисніть «Зберегти урок».";
+    $("sKlas").scrollIntoView({ behavior: "smooth" });
+  });
+  $("sList").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    const x = rows[Number(b.dataset.del)];
+    if (!confirm("Видалити урок " + x.klas + " " + fmtDate(x.date) + "? Здачі учнів залишаться в таблиці.")) return;
+    await tSend(x.klas, x.date, []);
+  });
+}
+
+async function tSaveLesson() {
+  const klas = $("sKlas").value.trim(), date = $("sDate").value;
+  const tasks = [...$("sTasks").querySelectorAll("input:checked")].map(i => i.value);
+  if (!klas || !date) { $("sMsg").innerHTML = '<span class="msg-bad">Вкажіть клас і дату.</span>'; return; }
+  if (!tasks.length) { $("sMsg").innerHTML = '<span class="msg-bad">Позначте хоча б одне завдання.</span>'; return; }
+  await tSend(klas, date, tasks);
+}
+
+async function tSend(klas, date, tasks) {
+  $("sSave").disabled = true;
+  $("sMsg").textContent = "⏳ Зберігаю…";
+  try {
+    const r = await api({ action: "saveLesson", klas, date, tasks });
+    if (r.error) { $("sMsg").innerHTML = '<span class="msg-bad">' + esc(r.error) + "</span>"; return; }
+    T_SCHED = r.schedule || [];
+    $("sMsg").innerHTML = '<span class="msg-ok">✅ ' + (tasks.length ? "Збережено: " + esc(klas) + " " + fmtDate(date) : "Урок видалено") + "</span>";
+    tRenderTaskChecks([]);
+    tFillClasses();
+    tRenderSchedule();
+    tRenderResults();
+  } finally { $("sSave").disabled = false; }
+}
+
+function tRenderBank() {
+  $("bList").innerHTML = Object.keys(TASKS).sort((a, b) => a - b).map(k => {
+    const t = TASKS[k];
+    return '<div class="taskinfo"><b>' + esc(t.title) + "</b><br>" + esc(t.info) +
+      '<div class="muted small" style="margin-top:4px">Перевірок: ' + t.tests.length +
+      " · " + (t.mode === "words" ? "шукаємо введені слова" : "шукаємо числа у виводі") + "</div></div>";
+  }).join("");
+}
+
+if (IS_TEACHER) initTeacher(); else loadSchedule();
 
 // для тестів у Node
 if (typeof module !== "undefined") module.exports = { extractNumbers, checkNumbers, checkWords, hintFor, TASKS };
