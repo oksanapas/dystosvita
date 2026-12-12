@@ -176,14 +176,6 @@
   "nazva": "🍕Піцерія (адресація)"
  },
  {
-  "url": "zdai-kod.html",
-  "klas": [
-   8
-  ],
-  "tema": "",
-  "nazva": "🏆Здай код"
- },
- {
   "url": "python4.html",
   "klas": [
    8
@@ -270,14 +262,6 @@
   ],
   "tema": "",
   "nazva": "Шоко-шифри"
- },
- {
-  "url": "zdai-zapyt.html",
-  "klas": [
-   10
-  ],
-  "tema": "",
-  "nazva": "🏆Здай код"
  },
  {
   "url": "profilna/partnership.html",
@@ -458,9 +442,25 @@
  {
   "url": "refleksiya.html",
   "klas": [
-   "Рефлексія"
+   "Рефлексія і підсумки"
   ],
   "tema": "",
   "nazva": "Рефлексія"
+ },
+ {
+  "url": "zdai-zapyt.html",
+  "klas": [
+   "Рефлексія і підсумки"
+  ],
+  "tema": "",
+  "nazva": "🏆Здай запит (SQL)"
+ },
+ {
+  "url": "zdai-kod.html",
+  "klas": [
+   "Рефлексія і підсумки"
+  ],
+  "tema": "",
+  "nazva": "🏆Здай код (Python)"
  }
 ]
