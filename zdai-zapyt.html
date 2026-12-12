@@ -81,6 +81,15 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
       <p class="muted">Призначені дати: <span id="tsched"></span></p>
     </div>
     <div class="card">
+      <h3 style="margin-top:0">Перевірити завдання як учень</h3>
+      <p class="muted">Тут можна виконати запити й побачити перевірку. Нічого не надсилається.</p>
+      <div class="row">
+        <div><label for="plesson">Урок</label><select id="plesson"></select></div>
+        <button id="pshow" class="ghost">Показати завдання</button>
+      </div>
+    </div>
+    <div id="tprev"></div>
+    <div class="card">
       <h3 style="margin-top:0">Результати</h3>
       <div class="row">
         <div><label for="rcls">Клас</label><select id="rcls"></select></div>
@@ -424,13 +433,16 @@ function fillDates(){
 }
 function renderTasks(){
   const c=$('cls').value, dt=$('date').value, ids=(SCHEDULE[c]||{})[dt]||[];
-  const box=$('tasks'); box.innerHTML='';
+  renderTaskList($('tasks'),ids,c,dt,false);
+}
+function renderTaskList(box,ids,c,dt,preview){
+  box.innerHTML='';
   ids.forEach(id=>{
     const t=TASKS.find(x=>x.id===id); if(!t) return;
-    const key='zq_q_'+c+'_'+dt+'_'+id;
+    const key=preview?'zq_prev_'+id:'zq_q_'+c+'_'+dt+'_'+id;
     const el=document.createElement('div'); el.className='card task';
     el.innerHTML='<h3>Завдання '+esc(t.id)+'<span class="badge hidden"></span></h3><div>'+esc(t.text)+'</div>'+(t.hint?'<div class="hint">Підказка: '+esc(t.hint)+'</div>':'<div class="hint"></div>')+
-      '<textarea spellcheck="false" placeholder="SELECT …"></textarea><div class="btns"><button class="ghost run">▶ Виконати</button><button class="send">Здати</button></div><div class="out"></div>';
+      '<textarea spellcheck="false" placeholder="SELECT …"></textarea><div class="btns"><button class="ghost run">▶ Виконати</button>'+(preview?'':'<button class="send">Здати</button>')+'</div><div class="out"></div>';
     box.appendChild(el);
     const ta=el.querySelector('textarea'), out=el.querySelector('.out'), badge=el.querySelector('.badge');
     ta.value=load(key); ta.oninput=()=>store(key,ta.value);
@@ -441,7 +453,7 @@ function renderTasks(){
     };
     el.querySelector('.run').onclick=exec;
     ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();exec();}};
-    el.querySelector('.send').onclick=async(ev)=>{
+    if(!preview) el.querySelector('.send').onclick=async(ev)=>{
       const name=$('name').value.trim();
       if(!c||!dt){alert('Оберіть клас і дату.');return;}
       if(name.split(/\s+/).length<2){alert('Вкажіть прізвище та ім’я.');$('name').focus();return;}
@@ -470,6 +482,9 @@ function initTeacher(){
   const syncChecks=()=>{const ids=(SCHEDULE[$('tcls').value]||{})[$('tdate').value]||[]; $('tlist').querySelectorAll('input').forEach(i=>i.checked=ids.includes(i.value));};
   $('tcls').onchange=()=>{syncChecks();showSched();}; $('tdate').onchange=syncChecks;
   $('tsave').onclick=async()=>{const ids=[...$('tlist').querySelectorAll('input:checked')].map(i=>i.value); const r=await apiPost({action:'setSchedule',code:TCODE,cls:$('tcls').value,date:$('tdate').value,tasks:ids}); $('tsavemsg').innerHTML=r.ok?'<div class="status ok">Збережено.</div>':'<div class="status bad">'+esc(r.error||'Помилка')+'</div>'; if(r.ok){SCHEDULE=r.schedule||SCHEDULE;showSched();}};
+  const lessons=[...new Set(TASKS.map(t=>t.lesson))].sort((a,b)=>a-b);
+  $('plesson').innerHTML=lessons.map(L=>'<option value="'+L+'">Урок '+L+'</option>').join('');
+  $('pshow').onclick=()=>renderTaskList($('tprev'),TASKS.filter(t=>t.lesson==$('plesson').value).map(t=>t.id),'','',true);
   $('rcls').onchange=fillRDates;
   $('rload').onclick=async()=>{const r=await apiPost({action:'results',code:TCODE,cls:$('rcls').value,date:$('rdate').value}); if(!r.ok){$('rtable').innerHTML='<div class="status bad">'+esc(r.error||'')+'</div>';return;} renderResults(r.rows);};
   $('nmake').onclick=async()=>{let r; try{r=runQuery($('nq').value);}catch(e){$('nout').value='Помилка: '+e.message;return;} const o={id:$('nid').value.trim(),lesson:parseInt($('nid').value)||0,text:$('ntext').value.trim(),hint:$('nhint').value.trim(),ordered:$('nord').checked,ncols:r.columns.length,nrows:r.values.length,h:await fingerprint(r.values,false)}; if(o.ordered)o.ho=await fingerprint(r.values,true); $('nout').value=JSON.stringify(o)+',';};
