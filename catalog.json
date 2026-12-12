@@ -96,14 +96,6 @@
   "nazva": "Абсолютна та відносна адресація"
  },
  {
-  "url": "zdai-kod.html",
-  "klas": [
-   8
-  ],
-  "tema": "",
-  "nazva": "Здай код"
- },
- {
   "url": "pc-vs-phone.html",
   "klas": [
    8
@@ -168,12 +160,36 @@
   "nazva": "Інструкція: встановлення Windows"
  },
  {
+  "url": "python3.html",
+  "klas": [
+   8
+  ],
+  "tema": "",
+  "nazva": "⏰Рахує комп'ютер"
+ },
+ {
   "url": "pizza.html",
   "klas": [
    8
   ],
   "tema": "",
   "nazva": "🍕Піцерія (адресація)"
+ },
+ {
+  "url": "zdai-kod.html",
+  "klas": [
+   8
+  ],
+  "tema": "",
+  "nazva": "🏆Здай код"
+ },
+ {
+  "url": "python4.html",
+  "klas": [
+   8
+  ],
+  "tema": "",
+  "nazva": "🐶Рахує комп'ютер"
  },
  {
   "url": "shi.html",
@@ -254,6 +270,14 @@
   ],
   "tema": "",
   "nazva": "Шоко-шифри"
+ },
+ {
+  "url": "zdai-zapyt.html",
+  "klas": [
+   10
+  ],
+  "tema": "",
+  "nazva": "🏆Здай код"
  },
  {
   "url": "profilna/partnership.html",
