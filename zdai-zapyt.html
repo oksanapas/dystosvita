@@ -425,7 +425,8 @@ async function initStudent(){
 }
 function fillDates(){
   const c=$('cls').value, d=$('date'); d.innerHTML='';
-  const dates=Object.keys(SCHEDULE[c]||{}).sort().reverse();
+  const now=new Date(), today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  const dates=Object.keys(SCHEDULE[c]||{}).filter(x=>x<=today).sort().reverse();
   if(!c){d.disabled=true;d.innerHTML='<option value="">— спочатку клас —</option>';$('tasks').innerHTML='';return;}
   if(!dates.length){d.disabled=true;d.innerHTML='<option value="">немає завдань</option>';$('tasks').innerHTML='<div class="card muted">Для цього класу ще немає завдань.</div>';return;}
   d.disabled=false; dates.forEach(x=>d.insertAdjacentHTML('beforeend','<option value="'+x+'">'+fmtDate(x)+'</option>'));
@@ -478,7 +479,7 @@ function initTeacher(){
   let h=''; [3,4,5,6,7,8,9].forEach(L=>{const ts=TASKS.filter(t=>t.lesson===L); if(!ts.length) return; h+='<p style="margin:8px 0 4px"><b>Урок '+L+'</b> <button class="ghost" style="padding:2px 8px;font-size:13px" data-l="'+L+'">усі</button></p>'+ts.map(t=>'<label style="display:block;color:var(--txt);font-size:15px"><input type="checkbox" value="'+t.id+'"> '+esc(t.id)+'. '+esc(t.text)+'</label>').join('');});
   $('tlist').innerHTML=h;
   $('tlist').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>$('tlist').querySelectorAll('input').forEach(i=>{if(i.value.startsWith(b.dataset.l+'.'))i.checked=true;}));
-  $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const r=await apiGet({action:'schedule'}); SCHEDULE=r.schedule||{}; const chk=await apiPost({action:'login',code:TCODE}); if(!chk.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); showSched(); };
+  $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const chk=await apiPost({action:'login',code:TCODE}); if(!chk.ok){alert('Невірний код.');return;} SCHEDULE=chk.schedule||{}; $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); showSched(); };
   const syncChecks=()=>{const ids=(SCHEDULE[$('tcls').value]||{})[$('tdate').value]||[]; $('tlist').querySelectorAll('input').forEach(i=>i.checked=ids.includes(i.value));};
   $('tcls').onchange=()=>{syncChecks();showSched();}; $('tdate').onchange=syncChecks;
   $('tsave').onclick=async()=>{const ids=[...$('tlist').querySelectorAll('input:checked')].map(i=>i.value); const r=await apiPost({action:'setSchedule',code:TCODE,cls:$('tcls').value,date:$('tdate').value,tasks:ids}); $('tsavemsg').innerHTML=r.ok?'<div class="status ok">Збережено.</div>':'<div class="status bad">'+esc(r.error||'Помилка')+'</div>'; if(r.ok){SCHEDULE=r.schedule||SCHEDULE;showSched();}};
