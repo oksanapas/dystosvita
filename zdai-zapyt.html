@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Здай запит · SQL</title>
+<style>
+:root{--dark:#26215C;--acc:#312B73;--lav:#9791E0;--soft:#EEEDFB;--line:#D9D6F3;--txt:#2b2a33;--muted:#6b6880;--ok:#1E7B4C;--okbg:#E6F4EC;--bad:#B3261E;--badbg:#FCEBEA;--warn:#8A5A00;--warnbg:#FFF4D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:#F7F6FD;font-size:16px;line-height:1.45}
+header{background:var(--dark);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header span{color:#CFCBF5;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select,input[type=text],input[type=password],input[type=date]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:150px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:var(--soft);color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:96px;font:15px/1.4 "Courier New",Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#FBFAFF;resize:vertical}
+.task h3{margin:0 0 4px;font-size:17px;color:var(--dark)}
+.hint{color:var(--muted);font-size:14px;font-style:italic;margin:2px 0 8px}
+.btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.status{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:15px}
+.status.ok{background:var(--okbg);color:var(--ok)}
+.status.bad{background:var(--badbg);color:var(--bad)}
+.status.warn{background:var(--warnbg);color:var(--warn)}
+.status.info{background:var(--soft);color:var(--acc)}
+table.res{border-collapse:collapse;margin-top:10px;font-size:14px}
+table.res th,table.res td{border:1px solid var(--line);padding:4px 10px;text-align:left}
+table.res th{background:var(--soft);color:var(--dark)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.sent{background:var(--soft);color:var(--acc)}
+details summary{cursor:pointer;color:var(--acc);font-weight:600}
+.schema{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px;font-size:14px}
+.schema div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.schema b{color:var(--dark)}
+.muted{color:var(--muted);font-size:14px}
+.hidden{display:none}
+.grid{overflow-x:auto}
+.mono{font-family:"Courier New",monospace}
+</style>
+</head>
+<body>
+<header><h1>Здай запит</h1><span>SQL · база «Музичний стрімінговий сервіс»</span></header>
+<main>
+
+<section id="student">
+  <div class="card">
+    <div class="row">
+      <div><label for="cls">Клас</label><select id="cls"><option value="">— оберіть —</option></select></div>
+      <div><label for="date">Дата уроку</label><select id="date" disabled><option value="">— спочатку клас —</option></select></div>
+      <div style="flex:1;min-width:220px"><label for="name">Прізвище та ім’я</label><input type="text" id="name" placeholder="Коваль Олена" style="width:100%"></div>
+    </div>
+    <p class="muted" id="loadmsg">Завантаження бази…</p>
+  </div>
+  <div class="card">
+    <details><summary>Таблиці бази даних</summary><div class="schema" id="schema"></div></details>
+  </div>
+  <div id="tasks"></div>
+</section>
+
+<section id="teacher" class="hidden">
+  <div class="card" id="tlogin">
+    <h3 style="margin-top:0">Режим учителя</h3>
+    <div class="row"><div><label for="tcode">Код учителя</label><input type="password" id="tcode"></div><button id="tlogbtn">Увійти</button></div>
+  </div>
+  <div id="tpanel" class="hidden">
+    <div class="card">
+      <h3 style="margin-top:0">Призначити завдання</h3>
+      <div class="row">
+        <div><label for="tcls">Клас</label><select id="tcls"></select></div>
+        <div><label for="tdate">Дата</label><input type="date" id="tdate"></div>
+      </div>
+      <div id="tlist" style="margin-top:12px"></div>
+      <div class="btns"><button id="tsave">Зберегти</button></div>
+      <div id="tsavemsg"></div>
+      <p class="muted">Призначені дати: <span id="tsched"></span></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Результати</h3>
+      <div class="row">
+        <div><label for="rcls">Клас</label><select id="rcls"></select></div>
+        <div><label for="rdate">Дата</label><select id="rdate"></select></div>
+        <button id="rload" class="ghost">Показати</button>
+      </div>
+      <div class="grid" id="rtable"></div>
+    </div>
+    <div class="card">
+      <details><summary>Нове завдання: підготувати перевірку</summary>
+        <p class="muted">Напишіть еталонний запит — сторінка порахує «відбиток» правильної відповіді. Скопіюйте рядок у масив TASKS у файлі сторінки.</p>
+        <textarea id="nq" placeholder="SELECT …"></textarea>
+        <div class="row" style="margin-top:8px">
+          <div><label>Номер</label><input type="text" id="nid" placeholder="5.1" style="min-width:80px;width:90px"></div>
+          <div style="flex:1"><label>Текст завдання</label><input type="text" id="ntext" style="width:100%"></div>
+          <div><label>Підказка</label><input type="text" id="nhint"></div>
+          <div><label><input type="checkbox" id="nord"> важливий порядок</label></div>
+          <button id="nmake" class="ghost">Порахувати</button>
+        </div>
+        <textarea id="nout" readonly style="margin-top:8px;min-height:70px"></textarea>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/sql-wasm.js"></script>
+<script>
+// ====== НАЛАШТУВАННЯ ======
+const API_URL = 'ВСТАВТЕ_СЮДИ_URL_ВЕБ-ЗАСТОСУНКУ_APPS_SCRIPT';
+const CLASSES = ['10А','10Б','10В','10Г'];
+const SQLJS_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/';
+
+// Завдання: відповідь перевіряється за «відбитком» результату (h — без урахування порядку, ho — з порядком).
+const TASKS = [
+ {
+  "id": "3.1",
+  "lesson": 3,
+  "text": "Виведіть нікнейми й країни всіх користувачів.",
+  "hint": "",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 5,
+  "h": "b6b41c613cd190a8edea6cbef837df60e9d73a47e1a36bf18979d3b8004bcf42"
+ },
+ {
+  "id": "3.2",
+  "lesson": 3,
+  "text": "Знайдіть користувачів із преміум-підпискою (виведіть нікнейми).",
+  "hint": "",
+  "ordered": false,
+  "ncols": 1,
+  "nrows": 2,
+  "h": "c3a51e5d5ab18b7ea40d8c06a1a2ef9133d7575ac437d7051ecc8f115334949e"
+ },
+ {
+  "id": "3.3",
+  "lesson": 3,
+  "text": "Знайдіть користувачів не з України (нікнейм і країна).",
+  "hint": "Знак «не дорівнює»: <>",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 1,
+  "h": "47cd21b583e25038d4f9c57ac9153da09c8d7faa25610280d3ea7c6654c97422"
+ },
+ {
+  "id": "3.4",
+  "lesson": 3,
+  "text": "Виведіть назви публічних плейлистів.",
+  "hint": "Публічний = TRUE",
+  "ordered": false,
+  "ncols": 1,
+  "nrows": 3,
+  "h": "598a4326e43afbd6186d437587bc6ca542077c1b5b34f0b6e3795c25d9c40b3e"
+ },
+ {
+  "id": "3.5",
+  "lesson": 3,
+  "text": "Знайдіть плейлисти, створені у вересні 2026 року (назва і дата створення).",
+  "hint": "Дати пишемо в лапках: '2026-09-01'",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 2,
+  "h": "f7cd52e623e512530450682e188eaf97808276e6227d9789dc4ab4e67be6774a"
+ },
+ {
+  "id": "3.6",
+  "lesson": 3,
+  "text": "Знайдіть користувачів, народжених 2010 року або пізніше (нікнейм і дата народження), від наймолодшого.",
+  "hint": "Наймолодший — найпізніша дата: DESC",
+  "ordered": true,
+  "ncols": 2,
+  "nrows": 3,
+  "h": "b0d12e196540c504024dada048e62f83ef5749d63d56db49fd6577157efab450",
+  "ho": "b0d12e196540c504024dada048e62f83ef5749d63d56db49fd6577157efab450"
+ },
+ {
+  "id": "3.7",
+  "lesson": 3,
+  "text": "Виведіть 2 найкоротші треки (назва і тривалість).",
+  "hint": "ORDER BY … LIMIT …",
+  "ordered": true,
+  "ncols": 2,
+  "nrows": 2,
+  "h": "74b033ac5b5c7fe6569077b90333dad541e7d16c9d9c9434ad41be6c1e221325",
+  "ho": "f58810f3905288b58d7ec895cc3f8f27bb0900b3fab0656c590f035bb0d06d24"
+ },
+ {
+  "id": "3.8",
+  "lesson": 3,
+  "text": "★ Треки жанрів «Поп» або «Електронна», випущені після 2015 року (назва, жанр, рік), за алфавітом.",
+  "hint": "IN, AND, ORDER BY",
+  "ordered": true,
+  "ncols": 3,
+  "nrows": 4,
+  "h": "15dd8484e4272c106fac9cd17634dee2dd842cc02e2e6c26364b10174230429a",
+  "ho": "15dd8484e4272c106fac9cd17634dee2dd842cc02e2e6c26364b10174230429a"
+ },
+ {
+  "id": "4.1",
+  "lesson": 4,
+  "text": "Скільки користувачів у базі?",
+  "hint": "COUNT(*)",
+  "ordered": false,
+  "ncols": 1,
+  "nrows": 1,
+  "h": "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+ },
+ {
+  "id": "4.2",
+  "lesson": 4,
+  "text": "Яка середня тривалість треків жанру «Поп»?",
+  "hint": "AVG(…) + WHERE",
+  "ordered": false,
+  "ncols": 1,
+  "nrows": 1,
+  "h": "1dfacb2ea5a03e0a915999e03b5a56196f1b1664d2f768d1b7eff60ac059789d"
+ },
+ {
+  "id": "4.3",
+  "lesson": 4,
+  "text": "Виведіть рік випуску найстарішого й найновішого треку (два стовпці).",
+  "hint": "MIN(…), MAX(…)",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 1,
+  "h": "377d47ebf9a858390459243a48a98c8e0edb8130d8de7a198899c7c913cb945a"
+ },
+ {
+  "id": "4.4",
+  "lesson": 4,
+  "text": "Скільки користувачів у кожній країні? (країна і кількість)",
+  "hint": "GROUP BY Країна",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 2,
+  "h": "30407659e74659bab437de3e699441181bc1f5ee3bf72129199e91ebbb51d420"
+ },
+ {
+  "id": "4.5",
+  "lesson": 4,
+  "text": "Скільки плейлистів створив кожен користувач? (номер користувача і кількість)",
+  "hint": "GROUP BY Користувач",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 4,
+  "h": "5f4cf8ae0bca3196bcb62f83b9e735578e29920cd93749d04c8e3be1ad9d5c2a"
+ },
+ {
+  "id": "4.6",
+  "lesson": 4,
+  "text": "Виведіть назви плейлистів разом із нікнеймами їхніх авторів.",
+  "hint": "JOIN Користувачі ON …",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 5,
+  "h": "813b9dabbdfc4099bcb770c10f3eca60d997f43ebb0e9d65f33d79af522b1c82"
+ },
+ {
+  "id": "4.7",
+  "lesson": 4,
+  "text": "★ Скільки плейлистів створив кожен користувач — з нікнеймами замість номерів.",
+  "hint": "JOIN + GROUP BY",
+  "ordered": false,
+  "ncols": 2,
+  "nrows": 4,
+  "h": "3d0c74be135725e7fa7c50449b4c15aa187f8d7ce6e9b55a0c7f6ff6d0e2d3b0"
+ },
+ {
+  "id": "4.8",
+  "lesson": 4,
+  "text": "★★ Треки плейлиста «Для тренування» по порядку (назва треку і назва виконавця).",
+  "hint": "4 таблиці; ORDER BY Позиція",
+  "ordered": true,
+  "ncols": 2,
+  "nrows": 2,
+  "h": "f207f74a31fedbba873af58a5faf7854d3c9525dad2e1b4e287f5fd5c0f85d02",
+  "ho": "a033c8a7f21f670ffbf65f2a8001bd626ebb9dc6ab9a961dbd806a1031b9339d"
+ }
+];
+
+const DB_SQL = `CREATE TABLE Виконавці (
+    ID_Виконавця INT PRIMARY KEY,
+    Назва VARCHAR(255),
+    Країна VARCHAR(100),
+    Тип VARCHAR(20)
+);
+CREATE TABLE Треки (
+    ID_Треку INT PRIMARY KEY,
+    Назва VARCHAR(255),
+    Тривалість INT,
+    Рік_випуску INT,
+    Жанр VARCHAR(100),
+    Виконавець INT
+);
+CREATE TABLE Користувачі (
+    ID_Користувача INT PRIMARY KEY,
+    Нікнейм VARCHAR(50),
+    Пошта VARCHAR(255),
+    Дата_народження DATE,
+    Країна VARCHAR(100),
+    Підписка VARCHAR(20)
+);
+CREATE TABLE Плейлисти (
+    ID_Плейлиста INT PRIMARY KEY,
+    Назва VARCHAR(255),
+    Користувач INT,
+    Дата_створення DATE,
+    Публічний BOOLEAN
+);
+CREATE TABLE Треки_плейлиста (
+    ID_Запису INT PRIMARY KEY,
+    Плейлист INT,
+    Трек INT,
+    Позиція INT,
+    Дата_додавання DATE
+);
+
+INSERT INTO Виконавці (ID_Виконавця, Назва, Країна, Тип) VALUES
+(1, 'Jamala', 'Україна', 'соло'),
+(2, 'Go_A', 'Україна', 'гурт'),
+(3, 'Kalush Orchestra', 'Україна', 'гурт'),
+(4, 'KAZKA', 'Україна', 'гурт'),
+(5, 'Ruslana', 'Україна', 'соло');
+INSERT INTO Треки (ID_Треку, Назва, Тривалість, Рік_випуску, Жанр, Виконавець) VALUES
+(1, '1944', 180, 2016, 'Поп', 1),
+(2, 'Соловей', 175, 2020, 'Електронна', 2),
+(3, 'Шум', 238, 2021, 'Електронна', 2),
+(4, 'Stefania', 179, 2022, 'Хіп-хоп', 3),
+(5, 'Плакала', 225, 2018, 'Поп', 4),
+(6, 'Wild Dances', 180, 2004, 'Поп', 5);
+INSERT INTO Користувачі (ID_Користувача, Нікнейм, Пошта, Дата_народження, Країна, Підписка) VALUES
+(1, 'sofiia_beats', 'sofiia@example.com', '2010-03-14', 'Україна', 'преміум'),
+(2, 'max_lviv', 'max@example.com', '2009-11-02', 'Україна', 'безкоштовна'),
+(3, 'dana.music', 'dana@example.com', '2010-07-21', 'Польща', 'сімейна'),
+(4, 'taras2010', 'taras@example.com', '2010-01-30', 'Україна', 'преміум'),
+(5, 'iryna_k', 'iryna@example.com', '1985-05-09', 'Україна', 'сімейна');
+INSERT INTO Плейлисти (ID_Плейлиста, Назва, Користувач, Дата_створення, Публічний) VALUES
+(1, 'Для тренування', 1, '2026-09-01', TRUE),
+(2, 'Євробачення', 2, '2026-10-12', TRUE),
+(3, 'Під домашку', 3, '2026-11-03', FALSE),
+(4, 'Улюблене', 1, '2026-11-20', FALSE),
+(5, 'Дорога до школи', 4, '2026-09-15', TRUE);
+INSERT INTO Треки_плейлиста (ID_Запису, Плейлист, Трек, Позиція, Дата_додавання) VALUES
+(1, 1, 3, 1, '2026-09-01'),
+(2, 1, 4, 2, '2026-09-01'),
+(3, 2, 6, 1, '2026-10-12'),
+(4, 2, 1, 2, '2026-10-12'),
+(5, 2, 4, 3, '2026-10-13'),
+(6, 3, 2, 1, '2026-11-03'),
+(7, 4, 5, 1, '2026-11-20'),
+(8, 5, 3, 1, '2026-09-15');
+`;
+
+// ====== БАЗА ======
+let SQL=null, BASE=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function canon(v){
+  if(v===null||v===undefined) return '∅';
+  if(typeof v==='number'){ if(Number.isInteger(v)) return String(v); return String(parseFloat(v.toFixed(6))); }
+  if(v instanceof Uint8Array) return '[blob]';
+  return String(v);
+}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function fingerprint(rows,ordered){let rs=rows.map(r=>r.map(canon).join('\x1f')); if(!ordered) rs=rs.slice().sort(); return sha(rs.join('\x1e'));}
+function runQuery(q){
+  const db=new SQL.Database(BASE);
+  try{ const res=db.exec(q); if(!res.length) return {columns:[],values:[],empty:true}; return res[res.length-1]; }
+  finally{ db.close(); }
+}
+function tableHTML(r){
+  if(r.empty) return '<p class="muted">Запит виконано, але він не повернув таблицю.</p>';
+  let h='<table class="res"><tr>'+r.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+  const show=r.values.slice(0,50);
+  for(const row of show) h+='<tr>'+row.map(v=>'<td>'+esc(v===null?'NULL':v)+'</td>').join('')+'</tr>';
+  h+='</table>'; if(r.values.length>50) h+='<p class="muted">Показано 50 із '+r.values.length+' рядків.</p>';
+  return h;
+}
+async function check(task,r){
+  if(r.empty) return {ok:false,cls:'bad',msg:'Запит не повернув таблицю. Потрібен запит SELECT.'};
+  if(r.columns.length!==task.ncols) return {ok:false,cls:'bad',msg:'Не ті стовпці: потрібно '+task.ncols+', а у вас '+r.columns.length+'.'};
+  if(r.values.length!==task.nrows) return {ok:false,cls:'bad',msg:'Не та кількість рядків: потрібно '+task.nrows+', а у вас '+r.values.length+'. Перевірте умову відбору.'};
+  const hu=await fingerprint(r.values,false);
+  if(hu!==task.h) return {ok:false,cls:'bad',msg:'Кількість рядків і стовпців правильна, але значення інші. Перевірте умову або стовпці.'};
+  if(task.ordered){ const ho=await fingerprint(r.values,true); if(ho!==task.ho) return {ok:false,cls:'warn',msg:'Рядки правильні, але порядок інший. Перевірте ORDER BY.'}; }
+  return {ok:true,cls:'ok',msg:'✓ Правильно!'};
+}
+function schemaHTML(){
+  const db=new SQL.Database(BASE);
+  const t=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")[0].values.map(v=>v[0]);
+  let h='';
+  for(const n of t){ const cols=db.exec('PRAGMA table_info("'+n+'")')[0].values; h+='<div><b>'+esc(n)+'</b><br>'+cols.map(c=>(c[5]?'<u>':'')+esc(c[1])+(c[5]?'</u>':'')+' <span class="muted">'+esc(c[2])+'</span>').join('<br>')+'</div>'; }
+  db.close(); return h;
+}
+
+// ====== API ======
+async function apiGet(params){const u=API_URL+'?'+new URLSearchParams(params);const r=await fetch(u);return r.json();}
+async function apiPost(obj){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)});return r.json();}
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+const fmtDate=d=>{const [y,m,dd]=d.split('-');return dd+'.'+m+'.'+y;};
+
+// ====== УЧЕНЬ ======
+let SCHEDULE={};
+async function initStudent(){
+  CLASSES.forEach(c=>$('cls').insertAdjacentHTML('beforeend','<option>'+c+'</option>'));
+  $('name').value=load('zq_name'); $('name').oninput=()=>store('zq_name',$('name').value.trim());
+  try{ const s=await apiGet({action:'schedule'}); SCHEDULE=s.schedule||{}; }catch(e){ $('loadmsg').textContent='Не вдалося отримати розклад завдань. Перевірте інтернет і оновіть сторінку.'; }
+  const saved=load('zq_cls'); if(saved){$('cls').value=saved; fillDates();}
+  $('cls').onchange=()=>{store('zq_cls',$('cls').value);fillDates();};
+  $('date').onchange=renderTasks;
+}
+function fillDates(){
+  const c=$('cls').value, d=$('date'); d.innerHTML='';
+  const dates=Object.keys(SCHEDULE[c]||{}).sort().reverse();
+  if(!c){d.disabled=true;d.innerHTML='<option value="">— спочатку клас —</option>';$('tasks').innerHTML='';return;}
+  if(!dates.length){d.disabled=true;d.innerHTML='<option value="">немає завдань</option>';$('tasks').innerHTML='<div class="card muted">Для цього класу ще немає завдань.</div>';return;}
+  d.disabled=false; dates.forEach(x=>d.insertAdjacentHTML('beforeend','<option value="'+x+'">'+fmtDate(x)+'</option>'));
+  renderTasks();
+}
+function renderTasks(){
+  const c=$('cls').value, dt=$('date').value, ids=(SCHEDULE[c]||{})[dt]||[];
+  const box=$('tasks'); box.innerHTML='';
+  ids.forEach(id=>{
+    const t=TASKS.find(x=>x.id===id); if(!t) return;
+    const key='zq_q_'+c+'_'+dt+'_'+id;
+    const el=document.createElement('div'); el.className='card task';
+    el.innerHTML='<h3>Завдання '+esc(t.id)+'<span class="badge hidden"></span></h3><div>'+esc(t.text)+'</div>'+(t.hint?'<div class="hint">Підказка: '+esc(t.hint)+'</div>':'<div class="hint"></div>')+
+      '<textarea spellcheck="false" placeholder="SELECT …"></textarea><div class="btns"><button class="ghost run">▶ Виконати</button><button class="send">Здати</button></div><div class="out"></div>';
+    box.appendChild(el);
+    const ta=el.querySelector('textarea'), out=el.querySelector('.out'), badge=el.querySelector('.badge');
+    ta.value=load(key); ta.oninput=()=>store(key,ta.value);
+    const exec=async()=>{
+      const q=ta.value.trim(); if(!q){out.innerHTML='<div class="status info">Напишіть запит.</div>';return null;}
+      let r; try{ r=runQuery(q); }catch(e){ out.innerHTML='<div class="status bad">Помилка в запиті: '+esc(e.message)+'</div>'; return {ok:false,error:true}; }
+      const v=await check(t,r); out.innerHTML='<div class="status '+v.cls+'">'+esc(v.msg)+'</div>'+tableHTML(r); return v;
+    };
+    el.querySelector('.run').onclick=exec;
+    ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();exec();}};
+    el.querySelector('.send').onclick=async(ev)=>{
+      const name=$('name').value.trim();
+      if(!c||!dt){alert('Оберіть клас і дату.');return;}
+      if(name.split(/\s+/).length<2){alert('Вкажіть прізвище та ім’я.');$('name').focus();return;}
+      const v=await exec(); if(!v) return;
+      const b=ev.target; b.disabled=true; b.textContent='Надсилаю…';
+      try{
+        const res=await apiPost({action:'submit',cls:c,date:dt,name:name,task:t.id,query:ta.value.trim(),correct:!!v.ok});
+        if(res.ok){ badge.className='badge '+(v.ok?'ok':'sent'); badge.textContent=v.ok?'здано ✓':'здано (спроба '+res.attempt+')'; out.insertAdjacentHTML('afterbegin','<div class="status info">Відповідь надіслано'+(res.attempt>1?' (спроба '+res.attempt+')':'')+'. Можна виправити й здати ще раз.</div>'); }
+        else out.insertAdjacentHTML('afterbegin','<div class="status bad">Не вдалося надіслати: '+esc(res.error||'')+'</div>');
+      }catch(e){ out.insertAdjacentHTML('afterbegin','<div class="status bad">Немає зв’язку з сервером. Спробуйте ще раз.</div>'); }
+      b.disabled=false; b.textContent='Здати';
+    };
+  });
+}
+
+// ====== УЧИТЕЛЬ ======
+let TCODE='';
+function initTeacher(){
+  $('student').classList.add('hidden'); $('teacher').classList.remove('hidden');
+  CLASSES.forEach(c=>{['tcls','rcls'].forEach(id=>$(id).insertAdjacentHTML('beforeend','<option>'+c+'</option>'));});
+  $('tdate').value=new Date().toISOString().slice(0,10);
+  let h=''; [3,4,5,6,7,8,9].forEach(L=>{const ts=TASKS.filter(t=>t.lesson===L); if(!ts.length) return; h+='<p style="margin:8px 0 4px"><b>Урок '+L+'</b> <button class="ghost" style="padding:2px 8px;font-size:13px" data-l="'+L+'">усі</button></p>'+ts.map(t=>'<label style="display:block;color:var(--txt);font-size:15px"><input type="checkbox" value="'+t.id+'"> '+esc(t.id)+'. '+esc(t.text)+'</label>').join('');});
+  $('tlist').innerHTML=h;
+  $('tlist').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>$('tlist').querySelectorAll('input').forEach(i=>{if(i.value.startsWith(b.dataset.l+'.'))i.checked=true;}));
+  $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const r=await apiGet({action:'schedule'}); SCHEDULE=r.schedule||{}; const chk=await apiPost({action:'login',code:TCODE}); if(!chk.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); showSched(); };
+  const syncChecks=()=>{const ids=(SCHEDULE[$('tcls').value]||{})[$('tdate').value]||[]; $('tlist').querySelectorAll('input').forEach(i=>i.checked=ids.includes(i.value));};
+  $('tcls').onchange=()=>{syncChecks();showSched();}; $('tdate').onchange=syncChecks;
+  $('tsave').onclick=async()=>{const ids=[...$('tlist').querySelectorAll('input:checked')].map(i=>i.value); const r=await apiPost({action:'setSchedule',code:TCODE,cls:$('tcls').value,date:$('tdate').value,tasks:ids}); $('tsavemsg').innerHTML=r.ok?'<div class="status ok">Збережено.</div>':'<div class="status bad">'+esc(r.error||'Помилка')+'</div>'; if(r.ok){SCHEDULE=r.schedule||SCHEDULE;showSched();}};
+  $('rcls').onchange=fillRDates;
+  $('rload').onclick=async()=>{const r=await apiPost({action:'results',code:TCODE,cls:$('rcls').value,date:$('rdate').value}); if(!r.ok){$('rtable').innerHTML='<div class="status bad">'+esc(r.error||'')+'</div>';return;} renderResults(r.rows);};
+  $('nmake').onclick=async()=>{let r; try{r=runQuery($('nq').value);}catch(e){$('nout').value='Помилка: '+e.message;return;} const o={id:$('nid').value.trim(),lesson:parseInt($('nid').value)||0,text:$('ntext').value.trim(),hint:$('nhint').value.trim(),ordered:$('nord').checked,ncols:r.columns.length,nrows:r.values.length,h:await fingerprint(r.values,false)}; if(o.ordered)o.ho=await fingerprint(r.values,true); $('nout').value=JSON.stringify(o)+',';};
+}
+function showSched(){const c=$('tcls').value; const s=SCHEDULE[c]||{}; $('tsched').textContent=Object.keys(s).sort().map(d=>fmtDate(d)+' ('+s[d].join(', ')+')').join('; ')||'немає'; fillRDates();}
+function fillRDates(){const c=$('rcls').value; const ds=Object.keys(SCHEDULE[c]||{}).sort().reverse(); $('rdate').innerHTML=ds.map(d=>'<option value="'+d+'">'+fmtDate(d)+'</option>').join('');}
+function renderResults(rows){
+  const tasks=((SCHEDULE[$('rcls').value]||{})[$('rdate').value]||[]);
+  const by={}; rows.forEach(r=>{const n=r.name; by[n]=by[n]||{}; const t=by[n][r.task]||{ok:false,n:0}; t.n++; if(r.correct) t.ok=true; by[n][r.task]=t;});
+  const names=Object.keys(by).sort((a,b)=>a.localeCompare(b,'uk'));
+  if(!names.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
+  let h='<table class="res"><tr><th>Учень</th>'+tasks.map(t=>'<th>'+esc(t)+'</th>').join('')+'<th>Правильно</th></tr>';
+  names.forEach(n=>{let ok=0; h+='<tr><td>'+esc(n)+'</td>'+tasks.map(t=>{const x=by[n][t]; if(!x) return '<td></td>'; if(x.ok) ok++; return '<td style="background:'+(x.ok?'var(--okbg)':'var(--badbg)')+'">'+(x.ok?'✓':'✗')+(x.n>1?' <span class="muted">×'+x.n+'</span>':'')+'</td>';}).join('')+'<td><b>'+ok+'/'+tasks.length+'</b></td></tr>';});
+  $('rtable').innerHTML=h+'</table><p class="muted">✓ — є правильна відповідь; ✗ — здано, але без правильної; ×N — кількість спроб.</p>';
+}
+
+// ====== СТАРТ ======
+initSqlJs({locateFile:f=>SQLJS_BASE+f}).then(async S=>{
+  SQL=S; const db=new SQL.Database(); db.run(DB_SQL); BASE=db.export(); db.close();
+  $('schema').innerHTML=schemaHTML(); $('loadmsg').textContent='База готова. Ctrl+Enter — виконати запит.';
+  if(new URLSearchParams(location.search).has('teacher')) initTeacher(); else initStudent();
+}).catch(e=>{$('loadmsg').textContent='Не вдалося завантажити SQL. Оновіть сторінку. ('+e.message+')';});
+</script>
+</body>
+</html>
