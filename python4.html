@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рахує комп'ютер: ще три задачі</title>
+<meta name="claude:search" content="Друга навчальна траєкторія з Python для 8 класу з трьох задач: знижка на розпродажі, стаки блоків у Minecraft і кіт із псом на терезах. Спершу учень складає програму з готових рядків, потім збирає код крок за кроком із меншою кількістю підказок, а наостанок сам складає алгоритм і помічає пастки задачі. Є запуск програм на своїх числах і копіювання коду для здачі.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16121a);--ink:light-dark(#1f1a24,#f1ecf3);--muted:light-dark(#5c5463,#b8adbf);--wine:light-dark(#8a2350,#e07aa5);--wineBg:light-dark(#8a2350,#5a1734);--card:light-dark(#f5f0f4,#221c26);--line:light-dark(#e2d8e0,#3a3140);--code:light-dark(#e3f0dc,#23331f);--codeInk:light-dark(#1d3a14,#cfe9c2);--ok:light-dark(#1f7a3a,#6fd08c);--okBg:light-dark(#e3f4e8,#173222);--bad:light-dark(#b3261e,#ff8a80);--badBg:light-dark(#fdeceb,#3a1a18);--hi:light-dark(#fff3b0,#4a4214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:0 18px;border:2px solid transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.ln:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+.primary{background:var(--wine);color:#fff}.ghostbtn{background:transparent;border-color:var(--line);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+.console{background:#14101a;color:#e8f5e0;border-radius:14px;padding:18px 20px;font:15px/1.75 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+header{background:var(--wineBg);color:#fff;padding:24px 0 0}
+header h1{font-size:clamp(26px,4vw,40px)}
+header p{margin:8px 0 18px;color:#fbe6ef;max-width:760px}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:18px}
+@media(max-width:640px){nav{grid-template-columns:minmax(0,1fr)}}
+nav a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;border:2px solid transparent;min-height:56px}
+nav a[aria-current=page]{background:#fff;color:#8a2350}
+nav a b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font:700 15px Montserrat,sans-serif}
+nav a[aria-current=page] b{background:#8a2350;color:#fff}
+nav a.done b{background:#2e9e55;color:#fff}
+nav a span{display:flex;flex-direction:column;line-height:1.25}
+nav small{opacity:.8;font-size:13px}
+
+
+.task{display:none;padding:22px 0 40px}
+.task.on{display:block}
+.cond{font-size:17px;max-width:900px;margin:0 0 12px}
+.cond b{color:var(--wine)}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.ex span{background:var(--card);border-radius:8px;padding:4px 10px;font:14px "JetBrains Mono",monospace}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--muted);font-size:15px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.legend code{color:var(--ink);font-weight:600}
+.legend .key{background:var(--hi);padding:0 6px;border-radius:6px;color:var(--ink)}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;padding:20px 0 4px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.col h2,.side h2{font-size:20px;margin-bottom:4px}
+.hintline{color:var(--muted);font-size:14px;margin:0 0 12px}
+.list{list-style:none;margin:0;padding:12px;border-radius:14px;min-height:280px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+#prog{border:2px dashed var(--line);counter-reset:n}
+#prog:empty::after{content:"Перетягни сюди рядки або натисни на них";color:var(--muted);margin:auto;text-align:center;padding:20px}
+.ln{display:flex;align-items:center;gap:10px;background:var(--code);color:var(--codeInk);border-radius:10px;padding:12px 14px;font:16px "JetBrains Mono",monospace;cursor:grab;user-select:none;border:2px solid transparent;min-height:48px;overflow-wrap:anywhere}
+#prog .ln::before{counter-increment:n;content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--wine);color:#fff;font:600 13px Inter,sans-serif;display:grid;place-items:center}
+.ln.ghost{opacity:.35}.ln.ok{border-color:var(--ok)}.ln.bad{border-color:var(--bad)}
+.msg{margin:12px 0 0;padding:14px 18px;border-radius:12px;display:none}
+.msg.good{display:block;background:var(--okBg);color:var(--ok)}.msg.err{display:block;background:var(--badBg);color:var(--bad)}
+.msg ul{margin:6px 0 0;padding-left:20px;color:var(--ink)}
+.after{display:none;margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+.after.on{display:block}
+.after h2{font-size:22px;margin-bottom:6px}
+.after>p,.after .sub{color:var(--muted);margin:0 0 14px}
+.inputs{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:14px}
+.inputs label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.inputs input,.numrow input{font:16px "JetBrains Mono",monospace;width:120px;min-height:44px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.console .p{color:#9ad1ff}.console .w{color:#ffd479}
+.next{margin-top:24px;background:var(--okBg);border-radius:14px;padding:16px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.next b{color:var(--ok)}
+.copied{color:var(--ok);font-weight:600}
+
+
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;padding:18px 0 4px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:821px){.side{position:sticky;top:16px}}
+.prog{display:flex;align-items:center;gap:12px;margin-bottom:14px;color:var(--muted);font-size:14px}
+.track{flex:1;height:8px;border-radius:8px;background:var(--card);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--wine);transition:width .3s}
+.step{background:var(--card);border-radius:16px;padding:20px;margin-bottom:14px}
+.step.done{opacity:.75}
+.step h3{font-size:17px;margin-bottom:12px}
+.step .n{color:var(--wine);margin-right:6px}
+.step .tag{display:inline-block;font:600 12px Inter,sans-serif;border-radius:6px;padding:2px 8px;margin-bottom:8px;background:var(--hi);color:var(--ink)}
+.step .tag.c{background:var(--code);color:var(--codeInk)}
+.step .tag.star{background:var(--wine);color:#fff}
+.step.starred{border:2px dashed var(--wine)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;background:var(--bg);border:2px solid var(--line);color:var(--ink);padding:10px 14px;overflow-wrap:anywhere}
+.opt.code{font:15px "JetBrains Mono",monospace}
+.opt:hover:not(:disabled){border-color:var(--wine)}
+.opt.right{border-color:var(--ok);background:var(--okBg)}.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb{margin-top:12px;padding:10px 14px;border-radius:10px;display:none}
+.fb.good{display:block;background:var(--okBg);color:var(--ok)}.fb.err{display:block;background:var(--badBg);color:var(--bad)}
+.hintbtn{background:transparent;color:var(--wine);border:0;padding:0;min-height:36px;text-decoration:underline;margin-top:8px}
+.hint{display:none;margin-top:6px;background:var(--hi);border-radius:10px;padding:10px 14px}
+.hint.show{display:block}
+.todo{color:#7d7387}.new{background:#3c2a10;border-radius:4px}
+.v{display:inline-block;padding:0 7px;border-radius:6px;background:var(--c);color:#fff;font:600 .92em/1.55 "JetBrains Mono",monospace;white-space:nowrap}
+:root{--v-d:#2b6cb0;--v-k:#0f7f81;--v-dog:#c05621;--v-animals:#6b46c1;--v-diff:#a86a0c;--v-x:#8a2350;--v-h:#2b6cb0;--v-m:#0f7f81;--v-t:#c05621;--v-n:#6b46c1;--v-start:#2f855a;--v-duration:#a86a0c;--v-total:#8a2350;--v-end_h:#3c366b;--v-end_m:#b83280}
+.alg{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px 16px 40px;margin:0}
+.alg li{padding:5px 0}
+.alg li.todo{color:var(--muted)}
+.alg li.new{background:var(--hi);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td.mono{white-space:nowrap}
+.big{font:600 28px "JetBrains Mono",monospace;color:var(--wine);margin-top:12px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:820px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;min-height:220px;font:15px/1.6 "JetBrains Mono",monospace;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+
+.step .tag.trap{background:#c05621;color:#fff}
+.backlink{color:#fff;opacity:.85}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Рахує комп'ютер: ще три задачі</h1>
+    <p>Від готових рядків коду до власної програми. Проходь задачі по черзі. <a class="backlink" href="https://claude.ai/artifact/7w4XXWVCq4FbzKgjUcoXjj">Перші три задачі</a></p>
+    <nav id="nav">
+      <a href="#sale" data-t="sale"><b>1</b><span>Чорна п’ятниця<small>склади з готових рядків</small></span></a>
+      <a href="#stacks" data-t="stacks"><b>2</b><span>Стаки в Minecraft<small>збери програму крок за кроком</small></span></a>
+      <a href="#scales" data-t="scales"><b>3</b><span>Кіт і пес на терезах<small>склади алгоритм і напиши код сам</small></span></a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="task" id="t-sale" aria-labelledby="h1t">
+  <h2 id="h1t" style="font-size:26px;margin-bottom:10px">Задача 1. Чорна п’ятниця</h2>
+  <p class="cond">Дано початкову ціну товару, а також відсоток знижки на розпродажі. Знайди нову ціну товару.</p>
+  <div class="ex"><span>120 11 → 106.8</span><span>4899 13 → 4262.13</span></div>
+  <div class="legend">
+    <span><code>price</code> – початкова ціна</span><span><code>discount</code> – знижка у %</span>
+    <span class="key"><code>sale</code> – розмір знижки у гривнях</span><span class="key"><code>new_price</code> – нова ціна</span>
+  </div>
+  <div class="board">
+    <div class="col"><h2>Рядки коду</h2><p class="hintline">Не всі рядки потрібні – два з них зайві.</p><ul id="pool" class="list" aria-label="Рядки коду"></ul></div>
+    <div class="col"><h2>Твоя програма</h2><p class="hintline">Перетягуй рядки або натискай на них. Порядок можна міняти перетягуванням.</p><ol id="prog" class="list" aria-label="Твоя програма"></ol></div>
+  </div>
+  <div class="bar"><button class="primary" id="lcheck">Перевірити</button><button class="ghostbtn" id="lreset">Почати спочатку</button></div>
+  <div class="msg" id="lfb" role="status" aria-live="polite"></div>
+  <div class="after" id="lrun">
+    <h2>Запусти свою програму</h2>
+    <p>Введи ціну і знижку та подивись, що надрукує програма.</p>
+    <div class="inputs" id="linputs"></div>
+    <button class="primary" id="lgo">▶ Запустити</button>
+    <div class="console" id="lout" aria-live="polite" style="margin-top:14px;min-height:110px"></div>
+    <h2 style="margin-top:26px">Здай свій код</h2>
+    <pre class="console" id="lcode" style="margin:8px 0 0"></pre>
+    <div class="bar"><button class="primary copy" data-src="lcode">Скопіювати код</button><span class="copied" role="status" aria-live="polite"></span></div>
+    <div class="next"><span><b>Задачу 1 розв’язано!</b> Далі – «Стаки в Minecraft»: збиратимеш програму сам, але з меншою кількістю підказок.</span><a href="#stacks" class="primary" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none">Задача 2 →</a></div>
+  </div>
+</section>
+
+<section class="task" id="t-stacks" aria-labelledby="h2t">
+  <h2 id="h2t" style="font-size:26px;margin-bottom:10px">Задача 2. Стаки в Minecraft</h2>
+  <p class="cond">У тебе є кілька блоків. В одну комірку інвентаря вміщується стак – <b>64 блоки</b>. Скільки вийде повних стаків і скільки блоків залишиться?</p>
+  <div class="ex"><span>200 → 3 стаки, 8 блоків</span><span>1000 → 15 стаків, 40 блоків</span></div>
+  <div class="grid">
+    <div><div class="prog"><span id="ccnt"></span><div class="track"><i id="cbar"></i></div></div><div id="csteps"></div></div>
+    <aside class="side"><h2>Твоя програма</h2><pre class="console" id="cpanel"></pre></aside>
+  </div>
+  <div class="after" id="cfinal">
+    <h2>Готово! Перевір свою програму</h2>
+    <p>Спробуй різні числа. А що вийде для 64? Для 63? Для 0?</p>
+    <div class="fgrid">
+      <div>
+        <div class="numrow"><input id="ctn" type="number" inputmode="numeric" value="200" aria-label="Кількість блоків"><button class="primary" id="ctrun">▶ Запустити</button></div>
+        <table><thead><tr><th>Рядок</th><th>Обчислення</th><th>Результат</th></tr></thead><tbody id="ctrace"></tbody></table>
+        <div class="console" id="cres" style="margin-top:12px"></div>
+      </div>
+      <div>
+        <h3 style="font-size:18px;margin-bottom:8px">Здай свій код</h3>
+        <pre class="console" id="ccode"></pre>
+        <div class="bar"><button class="primary copy" data-src="ccode">Скопіювати код</button><span class="copied" role="status" aria-live="polite"></span></div>
+      </div>
+    </div>
+    <div class="next"><span><b>Задачу 2 розв’язано!</b> Далі – «Кіт і пес на терезах»: алгоритм складаєш ти, а в задачі є пастка.</span><a href="#scales" class="primary" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;text-decoration:none">Задача 3 →</a></div>
+  </div>
+</section>
+
+<section class="task" id="t-scales" aria-labelledby="h3t">
+  <h2 id="h3t" style="font-size:26px;margin-bottom:10px">Задача 3. Кіт і пес на терезах</h2>
+  <p class="cond">На одну шальку терезів сіли кіт, який важить <span class="v" style="--c:var(--v-d)">d</span> кг, і пес, який на 5 кг важчий за кота. На другу шальку насипали <span class="v" style="--c:var(--v-k)">k</span> кг корму. Скільки кілограмів корму мають з’їсти тварини, щоб шальки терезів урівноважились?</p>
+  <div class="ex"><span>4 25 → 6.0</span><span>4 20 → 3.5</span></div>
+  <div class="grid">
+    <div><div class="prog"><span id="scnt"></span><div class="track"><i id="sbar"></i></div></div><div id="ssteps"></div></div>
+    <aside class="side"><h2>Твій алгоритм</h2><ol class="alg" id="spanel"></ol></aside>
+  </div>
+  <div class="after" id="sfinal">
+    <h2>Алгоритм готовий. Тепер напиши програму сам</h2>
+    <p>Кожен крок алгоритму – це один рядок коду. Зверни увагу, яке ділення тут потрібне.</p>
+    <div class="fgrid">
+      <div>
+        <h3 style="font-size:18px;margin-bottom:8px">Твій код</h3>
+        <textarea id="scode" spellcheck="false" aria-label="Твій код" placeholder="d=int(input(&quot;Вага кота: &quot;))&#10;..."></textarea>
+        <div class="bar"><button class="primary copy" data-src="scode">Скопіювати код</button><span class="copied" role="status" aria-live="polite"></span></div>
+      </div>
+      <div>
+        <h3 style="font-size:18px;margin-bottom:8px">Перевір програму на власних прикладах</h3>
+        <p class="sub">Введи ті самі числа у свою програму й тут – відповіді мають збігтися. ⭐ А якщо корму менше, ніж важать тварини?</p>
+        <div class="inputs">
+          <label><span class="v" style="--c:var(--v-d)">d</span><input id="sd" type="number" inputmode="numeric" value="4"></label>
+          <label><span class="v" style="--c:var(--v-k)">k</span><input id="sk" type="number" inputmode="numeric" value="20"></label>
+        </div>
+        <button class="primary" id="sgo">Показати правильну відповідь</button>
+        <div class="big" id="sres"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/\[\[(\w+)\]\]/g,(_,v)=>`<span class="v" style="--c:var(--v-${v})">${v}</span>`);
+const py=v=>Number.isInteger(v)?v.toFixed(1):String(v);
+const TASKS=['sale','stacks','scales'];
+function show(){const t=TASKS.includes(location.hash.slice(1))?location.hash.slice(1):'sale';
+  TASKS.forEach(k=>{$('t-'+k).classList.toggle('on',k===t);const a=document.querySelector(`nav a[data-t="${k}"]`);if(k===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo({top:0})}
+function markDone(k){const a=document.querySelector(`nav a[data-t="${k}"]`);a.classList.add('done');a.querySelector('b').textContent='✓'}
+window.addEventListener('hashchange',show);
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;
+  const src=$(b.dataset.src),msg=b.parentElement.querySelector('.copied'),txt=src.tagName==='TEXTAREA'?src.value:src.textContent;
+  if(!txt.trim()){msg.textContent='Спершу напиши код';return}
+  try{await navigator.clipboard.writeText(txt);msg.textContent='Скопійовано ✓'}
+  catch(_){if(src.tagName==='TEXTAREA')src.select();else{const r=document.createRange();r.selectNodeContents(src);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+    let ok=false;try{ok=document.execCommand('copy')}catch(__){}
+    msg.textContent=ok?'Скопійовано ✓':'Код виділено – натисни Ctrl+C (або «Копіювати» на телефоні)'}});
+
+/* ---------- task 1: Parsons (generic by rank) ---------- */
+const LINES=[
+  {id:'p',code:'price=int(input("Початкова ціна="))',rank:0,v:'price',prompt:'Початкова ціна='},
+  {id:'d',code:'discount=int(input("Знижка у %="))',rank:0,v:'discount',prompt:'Знижка у %='},
+  {id:'s',code:'sale=price*discount/100',rank:1},
+  {id:'n',code:'new_price=price-sale',rank:2},
+  {id:'o',code:'print("Нова ціна:", new_price)',rank:3},
+  {id:'x1',code:'sale=price*discount',extra:1,why:'У рядку sale=price*discount забули поділити на 100: для 120 грн і 11 % «знижка» вийшла б 1320 грн – більша за саму ціну!'},
+  {id:'x2',code:'new_price=price-discount',extra:1,why:'Рядок new_price=price-discount віднімає від гривень відсотки: 120 − 11 = 109 – це не ціна зі знижкою 11 %.'}
+];
+const WHY=['вхідні дані вводять на самому початку','розмір знижки треба обчислити до нової ціни','нову ціну треба обчислити до друку','друк – наприкінці'];
+const byId=Object.fromEntries(LINES.map(l=>[l.id,l]));
+const pool=$('pool'),prog=$('prog'),lfb=$('lfb'),lrun=$('lrun');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function lRender(){pool.innerHTML=shuffle(LINES).map(l=>`<li class="ln" tabindex="0" data-id="${l.id}">${esc(l.code)}</li>`).join('');prog.innerHTML='';lfb.className='msg';lrun.classList.remove('on')}
+const lClear=()=>{document.querySelectorAll('.ln').forEach(e=>e.classList.remove('ok','bad'));lfb.className='msg';lrun.classList.remove('on')};
+function lMove(el){(el.parentElement===pool?prog:pool).appendChild(el);lClear()}
+document.addEventListener('click',e=>{const el=e.target.closest('.ln');if(el)lMove(el)});
+document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.ln');if(!el)return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();lMove(el);el.focus()}
+  if(el.parentElement===prog&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();const sib=e.key==='ArrowUp'?el.previousElementSibling:el.nextElementSibling;
+    if(sib){e.key==='ArrowUp'?prog.insertBefore(el,sib):prog.insertBefore(sib,el);el.focus();lClear()}}});
+if(window.Sortable){const o={group:'code',animation:150,ghostClass:'ghost',onEnd:lClear};Sortable.create(pool,{...o});Sortable.create(prog,{...o})}
+let lOrder=[];
+$('lcheck').onclick=()=>{
+  lClear();const items=[...prog.children].map(el=>({el,l:byId[el.dataset.id]}));const msgs=[];let good=true;
+  items.forEach(({el,l})=>{if(l.extra){el.classList.add('bad');msgs.push(l.why);good=false}});
+  const have=items.map(i=>i.l.id),missing=LINES.filter(l=>!l.extra&&!have.includes(l.id));
+  if(missing.length){good=false;msgs.push('Бракує рядків: '+missing.map(m=>m.code).join(';  '))}
+  const real=items.filter(i=>!i.l.extra);let mx=-1,prev=null;
+  real.forEach(i=>{if(i.l.rank<mx){good=false;i.el.classList.add('bad');msgs.push(`Рядок ${i.l.code} має стояти раніше, ніж ${prev.l.code}: ${WHY[i.l.rank]}.`)}if(i.l.rank>=mx){mx=i.l.rank;prev=i}});
+  if(good){items.forEach(i=>i.el.classList.add('ok'));lfb.className='msg good';
+    lfb.innerHTML='<b>Чудово! Програма складена правильно.</b> Два рядки введення можна ставити в будь-якому порядку.';
+    lOrder=items.map(i=>i.l).filter(l=>l.rank===0);const def={price:120,discount:11};
+    $('linputs').innerHTML=lOrder.map(l=>`<label>${esc(l.prompt)}<input type="number" inputmode="numeric" id="lin-${l.v}" value="${def[l.v]}"></label>`).join('');
+    $('lout').innerHTML='<span class="w">&gt;&gt;&gt; натисни «Запустити»</span>';
+    $('lcode').textContent=items.map(i=>i.l.code).join('\n');lrun.querySelector('.copied').textContent='';
+    lrun.classList.add('on');markDone('sale')}
+  else{lfb.className='msg err';lfb.innerHTML='<b>Ще не все гаразд:</b><ul>'+msgs.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>'}
+};
+$('lreset').onclick=lRender;
+$('lgo').onclick=()=>{const v={};let out='';
+  for(const l of lOrder){const raw=$('lin-'+l.v).value.trim();out+=`<span class="p">${esc(l.prompt)}</span>${esc(raw)}\n`;
+    if(!/^-?\d+$/.test(raw)){out+=`<span class="w">ValueError: invalid literal for int(): '${esc(raw)}'</span>`;$('lout').innerHTML=out;return}v[l.v]=parseInt(raw,10)}
+  const sale=v.price*v.discount/100;out+=`Нова ціна: ${py(v.price-sale)}`;
+  $('lout').innerHTML=out};
+lRender();
+
+/* ---------- step engine (tasks 2 and 3) ---------- */
+function track(c){
+  let cur=0,fresh=-1;const found={};
+  const draw=()=>{
+    c.panel.innerHTML=c.lines.map((l,i)=>found[i]!==undefined?`<${c.tag}${i===fresh?' class="new"':''}>${rich(found[i])}</${c.tag}>`:`<${c.tag} class="todo">${c.todo}</${c.tag}>`).join(c.join);
+    $(c.id+'bar').style.width=(cur/c.steps.length*100)+'%';
+    $(c.id+'cnt').textContent=cur>=c.steps.length?'Усі кроки пройдено':`Крок ${cur+1} з ${c.steps.length}`};
+  const add=i=>{
+    const st=c.steps[i],isCode=st.opts&&c.codeOpts;
+    const body=st.opts?`<div class="opts">${st.opts.map((o,j)=>`<button class="opt${isCode?' code':''}" data-j="${j}">${rich(o)}</button>`).join('')}</div>`
+      :`<div class="numrow"><input type="number" step="any" inputmode="decimal" aria-label="Відповідь"><button class="primary chk">Перевірити</button></div>`;
+    c.box.insertAdjacentHTML('beforeend',`<div class="step${st.star?' starred':''}" id="${c.id}st${i}"><span class="tag${st.trap?' trap':st.star?' star':st.opts?' c':''}">${st.trap?'⚠ Пастка':st.star?'⭐ Для допитливих':st.opts?c.optTag:'Математика'}</span><h3><span class="n">${i+1}.</span>${rich(st.q)}</h3>${body}<div class="fb" role="status" aria-live="polite"></div><button class="hintbtn">Підказка</button><div class="hint">${rich(st.hint||c.hint)}</div></div>`);
+    const el=$(c.id+'st'+i),fb=el.querySelector('.fb');
+    el.querySelector('.hintbtn').onclick=()=>el.querySelector('.hint').classList.toggle('show');
+    const pass=()=>{fb.className='fb good';fb.innerHTML=rich(st.ok);el.classList.add('done');el.querySelector('.hintbtn').remove();el.querySelector('.hint').remove();
+      if(st.line!==undefined){found[st.line]=st.text||c.lines[st.line];fresh=st.line}
+      (st.also||[]).forEach(k=>found[k]=c.lines[k]);
+      if(st.checkpoint&&c.onCheckpoint)c.onCheckpoint();
+      cur=i+1;draw();
+      if(cur<c.steps.length){add(cur);const nx=$(c.id+'st'+cur);nx.scrollIntoView({behavior:'smooth',block:'nearest'});(nx.querySelector('input,.opt')||nx).focus({preventScroll:true})}
+      else{fresh=-1;draw();c.onDone();setTimeout(()=>c.final.scrollIntoView({behavior:'smooth',block:'start'}),400)}};
+    if(st.opts){el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;
+      if(j===st.ans){b.classList.add('right');el.querySelectorAll('.opt').forEach(x=>x.disabled=true);pass()}
+      else{b.classList.add('wrong');fb.className='fb err';fb.innerHTML=rich(st.why[j])}})}
+    else{const inp=el.querySelector('input'),go=()=>{const v=inp.value.trim();
+      if(v===''){fb.className='fb err';fb.textContent='Введи число.';return}
+      if(+v===st.num){inp.disabled=true;el.querySelector('.chk').disabled=true;pass()}
+      else{fb.className='fb err';fb.textContent='Ще ні. Спробуй ще раз або відкрий підказку.'}};
+      el.querySelector('.chk').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}};
+  draw();add(0);
+}
+
+
+/* ---------- task 2: stacks ---------- */
+const CODE=['blocks=int(input("Скільки блоків? "))','stacks=blocks//64','rest=blocks%64','print("Стаків:", stacks, "Залишок:", rest)'];
+track({id:'c',box:$('csteps'),panel:$('cpanel'),final:$('cfinal'),lines:CODE,tag:'span',join:'\n',todo:'# ...',codeOpts:true,optTag:'Код',
+ hint:'Згадай «Годинник»: // дає цілу частину від ділення, а % – остачу.',
+ onDone:()=>{$('cfinal').classList.add('on');$('ccode').textContent=CODE.join('\n');cTrace();markDone('stacks')},
+ steps:[
+ {q:'Який рядок отримає кількість блоків як ціле число?',opts:['blocks=input("Скільки блоків? ")',CODE[0],'blocks=200'],ans:1,line:0,
+  why:['input() повертає текст, а текст не можна ділити. Потрібне int(...).','','Тоді програма завжди рахуватиме тільки 200 блоків.'],ok:'Так! Рахуватимемо на прикладі 200 блоків.'},
+ {q:'Скільки повних стаків по 64 блоки вийде з 200 блоків?',num:3,hint:'64 · 3 = 192, а 64 · 4 = 256 – це вже більше за 200.',ok:'Так! 3 повні стаки.'},
+ {q:'Яка команда знайде кількість повних стаків?',opts:['stacks=blocks/64',CODE[1],'stacks=blocks%64'],ans:1,line:1,
+  why:['/ дає дробове число: 200 / 64 = 3.125, а стаків буває лише ціла кількість.','','% дає остачу: 200 % 64 = 8 – це блоки, що залишилися, а не стаки.'],ok:'Так! 200 // 64 = 3.'},
+ {q:'А яка команда знайде, скільки блоків залишиться?',opts:['rest=blocks-64',CODE[2],'rest=blocks//64'],ans:1,line:2,
+  why:['blocks − 64 забирає лише один стак: для 200 вийде 136 – це ще два повні стаки!','','// 64 – це кількість стаків, її ми вже знайшли.'],ok:'Так! 200 % 64 = 8 блоків.'},
+ {q:'Виведи результат.',opts:[CODE[3],'print("Стаків: stacks Залишок: rest")','print(stacks + rest)'],ans:0,line:3,
+  why:['','Усе в лапках надрукується буквально – слова stacks і rest замість чисел.','Надрукує суму 3 + 8 = 11 – вона нічого не означає.'],ok:'Так! Програма готова.'}
+]});
+function cTrace(){const raw=$('ctn').value.trim(),tb=$('ctrace');
+  if(!/^\d+$/.test(raw)){tb.innerHTML='';$('cres').textContent='Введи ціле невід\u2019ємне число';return}
+  const n=parseInt(raw,10),st=Math.floor(n/64),r=n%64;
+  tb.innerHTML=[['blocks','введено',n],['stacks',`${n} // 64`,st],['rest',`${n} % 64`,r]].map(x=>`<tr><td class="mono">${x[0]}</td><td class="mono">${esc(x[1])}</td><td class="mono"><b>${x[2]}</b></td></tr>`).join('');
+  $('cres').textContent=`Стаків: ${st} Залишок: ${r}`}
+$('ctrun').onclick=cTrace;$('ctn').onkeydown=e=>{if(e.key==='Enter')cTrace()};
+
+/* ---------- task 3: scales (algorithm only) ---------- */
+const ALG=['Ввести [[d]], [[k]]','Вага пса: [[dog]] = [[d]] + 5','Вага тварин разом: [[animals]] = [[d]] + [[dog]]','Різниця між шальками: [[diff]] = [[k]] − [[animals]]','Скільки корму з\u2019їсти: [[x]] = [[diff]] / 2','Вивести [[x]]'];
+track({id:'s',box:$('ssteps'),panel:$('spanel'),final:$('sfinal'),lines:ALG,tag:'li',join:'',todo:'…',codeOpts:false,optTag:'Алгоритм',
+ hint:'Намалюй терези на папері й підпиши, що лежить на кожній шальці.',
+ onCheckpoint:()=>{$('sfinal').classList.add('on');markDone('scales')},onDone:()=>{},
+ steps:[
+ {q:'Які дані програма має отримати з клавіатури?',opts:['[[d]], [[k]] і вагу пса','[[d]] і [[k]]','Тільки [[k]]'],ans:1,line:0,
+  why:['Вагу пса вводити не треба: пес на 5 кг важчий за кота, тож його вагу обчислимо з [[d]].','','Без ваги кота [[d]] не дізнаєшся, скільки важать тварини.'],ok:'Так! Вагу пса програма обчислить сама.'},
+ {q:'Приклад: [[d]] = 4. Скільки важить пес? Назвемо це [[dog]].',num:9,line:1,hint:'Пес на 5 кг важчий за кота.',ok:'Так! [[dog]] = 4 + 5 = 9 кг.'},
+ {q:'Скільки важать кіт і пес разом? Назвемо це [[animals]].',num:13,line:2,hint:'Додай вагу кота [[d]] і пса [[dog]].',ok:'Так! [[animals]] = 4 + 9 = 13 кг.'},
+ {q:'На другій шальці [[k]] = 25 кг корму. На скільки кілограмів шалька з кормом важча? Назвемо це [[diff]].',num:12,line:3,hint:'Від ваги корму відніми вагу тварин.',ok:'Так! [[diff]] = 25 − 13 = 12 кг.'},
+ {trap:true,q:'Тварини з\u2019їли всі 12 кг. Скільки тепер важать тварини разом із з\u2019їденим кормом?',num:25,hint:'До [[animals]] = 13 кг додай з\u2019їдені 12 кг.',ok:'Так, 13 + 12 = 25 кг. А корму залишилося 25 − 12 = 13 кг. Терези знову не врівноважені – тепер переважують тварини! З\u2019їдений корм не зникає: він переходить на іншу шальку.'},
+ {q:'Отже, скільки корму треба з\u2019їсти, щоб урівноважити терези?',opts:['[[x]] = [[diff]]','[[x]] = [[diff]] / 2','[[x]] = [[diff]] // 2'],ans:1,line:4,also:[5],checkpoint:true,
+  why:['Ми щойно бачили: якщо з\u2019їсти всю різницю, переважать тварини.','','// 2 відкине дробову частину. Для [[k]] = 20 різниця 7, а з\u2019їсти треба 3.5 кг, а не 3.'],
+  ok:'Так! Кожен з\u2019їдений кілограм на стільки ж зменшує одну шальку і збільшує іншу, тож різниця скорочується вдвічі швидше. Для 25 кг: 12 / 2 = 6.0. Алгоритм готовий – можеш писати програму в полі внизу. Кроки зі ⭐ – для допитливих.'},
+ {star:true,q:'Перевір алгоритм: [[d]] = 4, [[k]] = 20. Скільки корму треба з\u2019їсти?',num:3.5,hint:'[[diff]] = 20 − 13 = 7, а [[x]] = 7 / 2.',ok:'Так, 3.5 кг. Ось чому тут потрібне звичайне ділення /, а не //.'},
+ {star:true,q:'А тепер [[d]] = 4, [[k]] = 10. Що виведе програма?',num:-1.5,hint:'[[diff]] = 10 − 13. Обчисли [[x]] = [[diff]] / 2.',ok:'Так, −1.5. Тварини й так важчі за корм, і їсти нічого не треба, а програма цього не знає. Перевіряти такі випадки ти навчишся, коли вивчиш умови if.'}
+]});
+$('sgo').onclick=()=>{const d=$('sd').value.trim(),k=$('sk').value.trim();
+  if(!/^-?\d+$/.test(d)||!/^-?\d+$/.test(k)){$('sres').textContent='Введи два цілі числа';return}
+  $('sres').textContent=py((+k-(+d)-(+d+5))/2)};
+show();
+}
+</script>
+</body>
+</html>
