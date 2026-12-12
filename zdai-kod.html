@@ -135,6 +135,7 @@
     <div class="ttabs">
       <button data-tab="res" class="active">📊 Результати</button>
       <button data-tab="sch">📅 Розклад</button>
+      <button data-tab="try">🧪 Випробувати</button>
       <button data-tab="bank">📚 Банк завдань</button>
       <button id="tLogout" class="ghost">Вийти</button>
     </div>
@@ -167,6 +168,17 @@
       <div id="sList" class="tablewrap"></div>
     </section>
 
+    <section id="tab-try" style="display:none">
+      <h2>Випробувати розв’язок</h2>
+      <p class="muted small">Перевірка працює так само, як в учнів, але нічого не надсилає в таблицю.</p>
+      <div class="row"><div><label for="xTask">Завдання</label><select id="xTask"></select></div></div>
+      <div id="xInfo" class="taskinfo"></div>
+      <div id="xTests" class="tablewrap"></div>
+      <textarea id="xCode" spellcheck="false" style="margin-top:12px" placeholder="Вставте розв’язок (свій або учня)"></textarea>
+      <div class="actions"><button class="btn check" id="xRun">▶ Перевірити</button></div>
+      <div id="xResult"></div>
+    </section>
+
     <section id="tab-bank" style="display:none">
       <h2>Банк завдань на сторінці</h2>
       <p class="muted small">Нові завдання додаються в zdai-kod.html (блок TASKS). Тут — перелік того, що вже є.</p>
@@ -185,6 +197,7 @@
     <div class="row">
       <button class="btn check" id="mRun">▶ Перезапустити тести</button>
       <button class="btn check" id="mCopy">📋 Копіювати код</button>
+      <button class="btn check" id="mEdit">✏️ Змінити й перевірити</button>
     </div>
     <div id="mResult"></div>
   </div>
@@ -716,6 +729,11 @@ function initTeacher() {
   $("mClose").onclick = () => { $("modal").style.display = "none"; };
   $("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").style.display = "none"; });
   $("mRun").onclick = tRerun;
+  $("mEdit").onclick = () => {
+    $("xTask").value = M.task; tTryShow();
+    $("xCode").value = M.list[M.idx].code;
+    $("modal").style.display = "none"; tTab("try"); window.scrollTo(0, 0);
+  };
   $("mCopy").onclick = () => { try { navigator.clipboard.writeText($("mCode").textContent); $("mCopy").textContent = "✅ Скопійовано"; } catch (e) {} };
   tRenderBank();
   if (!SCRIPT_URL) { $("tLoginMsg").innerHTML = '<span class="msg-bad">Вкажіть SCRIPT_URL у zdai-kod.html.</span>'; return; }
@@ -741,7 +759,7 @@ async function tLogin(code) {
 
 function tTab(name) {
   document.querySelectorAll(".ttabs button[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["res", "sch", "bank"].forEach(n => { $("tab-" + n).style.display = n === name ? "" : "none"; });
+  ["res", "sch", "try", "bank"].forEach(n => { $("tab-" + n).style.display = n === name ? "" : "none"; });
 }
 
 function tClasses() { return [...new Set(T_SCHED.map(x => x.klas))].sort(); }
@@ -920,8 +938,49 @@ function tRenderBank() {
     const t = TASKS[k];
     return '<div class="taskinfo"><b>' + esc(t.title) + "</b><br>" + esc(t.info) +
       '<div class="muted small" style="margin-top:4px">Перевірок: ' + t.tests.length +
-      " · " + (t.mode === "words" ? "шукаємо введені слова" : "шукаємо числа у виводі") + "</div></div>";
+      " · " + (t.mode === "words" ? "шукаємо введені слова" : "шукаємо числа у виводі") +
+      ' · <button class="linkbtn" data-try="' + k + '" style="font-size:13px">🧪 випробувати</button></div></div>';
   }).join("");
+  $("bList").querySelectorAll("[data-try]").forEach(b => b.onclick = () => { $("xTask").value = b.dataset.try; tTryShow(); tTab("try"); });
+  // пісочниця
+  $("xTask").innerHTML = Object.keys(TASKS).sort((a, b) => a - b)
+    .map(k => '<option value="' + k + '">' + esc(TASKS[k].title) + "</option>").join("");
+  $("xTask").onchange = tTryShow;
+  $("xCode").addEventListener("input", () => store("tcode_" + $("xTask").value, $("xCode").value));
+  $("xCode").addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const ta = e.target, p = ta.selectionStart;
+      ta.value = ta.value.slice(0, p) + "    " + ta.value.slice(ta.selectionEnd);
+      ta.selectionStart = ta.selectionEnd = p + 4;
+    }
+  });
+  $("xRun").onclick = tTryRun;
+  tTryShow();
+}
+
+function tTryShow() {
+  const k = $("xTask").value, t = TASKS[k];
+  $("xInfo").innerHTML = esc(t.info);
+  $("xTests").innerHTML = '<table class="t"><thead><tr><th>№</th><th class="nm">Вхідні дані</th><th class="nm">' +
+    (t.mode === "words" ? "Мають бути у виводі" : "Очікувані числа у виводі") + "</th></tr></thead><tbody>" +
+    t.tests.map((x, i) => "<tr><td>" + (i + 1) + '</td><td class="nm">' + esc(x.inputs.join(", ")) + '</td><td class="nm">' +
+      esc(t.mode === "words" ? x.inputs.join(", ") : x.expect.map(a => a.length > 1 ? a.join(" або ") : a[0]).join("; ")) +
+      "</td></tr>").join("") + "</tbody></table>";
+  $("xCode").value = load("tcode_" + k);
+  $("xResult").innerHTML = "";
+}
+
+async function tTryRun() {
+  const code = $("xCode").value;
+  if (!code.trim()) { $("xResult").innerHTML = '<p class="msg-bad">Вставте код.</p>'; return; }
+  $("xRun").disabled = true;
+  $("xResult").innerHTML = '<p class="muted">⏳ Запускаю…</p>';
+  const _set = setStatus; setStatus = (h) => { if (h) $("xResult").innerHTML = '<p class="muted">' + h + "</p>"; };
+  try {
+    const r = await evaluate($("xTask").value, code);
+    $("xResult").innerHTML = r.error ? '<p class="msg-bad">' + esc(r.error) + "</p>" : "<h2>Результат</h2>" + r.html;
+  } finally { setStatus = _set; $("xRun").disabled = false; }
 }
 
 if (IS_TEACHER) initTeacher(); else loadSchedule();
