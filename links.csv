@@ -5,7 +5,7 @@ webpage.html,5,,Навігація вебсторінкою
 quiz_5_1.html,5,,Тест теми 1
 excel1.html,8,,Формули та функції
 shi.html,10,,Дані від ШІ
-refleksiya.html,Рефлексія,,Рефлексія
+refleksiya.html,Рефлексія і підсумки,,Рефлексія
 profilna/it-project-stages.html,Для вчителів профільної,,Етапи ІТ-проєкту
 profilna/it-project-sprints.html,Для вчителів профільної,,Спринти в ІТ-проєкті
 profilna/it-project-quest.html,Для вчителів профільної,,Квест «ІТ-проєкт»
@@ -53,7 +53,7 @@ dash2.html,10,,Дашборд (ч2)
 spysok.html,5,,Список у Google Документах
 table.html,5,,Таблиця у Google Документах
 profilna/expert.html,Для вчителів профільної,,Експертиза програми
-zdai-kod.html,8,,🏆Здай код
-zdai-zapyt.html,10,,🏆Здай код
+zdai-kod.html,Рефлексія і підсумки,,🏆Здай код (Python)
+zdai-zapyt.html,Рефлексія і підсумки,,🏆Здай запит (SQL)
 python3.html,8,,⏰Рахує комп'ютер
 python4.html,8,,🐶Рахує комп'ютер
