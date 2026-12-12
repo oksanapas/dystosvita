@@ -48,6 +48,14 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
 <header><h1>Здай запит</h1><span>SQL · база «Музичний стрімінговий сервіс»</span></header>
 <main>
 
+<div class="card" id="dbcard">
+  <p class="muted" id="loadmsg" style="margin-top:0">Завантаження бази…</p>
+  <details open><summary>Таблиці бази даних — натисніть назву, щоб побачити вміст</summary>
+    <div class="btns" id="tbtns" style="margin-top:10px"></div>
+    <div class="grid" id="tview"></div>
+  </details>
+</div>
+
 <section id="student">
   <div class="card">
     <div class="row">
@@ -55,10 +63,6 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
       <div><label for="date">Дата уроку</label><select id="date" disabled><option value="">— спочатку клас —</option></select></div>
       <div style="flex:1;min-width:220px"><label for="name">Прізвище та ім’я</label><input type="text" id="name" placeholder="Коваль Олена" style="width:100%"></div>
     </div>
-    <p class="muted" id="loadmsg">Завантаження бази…</p>
-  </div>
-  <div class="card">
-    <details><summary>Таблиці бази даних</summary><div class="schema" id="schema"></div></details>
   </div>
   <div id="tasks"></div>
 </section>
@@ -398,6 +402,22 @@ async function check(task,r){
   if(task.ordered){ const ho=await fingerprint(r.values,true); if(ho!==task.ho) return {ok:false,cls:'warn',msg:'Рядки правильні, але порядок інший. Перевірте ORDER BY.'}; }
   return {ok:true,cls:'ok',msg:'✓ Правильно!'};
 }
+function initTables(){
+  const db=new SQL.Database(BASE);
+  const names=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")[0].values.map(v=>v[0]);
+  const show=n=>{
+    const info=db2().exec('PRAGMA table_info("'+n+'")')[0].values;
+    const r=runQuery('SELECT * FROM "'+n+'"');
+    let h='<table class="res"><tr>'+info.map(c=>'<th>'+(c[5]?'<u>':'')+esc(c[1])+(c[5]?'</u>':'')+'<br><span class="muted" style="font-weight:400">'+esc(c[2])+'</span></th>').join('')+'</tr>';
+    for(const row of r.values) h+='<tr>'+row.map(v=>'<td>'+esc(v===null?'NULL':v)+'</td>').join('')+'</tr>';
+    $('tview').innerHTML='<p class="muted" style="margin:8px 0 0">Таблиця <b>'+esc(n)+'</b>: '+r.values.length+' рядків. Підкреслено — первинний ключ.</p>'+h+'</table>';
+    $('tbtns').querySelectorAll('button').forEach(b=>b.className=b.dataset.t===n?'':'ghost');
+  };
+  $('tbtns').innerHTML=names.map(n=>'<button class="ghost" data-t="'+esc(n)+'">'+esc(n)+'</button>').join('');
+  $('tbtns').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+  db.close(); show(names[1]||names[0]);
+}
+function db2(){ if(!db2.d) db2.d=new SQL.Database(BASE); return db2.d; }
 function schemaHTML(){
   const db=new SQL.Database(BASE);
   const t=db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid")[0].values.map(v=>v[0]);
@@ -505,7 +525,7 @@ function renderResults(rows){
 // ====== СТАРТ ======
 initSqlJs({locateFile:f=>SQLJS_BASE+f}).then(async S=>{
   SQL=S; const db=new SQL.Database(); db.run(DB_SQL); BASE=db.export(); db.close();
-  $('schema').innerHTML=schemaHTML(); $('loadmsg').textContent='База готова. Ctrl+Enter — виконати запит.';
+  initTables(); $('loadmsg').textContent='База готова. Ctrl+Enter — виконати запит.';
   if(new URLSearchParams(location.search).has('teacher')) initTeacher(); else initStudent();
 }).catch(e=>{$('loadmsg').textContent='Не вдалося завантажити SQL. Оновіть сторінку. ('+e.message+')';});
 </script>
