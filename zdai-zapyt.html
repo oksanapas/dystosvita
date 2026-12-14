@@ -115,8 +115,10 @@ nav.tabs button.on{background:var(--acc);color:#fff}
         <div class="row">
           <div><label for="rcls">Клас</label><select id="rcls"></select></div>
           <div><label for="rdate">Дата</label><select id="rdate"></select></div>
-          <button id="rload" class="ghost">Показати</button>
+          <button id="rload">⟳ Оновити</button>
+          <label style="margin:0 0 8px;color:var(--txt)"><input type="checkbox" id="rauto"> оновлювати щохвилини</label>
         </div>
+        <p class="muted" id="rstamp" style="margin:8px 0 0"></p>
         <div class="grid" id="rtable"></div>
       </div>
     </div>
@@ -519,7 +521,7 @@ function showPane(id){
 function initTeacher(){
   $('student').classList.add('hidden'); $('teacher').classList.remove('hidden');
   $('pDB').appendChild($('dbcard')); $('dbcard').querySelector('details').open=true;
-  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showPane(b.dataset.p));
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{showPane(b.dataset.p); if(b.dataset.p==='pResults'&&TCODE) $('rload').click();});
   showPane(load('zq_tab')||'pAssign');
   CLASSES.forEach(c=>{['tcls','rcls'].forEach(id=>$(id).insertAdjacentHTML('beforeend','<option>'+c+'</option>'));});
   $('tdate').value=new Date().toISOString().slice(0,10);
@@ -533,8 +535,22 @@ function initTeacher(){
   const lessons=[...new Set(TASKS.map(t=>t.lesson))].sort((a,b)=>a-b);
   $('plesson').innerHTML=lessons.map(L=>'<option value="'+L+'">Урок '+L+'</option>').join('');
   $('pshow').onclick=()=>renderTaskList($('tprev'),TASKS.filter(t=>t.lesson==$('plesson').value).map(t=>t.id),'','',true);
-  $('rcls').onchange=fillRDates;
-  $('rload').onclick=async()=>{const r=await apiPost({action:'results',code:TCODE,cls:$('rcls').value,date:$('rdate').value}); if(!r.ok){$('rtable').innerHTML='<div class="status bad">'+esc(r.error||'')+'</div>';return;} renderResults(r.rows);};
+  $('rcls').onchange=()=>{fillRDates(); $('rload').click();};
+  const refresh=async()=>{
+    const d=$('rdate').value;
+    $('rload').disabled=true; $('rstamp').textContent='Оновлюю…';
+    try{
+      const l=await apiPost({action:'login',code:TCODE}); if(l.ok&&l.schedule){SCHEDULE=l.schedule; fillRDates(); if([...$('rdate').options].some(o=>o.value===d)) $('rdate').value=d;}
+      const r=await apiPost({action:'results',code:TCODE,cls:$('rcls').value,date:$('rdate').value});
+      if(!r.ok) $('rtable').innerHTML='<div class="status bad">'+esc(r.error||'')+'</div>'; else renderResults(r.rows);
+      $('rstamp').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    }catch(e){ $('rstamp').textContent='Не вдалося оновити: немає зв’язку з сервером.'; }
+    $('rload').disabled=false;
+  };
+  $('rload').onclick=refresh;
+  $('rdate').onchange=refresh;
+  let timer=null;
+  $('rauto').onchange=()=>{ clearInterval(timer); timer=null; if($('rauto').checked){ timer=setInterval(()=>{ if($('pResults').classList.contains('on')) refresh(); },60000); refresh(); } };
   $('nmake').onclick=async()=>{let r; try{r=runQuery($('nq').value);}catch(e){$('nout').value='Помилка: '+e.message;return;} const o={id:$('nid').value.trim(),lesson:parseInt($('nid').value)||0,text:$('ntext').value.trim(),hint:$('nhint').value.trim(),ordered:$('nord').checked,ncols:r.columns.length,nrows:r.values.length,h:await fingerprint(r.values,false)}; if(o.ordered)o.ho=await fingerprint(r.values,true); $('nout').value=JSON.stringify(o)+',';};
 }
 function showSched(){const c=$('tcls').value; const s=SCHEDULE[c]||{}; $('tsched').textContent=Object.keys(s).sort().map(d=>fmtDate(d)+' ('+s[d].join(', ')+')').join('; ')||'немає'; fillRDates();}
