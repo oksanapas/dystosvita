@@ -523,6 +523,7 @@ function initTeacher(){
   $('pDB').appendChild($('dbcard')); $('dbcard').querySelector('details').open=true;
   document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{showPane(b.dataset.p); if(b.dataset.p==='pResults'&&TCODE) $('rload').click();});
   showPane(load('zq_tab')||'pAssign');
+  $('rcls').innerHTML='<option value="*">Усі класи</option>';
   CLASSES.forEach(c=>{['tcls','rcls'].forEach(id=>$(id).insertAdjacentHTML('beforeend','<option>'+c+'</option>'));});
   $('tdate').value=new Date().toISOString().slice(0,10);
   let h=''; [3,4,5,6,7,8,9].forEach(L=>{const ts=TASKS.filter(t=>t.lesson===L); if(!ts.length) return; h+='<p style="margin:8px 0 4px"><b>Урок '+L+'</b> <button class="ghost" style="padding:2px 8px;font-size:13px" data-l="'+L+'">усі</button></p>'+ts.map(t=>'<label style="display:block;color:var(--txt);font-size:15px"><input type="checkbox" value="'+t.id+'"> '+esc(t.id)+'. '+esc(t.text)+'</label>').join('');});
@@ -554,17 +555,42 @@ function initTeacher(){
   $('nmake').onclick=async()=>{let r; try{r=runQuery($('nq').value);}catch(e){$('nout').value='Помилка: '+e.message;return;} const o={id:$('nid').value.trim(),lesson:parseInt($('nid').value)||0,text:$('ntext').value.trim(),hint:$('nhint').value.trim(),ordered:$('nord').checked,ncols:r.columns.length,nrows:r.values.length,h:await fingerprint(r.values,false)}; if(o.ordered)o.ho=await fingerprint(r.values,true); $('nout').value=JSON.stringify(o)+',';};
 }
 function showSched(){const c=$('tcls').value; const s=SCHEDULE[c]||{}; $('tsched').textContent=Object.keys(s).sort().map(d=>fmtDate(d)+' ('+s[d].join(', ')+')').join('; ')||'немає'; fillRDates();}
-function fillRDates(){const c=$('rcls').value; const ds=Object.keys(SCHEDULE[c]||{}).sort().reverse(); $('rdate').innerHTML=ds.map(d=>'<option value="'+d+'">'+fmtDate(d)+'</option>').join('');}
+function fillRDates(){
+  const c=$('rcls').value, prev=$('rdate').value;
+  const src=c==='*'?Object.values(SCHEDULE):[SCHEDULE[c]||{}];
+  const ds=[...new Set(src.flatMap(o=>Object.keys(o)))].sort().reverse();
+  $('rdate').innerHTML='<option value="*">Усі дати</option>'+ds.map(d=>'<option value="'+d+'">'+fmtDate(d)+'</option>').join('');
+  $('rdate').value=[...$('rdate').options].some(o=>o.value===prev)?prev:(ds[0]||'*');
+}
 function renderResults(rows){
-  const sched=((SCHEDULE[$('rcls').value]||{})[$('rdate').value]||[]);
-  const extra=[...new Set(rows.map(r=>r.task))].filter(t=>!sched.includes(t)).sort();
-  const tasks=sched.concat(extra);
-  const by={}; rows.forEach(r=>{const n=r.name; by[n]=by[n]||{}; const t=by[n][r.task]||{ok:false,n:0}; t.n++; if(r.correct) t.ok=true; by[n][r.task]=t;});
-  const names=Object.keys(by).sort((a,b)=>a.localeCompare(b,'uk'));
-  if(!names.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
-  let h='<table class="res"><tr><th>Учень</th>'+tasks.map(t=>'<th>'+esc(t)+'</th>').join('')+'<th>Правильно</th></tr>';
-  names.forEach(n=>{let ok=0; h+='<tr><td>'+esc(n)+'</td>'+tasks.map(t=>{const x=by[n][t]; if(!x) return '<td></td>'; if(x.ok) ok++; return '<td style="background:'+(x.ok?'var(--okbg)':'var(--badbg)')+'">'+(x.ok?'✓':'✗')+(x.n>1?' <span class="muted">×'+x.n+'</span>':'')+'</td>';}).join('')+'<td><b>'+ok+'/'+tasks.length+'</b></td></tr>';});
-  $('rtable').innerHTML=h+'</table><p class="muted">✓ — є правильна відповідь; ✗ — здано, але без правильної; ×N — кількість спроб.</p>';
+  const C=$('rcls').value, Dt=$('rdate').value, allC=C==='*';
+  if(!rows.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
+  const cellOk=x=>'<td style="background:'+(x.ok?'var(--okbg)':'var(--badbg)')+'">'+(x.ok?'✓':'✗')+(x.n>1?' <span class="muted">×'+x.n+'</span>':'')+'</td>';
+  // учень = клас + ім’я
+  const by={}; rows.forEach(r=>{const k=r.cls+'\u0001'+r.name; const s=(by[k]=by[k]||{cls:r.cls,name:r.name,t:{}}); const key=r.date+'|'+r.task; const t=s.t[key]||{ok:false,n:0,date:r.date,task:r.task}; t.n++; if(r.correct)t.ok=true; s.t[key]=t;});
+  const studs=Object.values(by).sort((a,b)=>a.cls.localeCompare(b.cls,'uk')||a.name.localeCompare(b.name,'uk'));
+  const sched=(cls,d)=>((SCHEDULE[cls]||{})[d]||[]);
+  let h='<table class="res"><tr>'+(allC?'<th>Клас</th>':'')+'<th>Учень</th>';
+  if(Dt!=='*'){
+    // одна дата: стовпці — завдання
+    const tasks=[...new Set((allC?Object.keys(SCHEDULE):[C]).flatMap(c=>sched(c,Dt)).concat(rows.map(r=>r.task)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    h+=tasks.map(t=>'<th>'+esc(t)+'</th>').join('')+'<th>Правильно</th></tr>';
+    studs.forEach(s=>{const own=sched(s.cls,Dt); const total=own.length||new Set(Object.values(s.t).map(x=>x.task)).size; let ok=0;
+      h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td>'+esc(s.name)+'</td>'+tasks.map(t=>{const x=s.t[Dt+'|'+t]; if(!x) return '<td></td>'; if(x.ok)ok++; return cellOk(x);}).join('')+'<td><b>'+ok+'/'+total+'</b></td></tr>';});
+    h+='</table><p class="muted">✓ — є правильна відповідь; ✗ — здано, але без правильної; ×N — кількість спроб.</p>';
+  } else {
+    // усі дати: стовпці — дати, у клітинці «правильно / призначено»
+    const dates=[...new Set(rows.map(r=>r.date))].sort();
+    h+=dates.map(d=>'<th>'+fmtDate(d).slice(0,5)+'</th>').join('')+'<th>Разом</th></tr>';
+    studs.forEach(s=>{let sOk=0,sTot=0;
+      h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td>'+esc(s.name)+'</td>'+dates.map(d=>{
+        const xs=Object.values(s.t).filter(x=>x.date===d); if(!xs.length) return '<td></td>';
+        const tot=sched(s.cls,d).length||xs.length, ok=xs.filter(x=>x.ok).length; sOk+=ok; sTot+=tot;
+        const bg=ok===tot?'var(--okbg)':ok===0?'var(--badbg)':'var(--warnbg)';
+        return '<td style="background:'+bg+'">'+ok+'/'+tot+'</td>';}).join('')+'<td><b>'+sOk+'/'+sTot+'</b></td></tr>';});
+    h+='</table><p class="muted">У клітинці — скільки завдань розв’язано правильно з призначених на цю дату. Порожньо — учень того дня нічого не здавав.</p>';
+  }
+  $('rtable').innerHTML=h;
 }
 
 // ====== СТАРТ ======
