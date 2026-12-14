@@ -41,6 +41,10 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
 .muted{color:var(--muted);font-size:14px}
 .hidden{display:none}
 .grid{overflow-x:auto}
+nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;background:#F7F6FD;padding:10px 0 12px;margin-bottom:4px}
+nav.tabs button{background:var(--soft);color:var(--acc)}
+nav.tabs button.on{background:var(--acc);color:#fff}
+.tpane{display:none}.tpane.on{display:block}
 .mono{font-family:"Courier New",monospace}
 </style>
 </head>
@@ -73,37 +77,52 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
     <div class="row"><div><label for="tcode">Код учителя</label><input type="password" id="tcode"></div><button id="tlogbtn">Увійти</button></div>
   </div>
   <div id="tpanel" class="hidden">
-    <div class="card">
-      <h3 style="margin-top:0">Призначити завдання</h3>
-      <div class="row">
-        <div><label for="tcls">Клас</label><select id="tcls"></select></div>
-        <div><label for="tdate">Дата</label><input type="date" id="tdate"></div>
+    <nav class="tabs" id="tabs">
+      <button data-p="pDB">Переглянути БД</button>
+      <button data-p="pAssign">Призначити завдання</button>
+      <button data-p="pPreview">Перевірити завдання</button>
+      <button data-p="pResults">Результати</button>
+      <button data-p="pCreate">Створити завдання</button>
+    </nav>
+    <div class="tpane" id="pDB"></div>
+    <div class="tpane" id="pAssign">
+      <div class="card">
+        <h3 style="margin-top:0">Призначити завдання</h3>
+        <div class="row">
+          <div><label for="tcls">Клас</label><select id="tcls"></select></div>
+          <div><label for="tdate">Дата</label><input type="date" id="tdate"></div>
+        </div>
+        <div id="tlist" style="margin-top:12px"></div>
+        <div class="btns"><button id="tsave">Зберегти</button></div>
+        <div id="tsavemsg"></div>
+        <p class="muted">Призначені дати: <span id="tsched"></span></p>
       </div>
-      <div id="tlist" style="margin-top:12px"></div>
-      <div class="btns"><button id="tsave">Зберегти</button></div>
-      <div id="tsavemsg"></div>
-      <p class="muted">Призначені дати: <span id="tsched"></span></p>
     </div>
-    <div class="card">
-      <h3 style="margin-top:0">Перевірити завдання як учень</h3>
-      <p class="muted">Тут можна виконати запити й побачити перевірку. Нічого не надсилається.</p>
-      <div class="row">
-        <div><label for="plesson">Урок</label><select id="plesson"></select></div>
-        <button id="pshow" class="ghost">Показати завдання</button>
+    <div class="tpane" id="pPreview">
+      <div class="card">
+        <h3 style="margin-top:0">Перевірити завдання як учень</h3>
+        <p class="muted">Тут можна виконати запити й побачити перевірку. Нічого не надсилається.</p>
+        <div class="row">
+          <div><label for="plesson">Урок</label><select id="plesson"></select></div>
+          <button id="pshow" class="ghost">Показати завдання</button>
+        </div>
+      </div>
+      <div id="tprev"></div>
+    </div>
+    <div class="tpane" id="pResults">
+      <div class="card">
+        <h3 style="margin-top:0">Результати</h3>
+        <div class="row">
+          <div><label for="rcls">Клас</label><select id="rcls"></select></div>
+          <div><label for="rdate">Дата</label><select id="rdate"></select></div>
+          <button id="rload" class="ghost">Показати</button>
+        </div>
+        <div class="grid" id="rtable"></div>
       </div>
     </div>
-    <div id="tprev"></div>
-    <div class="card">
-      <h3 style="margin-top:0">Результати</h3>
-      <div class="row">
-        <div><label for="rcls">Клас</label><select id="rcls"></select></div>
-        <div><label for="rdate">Дата</label><select id="rdate"></select></div>
-        <button id="rload" class="ghost">Показати</button>
-      </div>
-      <div class="grid" id="rtable"></div>
-    </div>
-    <div class="card">
-      <details><summary>Нове завдання: підготувати перевірку</summary>
+    <div class="tpane" id="pCreate">
+      <div class="card">
+        <h3 style="margin-top:0">Створити завдання</h3>
         <p class="muted">Напишіть еталонний запит — сторінка порахує «відбиток» правильної відповіді. Скопіюйте рядок у масив TASKS у файлі сторінки.</p>
         <textarea id="nq" placeholder="SELECT …"></textarea>
         <div class="row" style="margin-top:8px">
@@ -114,7 +133,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600}
           <button id="nmake" class="ghost">Порахувати</button>
         </div>
         <textarea id="nout" readonly style="margin-top:8px;min-height:70px"></textarea>
-      </details>
+      </div>
     </div>
   </div>
 </section>
@@ -492,8 +511,16 @@ function renderTaskList(box,ids,c,dt,preview){
 
 // ====== УЧИТЕЛЬ ======
 let TCODE='';
+function showPane(id){
+  document.querySelectorAll('.tpane').forEach(p=>p.classList.toggle('on',p.id===id));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
+  store('zq_tab',id);
+}
 function initTeacher(){
   $('student').classList.add('hidden'); $('teacher').classList.remove('hidden');
+  $('pDB').appendChild($('dbcard')); $('dbcard').querySelector('details').open=true;
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showPane(b.dataset.p));
+  showPane(load('zq_tab')||'pAssign');
   CLASSES.forEach(c=>{['tcls','rcls'].forEach(id=>$(id).insertAdjacentHTML('beforeend','<option>'+c+'</option>'));});
   $('tdate').value=new Date().toISOString().slice(0,10);
   let h=''; [3,4,5,6,7,8,9].forEach(L=>{const ts=TASKS.filter(t=>t.lesson===L); if(!ts.length) return; h+='<p style="margin:8px 0 4px"><b>Урок '+L+'</b> <button class="ghost" style="padding:2px 8px;font-size:13px" data-l="'+L+'">усі</button></p>'+ts.map(t=>'<label style="display:block;color:var(--txt);font-size:15px"><input type="checkbox" value="'+t.id+'"> '+esc(t.id)+'. '+esc(t.text)+'</label>').join('');});
