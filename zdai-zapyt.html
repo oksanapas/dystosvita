@@ -313,6 +313,50 @@ const TASKS = [
   "nrows": 2,
   "h": "f207f74a31fedbba873af58a5faf7854d3c9525dad2e1b4e287f5fd5c0f85d02",
   "ho": "a033c8a7f21f670ffbf65f2a8001bd626ebb9dc6ab9a961dbd806a1031b9339d"
+ },
+ {
+  "id": "5.1",
+  "lesson": 5,
+  "kind": "change",
+  "text": "Змініть країну користувача dana.music на «Україна».",
+  "hint": "UPDATE Користувачі SET … = … WHERE Нікнейм = …",
+  "verify": "SELECT * FROM Користувачі ORDER BY ID_Користувача",
+  "nrows": 5,
+  "nchanged": 1,
+  "h": "479257d8a35f80cb7d295f4c63e90a9f3e3e29d98ec1c1733524ecdb276a511e"
+ },
+ {
+  "id": "5.2",
+  "lesson": 5,
+  "kind": "change",
+  "text": "Приберіть трек «Шум» із плейлиста «Дорога до школи».",
+  "hint": "DELETE FROM Треки_плейлиста WHERE Плейлист = … AND Трек = …  (номери знайдіть у таблицях)",
+  "verify": "SELECT * FROM Треки_плейлиста ORDER BY ID_Запису",
+  "nrows": 7,
+  "nchanged": 1,
+  "h": "f6e79a7e53cf1cb1ebf9e0208135c65c696c65d74d486f7b2948fd16833a691f"
+ },
+ {
+  "id": "5.3",
+  "lesson": 5,
+  "kind": "change",
+  "text": "Зробіть плейлист «Улюблене» публічним. Спочатку напишіть SELECT, який покаже саме цей плейлист.",
+  "hint": "SELECT … WHERE Назва = …;  потім UPDATE Плейлисти SET Публічний = TRUE WHERE …",
+  "verify": "SELECT * FROM Плейлисти ORDER BY ID_Плейлиста",
+  "nrows": 5,
+  "nchanged": 1,
+  "h": "4be5957a07d16818c10882dcd4b184790a03b4569e36df28c4a0b814cb928592"
+ },
+ {
+  "id": "5.4",
+  "lesson": 5,
+  "kind": "change",
+  "text": "Перейменуйте жанр «Електронна» на «Електроніка» в усіх треках. Спочатку SELECT: скільки рядків зміниться?",
+  "hint": "UPDATE Треки SET Жанр = … WHERE Жанр = …",
+  "verify": "SELECT * FROM Треки ORDER BY ID_Треку",
+  "nrows": 6,
+  "nchanged": 2,
+  "h": "be18e78f944596bd1db158524cff69f2eda95a005bbc536b1f43b5aaec2c22c0"
  }
 ];
 
@@ -447,6 +491,124 @@ function schemaHTML(){
   db.close(); return h;
 }
 
+
+
+// ====== ЗАВДАННЯ НА ЗМІНУ ДАНИХ (UPDATE / DELETE) ======
+async function checkChange(task,q){
+  const db=new SQL.Database(BASE);
+  try{
+    const before=db.exec(task.verify)[0].values;
+    try{ db.exec(q); }catch(e){ return {ok:false,cls:'bad',msg:'Помилка в запиті: '+e.message}; }
+    const res=db.exec(task.verify)[0]; const after=res.values;
+    const r={columns:res.columns,values:after};
+    const fp=await fingerprint(after,true);
+    if(fp===task.h) return {ok:true,cls:'ok',msg:'✓ Правильно! Так виглядає таблиця після зміни:',r};
+    const same=after.length===before.length&&after.every((row,i)=>row.every((v,j)=>v===before[i][j]));
+    if(same) return {ok:false,cls:'bad',msg:'Дані не змінилися. Перевірте умову WHERE і назви.',r};
+    if(after.length!==task.nrows) return {ok:false,cls:'bad',msg:'Після вашої команди в таблиці '+after.length+' рядків, а має бути '+task.nrows+'. Перевірте умову WHERE.',r};
+    const changed=after.length===before.length?after.filter((row,i)=>row.some((v,j)=>v!==before[i][j])).length:Math.abs(after.length-before.length);
+    if(changed!==task.nchanged) return {ok:false,cls:'bad',msg:'Змінено рядків: '+changed+', а потрібно: '+task.nchanged+'. Перевірте умову WHERE.',r};
+    return {ok:false,cls:'warn',msg:'Змінено потрібну кількість рядків, але значення інші. Перевірте, що стоїть після SET.',r};
+  } finally { db.close(); }
+}
+
+// ====== ВЛАСНА БАЗА (проєкт) ======
+const OWN_TEMPLATE=`CREATE TABLE Перша (
+    ID_Першої INT PRIMARY KEY,
+    Назва VARCHAR(100),
+    …
+);
+
+CREATE TABLE Друга (
+    ID_Другої INT PRIMARY KEY,
+    Назва VARCHAR(100),
+    …,
+    Перша INT          -- номер рядка з таблиці Перша
+);
+
+INSERT INTO Перша (ID_Першої, Назва, …) VALUES
+(1, '…', …),
+(2, '…', …),
+(3, '…', …);
+
+INSERT INTO Друга (ID_Другої, Назва, …, Перша) VALUES
+(1, '…', …, 1),
+(2, '…', …, 1),
+(3, '…', …, 2),
+(4, '…', …, 3),
+(5, '…', …, 2);`;
+function ownDB(script){ const db=new SQL.Database(); db.exec(script); return db; }
+function ownTables(db){
+  const r=db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid");
+  return r.length?r[0].values.map(v=>v[0]):[];
+}
+function ownInfo(db){
+  return ownTables(db).map(n=>{
+    const cols=db.exec('PRAGMA table_info("'+n+'")')[0].values.map(c=>({name:c[1],type:c[2],pk:c[5]>0}));
+    const data=db.exec('SELECT * FROM "'+n+'"'); const rows=data.length?data[0].values:[];
+    return {name:n,cols,rows};
+  });
+}
+function findLinks(info){
+  const links=[];
+  for(const B of info) for(const A of info){ if(A===B) continue;
+    const pk=A.cols.findIndex(c=>c.pk); if(pk<0||!A.rows.length) continue;
+    const keys=new Set(A.rows.map(r=>String(r[pk])));
+    B.cols.forEach((c,j)=>{ if(c.pk) return;
+      const vals=B.rows.map(r=>r[j]).filter(v=>v!==null&&v!==undefined);
+      if(vals.length>=2 && vals.every(v=>keys.has(String(v)))) links.push(B.name+'.'+c.name+' → '+A.name+'.'+A.cols[pk].name);
+    });
+  }
+  return links;
+}
+function checkOwnDB(script){
+  let db; try{ db=ownDB(script); }catch(e){ return {ok:false,error:e.message}; }
+  const info=ownInfo(db); db.close();
+  const links=findLinks(info);
+  const items=[
+    [info.length>=2,'Щонайменше 2 таблиці (зараз: '+info.length+')'],
+    [info.length>0&&info.every(t=>t.cols.some(c=>c.pk)),'У кожній таблиці є первинний ключ (PRIMARY KEY)'],
+    [info.length>0&&info.every(t=>t.cols.length>=3),'У кожній таблиці щонайменше 3 стовпці'],
+    [info.length>0&&info.every(t=>t.rows.length>=3)&&info.some(t=>t.rows.length>=5),'У кожній таблиці щонайменше 3 рядки, а в одній — щонайменше 5'],
+    [links.length>0,links.length?'Таблиці пов’язані: '+links[0]:'Таблиці пов’язані: в одній таблиці є стовпець із номерами (ID) рядків іншої']
+  ];
+  return {ok:items.every(i=>i[0]),items,info};
+}
+function ownScript(box){ const own=box.querySelector('.task[data-kind="owndb"] textarea'); return own?own.value:load('zq_ownlast'); }
+function stripStr(q){ return q.replace(/'[^']*'/g,"''").toUpperCase(); }
+function checkOwnQ(kind,script,q){
+  let db; try{ db=ownDB(script); }catch(e){ return {ok:false,cls:'bad',msg:'Спочатку виправте свою базу (завдання П.1): '+e.message}; }
+  const Q=stripStr(q), info=ownInfo(db);
+  const rowsOf=n=>{const t=info.find(x=>x.name.toUpperCase()===String(n||'').toUpperCase().replace(/"/g,''));return t?t.rows.length:null;};
+  try{
+    if(kind==='update'){
+      const m=Q.match(/^\s*UPDATE\s+("?[^\s"]+"?)/); if(!m){db.close();return {ok:false,cls:'bad',msg:'Потрібен запит UPDATE.'};}
+      if(!/\bWHERE\b/.test(Q)){db.close();return {ok:false,cls:'bad',msg:'Без WHERE зміняться всі рядки. Додайте умову.'};}
+      db.exec(q); const n=db.getRowsModified(); const total=rowsOf(m[1].replace(/"/g,''));
+      const tname=info.find(x=>x.name.toUpperCase()===m[1].replace(/"/g,''))?.name;
+      const after=tname?db.exec('SELECT * FROM "'+tname+'"')[0]:null; db.close();
+      const r=after?{columns:after.columns,values:after.values}:{empty:true};
+      if(n<1) return {ok:false,cls:'bad',msg:'Жоден рядок не змінився. Перевірте умову WHERE.',r};
+      if(total!==null&&n>=total) return {ok:false,cls:'warn',msg:'Змінилися всі рядки ('+n+'). Звузьте умову WHERE.',r};
+      return {ok:true,cls:'ok',msg:'✓ Змінено рядків: '+n+'. Так виглядає таблиця після зміни:',r};
+    }
+    const res=db.exec(q); db.close();
+    if(!res.length) return {ok:false,cls:'bad',msg:'Запит не повернув таблицю. Потрібен SELECT.'};
+    const r=res[res.length-1]; const n=r.values.length;
+    if(!/^\s*SELECT\b/.test(Q)) return {ok:false,cls:'bad',msg:'Потрібен запит SELECT.',r};
+    if(kind==='where'){
+      if(!/\bWHERE\b/.test(Q)) return {ok:false,cls:'bad',msg:'У запиті немає WHERE.',r};
+      const f=Q.match(/\bFROM\s+("?[^\s";]+"?)/); const total=f?rowsOf(f[1].replace(/"/g,'')):null;
+      if(n<1) return {ok:false,cls:'bad',msg:'Запит не знайшов жодного рядка. Змініть умову.',r};
+      if(total!==null&&n>=total) return {ok:false,cls:'warn',msg:'Умова пропустила всі рядки. Зробіть її суворішою.',r};
+    }
+    if(kind==='order'){ if(!/\bORDER\s+BY\b/.test(Q)) return {ok:false,cls:'bad',msg:'У запиті немає ORDER BY.',r}; if(n<2) return {ok:false,cls:'bad',msg:'Щоб побачити сортування, потрібно хоча б 2 рядки.',r}; }
+    if(kind==='group'){ if(!/\bGROUP\s+BY\b/.test(Q)) return {ok:false,cls:'bad',msg:'У запиті немає GROUP BY.',r}; if(!/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/.test(Q)) return {ok:false,cls:'bad',msg:'Додайте COUNT, SUM, AVG, MIN або MAX.',r}; if(n<2) return {ok:false,cls:'warn',msg:'Вийшла лише одна група. Згрупуйте за стовпцем, де значення повторюються, але різні.',r}; }
+    if(kind==='join'){ if(!/\bJOIN\b/.test(Q)||!/\bON\b/.test(Q)) return {ok:false,cls:'bad',msg:'Потрібні JOIN і ON.',r}; if(n<1) return {ok:false,cls:'bad',msg:'З’єднання не дало жодного рядка. Перевірте умову ON.',r}; }
+    return {ok:true,cls:'ok',msg:'✓ Запит відповідає вимогам. Перевірте, чи результат той, який ви хотіли отримати.',r};
+  }catch(e){ try{db.close()}catch(_){ } return {ok:false,cls:'bad',msg:'Помилка в запиті: '+e.message}; }
+}
+
 // ====== API ======
 async function apiGet(params){const u=API_URL+'?'+new URLSearchParams(params);const r=await fetch(u);return r.json();}
 async function apiPost(obj){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)});return r.json();}
@@ -482,14 +644,33 @@ function renderTaskList(box,ids,c,dt,preview){
   ids.forEach(id=>{
     const t=TASKS.find(x=>x.id===id); if(!t) return;
     const key=preview?'zq_prev_'+id:'zq_q_'+c+'_'+dt+'_'+id;
-    const el=document.createElement('div'); el.className='card task';
+    const el=document.createElement('div'); el.className='card task'; el.dataset.kind=t.kind||'';
+    const isDB=t.kind==='owndb', isQ=t.kind==='ownq';
     el.innerHTML='<h3>Завдання '+esc(t.id)+'<span class="badge hidden"></span></h3><div>'+esc(t.text)+'</div>'+(t.hint?'<div class="hint">Підказка: '+esc(t.hint)+'</div>':'<div class="hint"></div>')+
-      '<textarea spellcheck="false" placeholder="SELECT …"></textarea><div class="btns"><button class="ghost run">▶ Виконати</button>'+(preview?'':'<button class="send">Здати</button>')+'</div><div class="out"></div>';
+      '<textarea spellcheck="false" placeholder="'+(isDB?'CREATE TABLE …':(t.check==='update'||t.kind==='change'?'UPDATE … / DELETE …':'SELECT …'))+'"'+(isDB?' style="min-height:260px"':'')+'></textarea>'+
+      (isQ?'<input type="text" class="desc" placeholder="Що робить ваш запит? Опишіть одним реченням." style="width:100%;margin-top:6px">':'')+
+      '<div class="btns"><button class="ghost run">▶ '+(isDB?'Створити базу':'Виконати')+'</button>'+(isDB?'<button class="ghost tpl">Шаблон</button>':'')+(preview?'':'<button class="send">Здати</button>')+'</div><div class="out"></div>';
     box.appendChild(el);
-    const ta=el.querySelector('textarea'), out=el.querySelector('.out'), badge=el.querySelector('.badge');
-    ta.value=load(key); ta.oninput=()=>store(key,ta.value);
+    const ta=el.querySelector('textarea'), out=el.querySelector('.out'), badge=el.querySelector('.badge'), desc=el.querySelector('.desc');
+    ta.value=load(key); ta.oninput=()=>{store(key,ta.value); if(isDB) store('zq_ownlast',ta.value);};
+    if(desc){ desc.value=load(key+'_d'); desc.oninput=()=>store(key+'_d',desc.value); }
+    if(isDB) el.querySelector('.tpl').onclick=()=>{ if(ta.value.trim()&&!confirm('Замінити написане шаблоном?')) return; ta.value=OWN_TEMPLATE; ta.oninput(); };
     const exec=async()=>{
-      const q=ta.value.trim(); if(!q){out.innerHTML='<div class="status info">Напишіть запит.</div>';return null;}
+      const q=ta.value.trim(); if(!q){out.innerHTML='<div class="status info">'+(isDB?'Напишіть CREATE TABLE і INSERT INTO.':'Напишіть запит.')+'</div>';return null;}
+      if(isDB){
+        if(q.includes('…')){ out.innerHTML='<div class="status warn">Замініть усі «…» у шаблоні своїми назвами й даними.</div>'; return {ok:false}; }
+        const v=checkOwnDB(q);
+        if(v.error){ out.innerHTML='<div class="status bad">Помилка: '+esc(v.error)+'</div>'; return {ok:false}; }
+        let h='<div class="status '+(v.ok?'ok':'warn')+'">'+(v.ok?'✓ База відповідає всім вимогам.':'Базу створено, але не всі вимоги виконано:')+'</div><ul style="margin:8px 0;padding-left:20px">'+v.items.map(i=>'<li style="color:'+(i[0]?'var(--ok)':'var(--bad)')+'">'+(i[0]?'✓ ':'✗ ')+esc(i[1])+'</li>').join('')+'</ul>';
+        v.info.forEach(tb=>{h+='<p style="margin:10px 0 0"><b>'+esc(tb.name)+'</b> <span class="muted">('+tb.rows.length+' рядків)</span></p>'+tableHTML({columns:tb.cols.map(c=>(c.pk?'🔑 ':'')+c.name),values:tb.rows});});
+        out.innerHTML=h; return {ok:v.ok};
+      }
+      if(isQ){
+        const script=ownScript(box); if(!script.trim()){ out.innerHTML='<div class="status bad">Спочатку створіть свою базу в завданні П.1.</div>'; return {ok:false}; }
+        const v=checkOwnQ(t.check,script,q);
+        out.innerHTML='<div class="status '+v.cls+'">'+esc(v.msg)+'</div>'+(v.r?tableHTML(v.r):''); return v;
+      }
+      if(t.kind==='change'){ const v=await checkChange(t,q); out.innerHTML='<div class="status '+v.cls+'">'+esc(v.msg)+'</div>'+(v.r?tableHTML(v.r):''); return v; }
       let r; try{ r=runQuery(q); }catch(e){ out.innerHTML='<div class="status bad">Помилка в запиті: '+esc(e.message)+'</div>'; return {ok:false,error:true}; }
       const v=await check(t,r); out.innerHTML='<div class="status '+v.cls+'">'+esc(v.msg)+'</div>'+tableHTML(r); return v;
     };
@@ -499,10 +680,11 @@ function renderTaskList(box,ids,c,dt,preview){
       const name=$('name').value.trim();
       if(!c||!dt){alert('Оберіть клас і дату.');return;}
       if(name.split(/\s+/).length<2){alert('Вкажіть прізвище та ім’я.');$('name').focus();return;}
+      if(desc&&!desc.value.trim()){alert('Опишіть одним реченням, що робить ваш запит.');desc.focus();return;}
       const v=await exec(); if(!v) return;
       const b=ev.target; b.disabled=true; b.textContent='Надсилаю…';
       try{
-        const res=await apiPost({action:'submit',cls:c,date:dt,name:name,task:t.id,query:ta.value.trim(),correct:!!v.ok});
+        const res=await apiPost({action:'submit',cls:c,date:dt,name:name,task:t.id,query:(desc?'-- '+desc.value.trim()+'\n':'')+ta.value.trim(),correct:!!v.ok});
         if(res.ok){ badge.className='badge '+(v.ok?'ok':'sent'); badge.textContent=v.ok?'здано ✓':'здано (спроба '+res.attempt+')'; out.insertAdjacentHTML('afterbegin','<div class="status info">Відповідь надіслано'+(res.attempt>1?' (спроба '+res.attempt+')':'')+'. Можна виправити й здати ще раз.</div>'); }
         else out.insertAdjacentHTML('afterbegin','<div class="status bad">Не вдалося надіслати: '+esc(res.error||'')+'</div>');
       }catch(e){ out.insertAdjacentHTML('afterbegin','<div class="status bad">Немає зв’язку з сервером. Спробуйте ще раз.</div>'); }
@@ -526,15 +708,16 @@ function initTeacher(){
   $('rcls').innerHTML='<option value="*">Усі класи</option>';
   CLASSES.forEach(c=>{['tcls','rcls'].forEach(id=>$(id).insertAdjacentHTML('beforeend','<option>'+c+'</option>'));});
   $('tdate').value=new Date().toISOString().slice(0,10);
-  let h=''; [3,4,5,6,7,8,9].forEach(L=>{const ts=TASKS.filter(t=>t.lesson===L); if(!ts.length) return; h+='<p style="margin:8px 0 4px"><b>Урок '+L+'</b> <button class="ghost" style="padding:2px 8px;font-size:13px" data-l="'+L+'">усі</button></p>'+ts.map(t=>'<label style="display:block;color:var(--txt);font-size:15px"><input type="checkbox" value="'+t.id+'"> '+esc(t.id)+'. '+esc(t.text)+'</label>').join('');});
+  const LBL=L=>typeof L==='number'?'Урок '+L:'Проєкт «Своя база»';
+  let h=''; [...new Set(TASKS.map(t=>t.lesson))].forEach(L=>{const ts=TASKS.filter(t=>t.lesson===L); h+='<p style="margin:8px 0 4px"><b>'+LBL(L)+'</b> <button class="ghost" style="padding:2px 8px;font-size:13px" data-l="'+L+'">усі</button></p>'+ts.map(t=>'<label style="display:block;color:var(--txt);font-size:15px"><input type="checkbox" value="'+t.id+'"> '+esc(t.id)+'. '+esc(t.text.length>140?t.text.slice(0,140)+'…':t.text)+'</label>').join('');});
   $('tlist').innerHTML=h;
   $('tlist').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>$('tlist').querySelectorAll('input').forEach(i=>{if(i.value.startsWith(b.dataset.l+'.'))i.checked=true;}));
   $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const chk=await apiPost({action:'login',code:TCODE}); if(!chk.ok){alert('Невірний код.');return;} SCHEDULE=chk.schedule||{}; $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); showSched(); };
   const syncChecks=()=>{const ids=(SCHEDULE[$('tcls').value]||{})[$('tdate').value]||[]; $('tlist').querySelectorAll('input').forEach(i=>i.checked=ids.includes(i.value));};
   $('tcls').onchange=()=>{syncChecks();showSched();}; $('tdate').onchange=syncChecks;
   $('tsave').onclick=async()=>{const ids=[...$('tlist').querySelectorAll('input:checked')].map(i=>i.value); const r=await apiPost({action:'setSchedule',code:TCODE,cls:$('tcls').value,date:$('tdate').value,tasks:ids}); $('tsavemsg').innerHTML=r.ok?'<div class="status ok">Збережено.</div>':'<div class="status bad">'+esc(r.error||'Помилка')+'</div>'; if(r.ok){SCHEDULE=r.schedule||SCHEDULE;showSched();}};
-  const lessons=[...new Set(TASKS.map(t=>t.lesson))].sort((a,b)=>a-b);
-  $('plesson').innerHTML=lessons.map(L=>'<option value="'+L+'">Урок '+L+'</option>').join('');
+  const lessons=[...new Set(TASKS.map(t=>t.lesson))];
+  $('plesson').innerHTML=lessons.map(L=>'<option value="'+L+'">'+LBL(L)+'</option>').join('');
   $('pshow').onclick=()=>renderTaskList($('tprev'),TASKS.filter(t=>t.lesson==$('plesson').value).map(t=>t.id),'','',true);
   $('rcls').onchange=()=>{fillRDates(); $('rload').click();};
   const refresh=async()=>{

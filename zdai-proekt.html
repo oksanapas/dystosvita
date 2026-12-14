@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Здай проєкт · Своя база даних</title>
+<style>
+:root{--dark:#26215C;--acc:#312B73;--lav:#9791E0;--soft:#EEEDFB;--line:#D9D6F3;--txt:#2b2a33;--muted:#6b6880;--ok:#1E7B4C;--okbg:#E6F4EC;--bad:#B3261E;--badbg:#FCEBEA;--warn:#8A5A00;--warnbg:#FFF4D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:#F7F6FD;font-size:16px;line-height:1.45}
+header{background:var(--dark);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header span{color:#CFCBF5;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select,input[type=text],input[type=password],input[type=date]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:150px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:var(--soft);color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:96px;font:15px/1.4 "Courier New",Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#FBFAFF;resize:vertical}
+.task h3{margin:0 0 4px;font-size:17px;color:var(--dark)}
+.hint{color:var(--muted);font-size:14px;font-style:italic;margin:2px 0 8px}
+.btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.status{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:15px}
+.status.ok{background:var(--okbg);color:var(--ok)}
+.status.bad{background:var(--badbg);color:var(--bad)}
+.status.warn{background:var(--warnbg);color:var(--warn)}
+.status.info{background:var(--soft);color:var(--acc)}
+table.res{border-collapse:collapse;margin-top:10px;font-size:14px}
+table.res th,table.res td{border:1px solid var(--line);padding:4px 10px;text-align:left}
+table.res th{background:var(--soft);color:var(--dark)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.sent{background:var(--soft);color:var(--acc)}
+details summary{cursor:pointer;color:var(--acc);font-weight:600}
+.schema{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px;font-size:14px}
+.schema div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.schema b{color:var(--dark)}
+.muted{color:var(--muted);font-size:14px}
+.hidden{display:none}
+.grid{overflow-x:auto}
+nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;background:#F7F6FD;padding:10px 0 12px;margin-bottom:4px}
+nav.tabs button{background:var(--soft);color:var(--acc)}
+nav.tabs button.on{background:var(--acc);color:#fff}
+.tpane{display:none}.tpane.on{display:block}
+.mono{font-family:"Courier New",monospace}
+</style>
+<style>
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}
+.theme{border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;font-size:14px}
+.theme.on{border-color:var(--acc);background:var(--soft)}
+.theme b{display:block;font-size:16px;color:var(--dark);margin-bottom:4px}
+.theme .tb{margin:2px 0}
+.step h3 .num{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 8px;margin-right:6px;font-size:14px}
+.locked{opacity:.55}
+</style>
+</head>
+<body>
+<header><h1>Здай проєкт</h1><span>Своя база даних · SQL</span></header>
+<main>
+<section id="student">
+  <div class="card">
+    <div class="row">
+      <div><label for="cls">Клас</label><select id="cls"><option value="">— оберіть —</option></select></div>
+      <div style="flex:1;min-width:220px"><label for="name">Прізвище та ім’я</label><input type="text" id="name" placeholder="Коваль Олена" style="width:100%"></div>
+    </div>
+    <p class="muted" id="loadmsg">Завантаження…</p>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px">Оберіть тему</h3>
+    <p class="muted" style="margin:0">У кожній темі 3 таблиці: дві «довідкові» і третя, яка їх пов’язує (→ — номер рядка з іншої таблиці).</p>
+    <div class="themes" id="themes"></div>
+  </div>
+  <div class="card step" id="s1">
+    <h3><span class="num">П.1</span>Створіть і наповніть базу<span class="badge hidden"></span></h3>
+    <div>Напишіть CREATE TABLE для трьох таблиць і INSERT INTO з даними. Вимоги: у «довідкових» таблицях — щонайменше 3 рядки, у третій — щонайменше 5; номери в третій таблиці мають бути з інших двох.</div>
+    <div class="hint">Підказка: кнопка «Шаблон» вставить готові CREATE TABLE і по одному рядку даних — допишіть решту.</div>
+    <textarea spellcheck="false" style="min-height:300px" placeholder="CREATE TABLE …"></textarea>
+    <div class="btns">
+      <button class="ghost run">▶ Створити базу</button><button class="ghost tpl">Шаблон</button>
+      <button class="ghost save">💾 Зберегти у файл</button><button class="ghost open">📂 Відкрити файл</button><input type="file" accept=".sql,.txt" class="hidden" id="fileIn">
+      <button class="send">Здати</button>
+    </div>
+    <div class="out"></div>
+  </div>
+  <div id="steps"></div>
+</section>
+
+<section id="teacher" class="hidden">
+  <div class="card" id="tlogin">
+    <h3 style="margin-top:0">Режим учителя</h3>
+    <div class="row"><div><label for="tcode">Код учителя</label><input type="password" id="tcode"></div><button id="tlogbtn">Увійти</button></div>
+  </div>
+  <div class="card hidden" id="tpanel">
+    <h3 style="margin-top:0">Результати проєкту</h3>
+    <div class="row">
+      <div><label for="rcls">Клас</label><select id="rcls"><option value="*">Усі класи</option></select></div>
+      <button id="rload">⟳ Оновити</button>
+    </div>
+    <p class="muted" id="rstamp" style="margin:8px 0 0"></p>
+    <div class="grid" id="rtable"></div>
+    <p class="muted">Тексти скриптів і запитів з описами — у Google Таблиці, аркуш «Результати».</p>
+  </div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/sql-wasm.js"></script>
+<script>
+// ====== НАЛАШТУВАННЯ ======
+// Та сама адреса Apps Script, що й для «Здай запит»
+const API_URL = 'https://script.google.com/macros/s/AKfycbzMwKYgsRRGwtGjwroQDFQwO6fKGwN-FpuJEzujl3QDAc2JHUvsut74IjdHtJWi7jyJ6Q/exec';
+const CLASSES = ['10А','10Б','10В','10Г'];
+const SQLJS_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/';
+const THEMES = [
+ {
+  "id": "lib",
+  "name": "Шкільна бібліотека",
+  "icon": "📚",
+  "tables": [
+   [
+    "Книги",
+    "ID_Книги, Назва, Автор, Рік"
+   ],
+   [
+    "Читачі",
+    "ID_Читача, Прізвище, Клас"
+   ],
+   [
+    "Видачі",
+    "ID_Видачі, Книга →, Читач →, Дата"
+   ]
+  ],
+  "tpl": "CREATE TABLE Книги (\n    ID_Книги INT PRIMARY KEY,\n    Назва VARCHAR(100),\n    Автор VARCHAR(100),\n    Рік INT\n);\n\nCREATE TABLE Читачі (\n    ID_Читача INT PRIMARY KEY,\n    Прізвище VARCHAR(50),\n    Клас VARCHAR(5)\n);\n\nCREATE TABLE Видачі (\n    ID_Видачі INT PRIMARY KEY,\n    Книга INT,      -- номер книги з таблиці Книги\n    Читач INT,      -- номер читача з таблиці Читачі\n    Дата DATE\n);\n\nINSERT INTO Книги (ID_Книги, Назва, Автор, Рік) VALUES\n(1, 'Лісова пісня', 'Леся Українка', 1911);\n-- додайте ще щонайменше 2 книги\n\nINSERT INTO Читачі (ID_Читача, Прізвище, Клас) VALUES\n(1, 'Коваль', '10-А');\n-- додайте ще щонайменше 2 читачів\n\nINSERT INTO Видачі (ID_Видачі, Книга, Читач, Дата) VALUES\n(1, 1, 1, '2026-12-01');\n-- додайте ще щонайменше 4 видачі\n",
+  "ex": {
+   "where": "книги, видані після 1 грудня",
+   "order": "книги від найновішої до найстарішої",
+   "group": "скільки книг узяв кожен читач",
+   "join": "прізвище читача разом із назвою книги",
+   "update": "змініть клас одного читача"
+  }
+ },
+ {
+  "id": "kino",
+  "name": "Кіноклуб ліцею",
+  "icon": "🎬",
+  "tables": [
+   [
+    "Фільми",
+    "ID_Фільму, Назва, Жанр, Рік"
+   ],
+   [
+    "Глядачі",
+    "ID_Глядача, Ім’я, Клас"
+   ],
+   [
+    "Оцінки",
+    "ID_Оцінки, Фільм →, Глядач →, Бал (1–5)"
+   ]
+  ],
+  "tpl": "CREATE TABLE Фільми (\n    ID_Фільму INT PRIMARY KEY,\n    Назва VARCHAR(100),\n    Жанр VARCHAR(50),\n    Рік INT\n);\n\nCREATE TABLE Глядачі (\n    ID_Глядача INT PRIMARY KEY,\n    Імя VARCHAR(50),\n    Клас VARCHAR(5)\n);\n\nCREATE TABLE Оцінки (\n    ID_Оцінки INT PRIMARY KEY,\n    Фільм INT,      -- номер фільму з таблиці Фільми\n    Глядач INT,     -- номер глядача з таблиці Глядачі\n    Бал INT         -- від 1 до 5\n);\n\nINSERT INTO Фільми (ID_Фільму, Назва, Жанр, Рік) VALUES\n(1, 'Мавка. Лісова пісня', 'Мультфільм', 2023);\n-- додайте ще щонайменше 2 фільми\n\nINSERT INTO Глядачі (ID_Глядача, Імя, Клас) VALUES\n(1, 'Олена', '10-А');\n-- додайте ще щонайменше 2 глядачів\n\nINSERT INTO Оцінки (ID_Оцінки, Фільм, Глядач, Бал) VALUES\n(1, 1, 1, 5);\n-- додайте ще щонайменше 4 оцінки\n",
+  "ex": {
+   "where": "оцінки 5 балів",
+   "order": "фільми від найновішого",
+   "group": "середній бал кожного фільму (AVG)",
+   "join": "ім’я глядача, назва фільму і бал",
+   "update": "змініть бал в одній оцінці"
+  }
+ },
+ {
+  "id": "games",
+  "name": "Рекорди в іграх",
+  "icon": "🎮",
+  "tables": [
+   [
+    "Ігри",
+    "ID_Гри, Назва, Жанр"
+   ],
+   [
+    "Гравці",
+    "ID_Гравця, Нікнейм, Клас"
+   ],
+   [
+    "Рекорди",
+    "ID_Рекорду, Гра →, Гравець →, Очки"
+   ]
+  ],
+  "tpl": "CREATE TABLE Ігри (\n    ID_Гри INT PRIMARY KEY,\n    Назва VARCHAR(100),\n    Жанр VARCHAR(50)\n);\n\nCREATE TABLE Гравці (\n    ID_Гравця INT PRIMARY KEY,\n    Нікнейм VARCHAR(50),\n    Клас VARCHAR(5)\n);\n\nCREATE TABLE Рекорди (\n    ID_Рекорду INT PRIMARY KEY,\n    Гра INT,        -- номер гри з таблиці Ігри\n    Гравець INT,    -- номер гравця з таблиці Гравці\n    Очки INT\n);\n\nINSERT INTO Ігри (ID_Гри, Назва, Жанр) VALUES\n(1, 'Тетріс', 'Головоломка');\n-- додайте ще щонайменше 2 гри\n\nINSERT INTO Гравці (ID_Гравця, Нікнейм, Клас) VALUES\n(1, 'pixel_cat', '10-Б');\n-- додайте ще щонайменше 2 гравців\n\nINSERT INTO Рекорди (ID_Рекорду, Гра, Гравець, Очки) VALUES\n(1, 1, 1, 12500);\n-- додайте ще щонайменше 4 рекорди\n",
+  "ex": {
+   "where": "рекорди понад 10 000 очок",
+   "order": "топ-3 рекорди (ORDER BY … DESC LIMIT 3)",
+   "group": "найкращий результат у кожній грі (MAX)",
+   "join": "нікнейм гравця разом із назвою гри",
+   "update": "оновіть очки в одному рекорді"
+  }
+ },
+ {
+  "id": "food",
+  "name": "Шкільна їдальня",
+  "icon": "🍲",
+  "tables": [
+   [
+    "Страви",
+    "ID_Страви, Назва, Ціна"
+   ],
+   [
+    "Учні",
+    "ID_Учня, Ім’я, Клас"
+   ],
+   [
+    "Замовлення",
+    "ID_Замовлення, Страва →, Учень →, Дата"
+   ]
+  ],
+  "tpl": "CREATE TABLE Страви (\n    ID_Страви INT PRIMARY KEY,\n    Назва VARCHAR(100),\n    Ціна INT        -- у гривнях\n);\n\nCREATE TABLE Учні (\n    ID_Учня INT PRIMARY KEY,\n    Імя VARCHAR(50),\n    Клас VARCHAR(5)\n);\n\nCREATE TABLE Замовлення (\n    ID_Замовлення INT PRIMARY KEY,\n    Страва INT,     -- номер страви з таблиці Страви\n    Учень INT,      -- номер учня з таблиці Учні\n    Дата DATE\n);\n\nINSERT INTO Страви (ID_Страви, Назва, Ціна) VALUES\n(1, 'Борщ', 35);\n-- додайте ще щонайменше 2 страви\n\nINSERT INTO Учні (ID_Учня, Імя, Клас) VALUES\n(1, 'Тарас', '10-В');\n-- додайте ще щонайменше 2 учнів\n\nINSERT INTO Замовлення (ID_Замовлення, Страва, Учень, Дата) VALUES\n(1, 1, 1, '2026-12-01');\n-- додайте ще щонайменше 4 замовлення\n",
+  "ex": {
+   "where": "страви дешевші за 30 грн",
+   "order": "страви від найдешевшої",
+   "group": "скільки разів замовили кожну страву",
+   "join": "ім’я учня разом із назвою страви",
+   "update": "змініть ціну однієї страви"
+  }
+ }
+];
+const STEPS = [["where", "П.2", "Запит з умовою", "Напишіть запит з умовою WHERE. Він має показати не всі рядки таблиці.", "SELECT … FROM … WHERE …"], ["order", "П.3", "Сортування", "Напишіть запит, який сортує рядки.", "ORDER BY … (DESC — за спаданням)"], ["group", "П.4", "Підрахунок для груп", "Порахуйте щось окремо для кожної групи.", "GROUP BY разом із COUNT, SUM, AVG, MIN або MAX"], ["join", "П.5", "Запит до кількох таблиць", "Покажіть назви з різних таблиць замість номерів.", "JOIN … ON …; для трьох таблиць — два JOIN"], ["update", "П.6", "Зміна даних", "Змініть дані в одному або кількох рядках, але не в усіх.", "Спочатку SELECT з тією ж умовою, потім UPDATE … SET … WHERE …"]];
+
+let SQL=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+function tableHTML(r){
+  if(!r||r.empty) return '<p class="muted">Запит виконано, але він не повернув таблицю.</p>';
+  let h='<table class="res"><tr>'+r.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>';
+  for(const row of r.values.slice(0,50)) h+='<tr>'+row.map(v=>'<td>'+esc(v===null?'NULL':v)+'</td>').join('')+'</tr>';
+  return h+'</table>';
+}
+function ownDB(script){ const db=new SQL.Database(); db.exec(script); return db; }
+function ownTables(db){
+  const r=db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY rowid");
+  return r.length?r[0].values.map(v=>v[0]):[];
+}
+function ownInfo(db){
+  return ownTables(db).map(n=>{
+    const cols=db.exec('PRAGMA table_info("'+n+'")')[0].values.map(c=>({name:c[1],type:c[2],pk:c[5]>0}));
+    const data=db.exec('SELECT * FROM "'+n+'"'); const rows=data.length?data[0].values:[];
+    return {name:n,cols,rows};
+  });
+}
+function findLinks(info){
+  const links=[];
+  for(const B of info) for(const A of info){ if(A===B) continue;
+    const pk=A.cols.findIndex(c=>c.pk); if(pk<0||!A.rows.length) continue;
+    const keys=new Set(A.rows.map(r=>String(r[pk])));
+    B.cols.forEach((c,j)=>{ if(c.pk) return;
+      const vals=B.rows.map(r=>r[j]).filter(v=>v!==null&&v!==undefined);
+      if(vals.length>=2 && vals.every(v=>keys.has(String(v)))) links.push(B.name+'.'+c.name+' → '+A.name+'.'+A.cols[pk].name);
+    });
+  }
+  return links;
+}
+function checkOwnDB(script){
+  let db; try{ db=ownDB(script); }catch(e){ return {ok:false,error:e.message}; }
+  const info=ownInfo(db); db.close();
+  const links=findLinks(info);
+  const items=[
+    [info.length>=2,'Щонайменше 2 таблиці (зараз: '+info.length+')'],
+    [info.length>0&&info.every(t=>t.cols.some(c=>c.pk)),'У кожній таблиці є первинний ключ (PRIMARY KEY)'],
+    [info.length>0&&info.every(t=>t.cols.length>=3),'У кожній таблиці щонайменше 3 стовпці'],
+    [info.length>0&&info.every(t=>t.rows.length>=3)&&info.some(t=>t.rows.length>=5),'У кожній таблиці щонайменше 3 рядки, а в одній — щонайменше 5'],
+    [links.length>0,links.length?'Таблиці пов’язані: '+links[0]:'Таблиці пов’язані: в одній таблиці є стовпець із номерами (ID) рядків іншої']
+  ];
+  return {ok:items.every(i=>i[0]),items,info};
+}
+function stripStr(q){ return q.replace(/'[^']*'/g,"''").toUpperCase(); }
+function checkOwnQ(kind,script,q){
+  let db; try{ db=ownDB(script); }catch(e){ return {ok:false,cls:'bad',msg:'Спочатку виправте свою базу (завдання П.1): '+e.message}; }
+  const Q=stripStr(q), info=ownInfo(db);
+  const rowsOf=n=>{const t=info.find(x=>x.name.toUpperCase()===String(n||'').toUpperCase().replace(/"/g,''));return t?t.rows.length:null;};
+  try{
+    if(kind==='update'){
+      const m=Q.match(/^\s*UPDATE\s+("?[^\s"]+"?)/); if(!m){db.close();return {ok:false,cls:'bad',msg:'Потрібен запит UPDATE.'};}
+      if(!/\bWHERE\b/.test(Q)){db.close();return {ok:false,cls:'bad',msg:'Без WHERE зміняться всі рядки. Додайте умову.'};}
+      db.exec(q); const n=db.getRowsModified(); const total=rowsOf(m[1].replace(/"/g,''));
+      const tname=info.find(x=>x.name.toUpperCase()===m[1].replace(/"/g,''))?.name;
+      const after=tname?db.exec('SELECT * FROM "'+tname+'"')[0]:null; db.close();
+      const r=after?{columns:after.columns,values:after.values}:{empty:true};
+      if(n<1) return {ok:false,cls:'bad',msg:'Жоден рядок не змінився. Перевірте умову WHERE.',r};
+      if(total!==null&&n>=total) return {ok:false,cls:'warn',msg:'Змінилися всі рядки ('+n+'). Звузьте умову WHERE.',r};
+      return {ok:true,cls:'ok',msg:'✓ Змінено рядків: '+n+'. Так виглядає таблиця після зміни:',r};
+    }
+    const res=db.exec(q); db.close();
+    if(!res.length) return {ok:false,cls:'bad',msg:'Запит не повернув таблицю. Потрібен SELECT.'};
+    const r=res[res.length-1]; const n=r.values.length;
+    if(!/^\s*SELECT\b/.test(Q)) return {ok:false,cls:'bad',msg:'Потрібен запит SELECT.',r};
+    if(kind==='where'){
+      if(!/\bWHERE\b/.test(Q)) return {ok:false,cls:'bad',msg:'У запиті немає WHERE.',r};
+      const f=Q.match(/\bFROM\s+("?[^\s";]+"?)/); const total=f?rowsOf(f[1].replace(/"/g,'')):null;
+      if(n<1) return {ok:false,cls:'bad',msg:'Запит не знайшов жодного рядка. Змініть умову.',r};
+      if(total!==null&&n>=total) return {ok:false,cls:'warn',msg:'Умова пропустила всі рядки. Зробіть її суворішою.',r};
+    }
+    if(kind==='order'){ if(!/\bORDER\s+BY\b/.test(Q)) return {ok:false,cls:'bad',msg:'У запиті немає ORDER BY.',r}; if(n<2) return {ok:false,cls:'bad',msg:'Щоб побачити сортування, потрібно хоча б 2 рядки.',r}; }
+    if(kind==='group'){ if(!/\bGROUP\s+BY\b/.test(Q)) return {ok:false,cls:'bad',msg:'У запиті немає GROUP BY.',r}; if(!/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/.test(Q)) return {ok:false,cls:'bad',msg:'Додайте COUNT, SUM, AVG, MIN або MAX.',r}; if(n<2) return {ok:false,cls:'warn',msg:'Вийшла лише одна група. Згрупуйте за стовпцем, де значення повторюються, але різні.',r}; }
+    if(kind==='join'){ if(!/\bJOIN\b/.test(Q)||!/\bON\b/.test(Q)) return {ok:false,cls:'bad',msg:'Потрібні JOIN і ON.',r}; if(n<1) return {ok:false,cls:'bad',msg:'З’єднання не дало жодного рядка. Перевірте умову ON.',r}; }
+    return {ok:true,cls:'ok',msg:'✓ Запит відповідає вимогам. Перевірте, чи результат той, який ви хотіли отримати.',r};
+  }catch(e){ try{db.close()}catch(_){ } return {ok:false,cls:'bad',msg:'Помилка в запиті: '+e.message}; }
+}
+
+
+async function apiGet(params){const u=API_URL+'?'+new URLSearchParams(params);const r=await fetch(u);return r.json();}
+async function apiPost(obj){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)});return r.json();}
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');};
+
+// ====== ПЕРЕВІРКА БАЗИ (3 таблиці) ======
+function checkProject(script){
+  let db; try{ db=ownDB(script); }catch(e){ return {ok:false,error:e.message}; }
+  const info=ownInfo(db); db.close();
+  // шукаємо таблицю, у якій два різні стовпці посилаються на дві різні інші таблиці
+  const sim=(a,b)=>{a=a.toLowerCase();b=b.toLowerCase();let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;return k;};
+  let best=null;
+  for(const H of info){
+    const cand=[];
+    H.cols.forEach((c,j)=>{ if(c.pk) return;
+      const vals=H.rows.map(r=>r[j]).filter(v=>v!==null&&v!==undefined); if(vals.length<2) return;
+      info.forEach(A=>{ if(A===H) return; const pk=A.cols.findIndex(x=>x.pk); if(pk<0) return;
+        const keys=new Set(A.rows.map(r=>String(r[pk]))); if(vals.every(v=>keys.has(String(v)))) cand.push({col:c.name,A:A.name,pk:A.cols[pk].name,score:sim(c.name,A.name)}); });
+    });
+    for(const x of cand) for(const y of cand) if(x.col!==y.col&&x.A!==y.A){ const sc=x.score+y.score; if(!best||sc>best.sc) best={H:H.name,sc,links:[x,y]}; }
+  }
+  const hub=best?best.H:null;
+  const hubT=info.find(t=>t.name===hub);
+  const others=info.filter(t=>t.name!==hub);
+  const items=[
+    [info.length===3,'3 таблиці (зараз: '+info.length+')'],
+    [info.length>0&&info.every(t=>t.cols.some(c=>c.pk)),'У кожній таблиці є первинний ключ (PRIMARY KEY)'],
+    [info.length>0&&info.every(t=>t.cols.length>=3),'У кожній таблиці щонайменше 3 стовпці'],
+    [!!hub,hub?'Таблиця '+hub+' пов’язує дві інші: '+best.links.map(l=>hub+'.'+l.col+' → '+l.A+'.'+l.pk).join('; '):'Третя таблиця містить номери рядків з обох інших таблиць'],
+    [!!hub&&others.length===2&&others.every(t=>t.rows.length>=3)&&hubT.rows.length>=5,'Рядків достатньо: '+info.map(t=>t.name+' — '+t.rows.length).join(', ')+' (потрібно 3, 3 і 5)']
+  ];
+  return {ok:items.every(i=>i[0]),items,info};
+}
+
+// ====== УЧЕНЬ ======
+let THEME=load('zp_theme')||'';
+function renderThemes(){
+  $('themes').innerHTML=THEMES.map(t=>'<div class="theme'+(t.id===THEME?' on':'')+'" data-id="'+t.id+'"><b>'+t.icon+' '+esc(t.name)+'</b>'+t.tables.map(x=>'<div class="tb"><u>'+esc(x[0])+'</u>: '+esc(x[1])+'</div>').join('')+'</div>').join('');
+  $('themes').querySelectorAll('.theme').forEach(d=>d.onclick=()=>{THEME=d.dataset.id;store('zp_theme',THEME);renderThemes();renderSteps();});
+}
+const themeObj=()=>THEMES.find(t=>t.id===THEME);
+function who(){
+  const c=$('cls').value, n=$('name').value.trim();
+  if(!c){alert('Оберіть клас.');return null;}
+  if(n.split(/\s+/).length<2){alert('Вкажіть прізвище та ім’я.');$('name').focus();return null;}
+  return {c,n};
+}
+async function send(task,text,ok,out,badge,btn){
+  const w=who(); if(!w) return;
+  btn.disabled=true; btn.textContent='Надсилаю…';
+  try{
+    const res=await apiPost({action:'submit',cls:w.c,date:today(),name:w.n,task:task,query:text,correct:!!ok});
+    if(res.ok){ badge.className='badge '+(ok?'ok':'sent'); badge.textContent=ok?'здано ✓':'здано (спроба '+res.attempt+')'; out.insertAdjacentHTML('afterbegin','<div class="status info">Надіслано'+(res.attempt>1?' (спроба '+res.attempt+')':'')+'. Можна виправити й здати ще раз.</div>'); store('zp_done_'+task,ok?'1':'');}
+    else out.insertAdjacentHTML('afterbegin','<div class="status bad">Не вдалося надіслати: '+esc(res.error||'')+'</div>');
+  }catch(e){ out.insertAdjacentHTML('afterbegin','<div class="status bad">Немає зв’язку з сервером. Спробуйте ще раз.</div>'); }
+  btn.disabled=false; btn.textContent='Здати';
+}
+function initStep1(){
+  const el=$('s1'), ta=el.querySelector('textarea'), out=el.querySelector('.out'), badge=el.querySelector('.badge');
+  ta.value=load('zp_script'); ta.oninput=()=>store('zp_script',ta.value);
+  const run=()=>{
+    const q=ta.value.trim(); if(!q){out.innerHTML='<div class="status info">Оберіть тему й натисніть «Шаблон» або напишіть CREATE TABLE.</div>';return null;}
+    const v=checkProject(q);
+    if(v.error){ out.innerHTML='<div class="status bad">Помилка: '+esc(v.error)+'</div>'; return {ok:false}; }
+    let h='<div class="status '+(v.ok?'ok':'warn')+'">'+(v.ok?'✓ База відповідає всім вимогам. Переходьте до запитів.':'Базу створено, але не всі вимоги виконано:')+'</div><ul style="margin:8px 0;padding-left:20px">'+v.items.map(i=>'<li style="color:'+(i[0]?'var(--ok)':'var(--bad)')+'">'+(i[0]?'✓ ':'✗ ')+esc(i[1])+'</li>').join('')+'</ul>';
+    v.info.forEach(tb=>{h+='<p style="margin:10px 0 0"><b>'+esc(tb.name)+'</b> <span class="muted">('+tb.rows.length+' рядків)</span></p>'+tableHTML({columns:tb.cols.map(c=>(c.pk?'🔑 ':'')+c.name),values:tb.rows});});
+    out.innerHTML=h; return {ok:v.ok};
+  };
+  el.querySelector('.run').onclick=run;
+  ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}};
+  el.querySelector('.tpl').onclick=()=>{const t=themeObj(); if(!t){alert('Спочатку оберіть тему.');return;} if(ta.value.trim()&&!confirm('Замінити написане шаблоном теми «'+t.name+'»?')) return; ta.value=t.tpl; ta.oninput();};
+  el.querySelector('.save').onclick=()=>{const b=new Blob([ta.value],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='moya_baza.sql'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+  el.querySelector('.open').onclick=()=>$('fileIn').click();
+  $('fileIn').onchange=async()=>{const f=$('fileIn').files[0]; if(!f) return; ta.value=await f.text(); ta.oninput(); run(); $('fileIn').value='';};
+  el.querySelector('.send').onclick=async ev=>{const v=run(); if(!v) return; await send('П.1',(themeObj()?'-- Тема: '+themeObj().name+'\n':'')+ta.value.trim(),v.ok,out,badge,ev.target);};
+}
+function renderSteps(){
+  const t=themeObj(); const box=$('steps'); box.innerHTML='';
+  STEPS.forEach(([kind,id,title,text,hint])=>{
+    const key='zp_q_'+id, el=document.createElement('div'); el.className='card step';
+    const ex=t?'<div class="hint">Приклад для теми «'+esc(t.name)+'»: '+esc(t.ex[kind])+'</div>':'';
+    el.innerHTML='<h3><span class="num">'+id+'</span>'+esc(title)+'<span class="badge hidden"></span></h3><div>'+esc(text)+'</div><div class="hint">Підказка: '+esc(hint)+'</div>'+ex+
+      '<textarea spellcheck="false" placeholder="'+(kind==='update'?'UPDATE …':'SELECT …')+'"></textarea><input type="text" class="desc" placeholder="Що робить ваш запит? Опишіть одним реченням." style="width:100%;margin-top:6px">'+
+      '<div class="btns"><button class="ghost run">▶ Виконати</button><button class="send">Здати</button></div><div class="out"></div>';
+    box.appendChild(el);
+    const ta=el.querySelector('textarea'), desc=el.querySelector('.desc'), out=el.querySelector('.out'), badge=el.querySelector('.badge');
+    ta.value=load(key); ta.oninput=()=>store(key,ta.value); desc.value=load(key+'_d'); desc.oninput=()=>store(key+'_d',desc.value);
+    const run=()=>{
+      const q=ta.value.trim(); if(!q){out.innerHTML='<div class="status info">Напишіть запит.</div>';return null;}
+      const script=$('s1').querySelector('textarea').value; if(!script.trim()){out.innerHTML='<div class="status bad">Спочатку створіть базу в кроці П.1.</div>';return {ok:false};}
+      const v=checkOwnQ(kind,script,q); out.innerHTML='<div class="status '+v.cls+'">'+esc(v.msg)+'</div>'+(v.r?tableHTML(v.r):''); return v;
+    };
+    el.querySelector('.run').onclick=run;
+    ta.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}};
+    el.querySelector('.send').onclick=async ev=>{ if(!desc.value.trim()){alert('Опишіть одним реченням, що робить ваш запит.');desc.focus();return;} const v=run(); if(!v) return; await send(id,'-- '+desc.value.trim()+'\n'+ta.value.trim(),v.ok,out,badge,ev.target); };
+  });
+}
+function initStudent(){
+  CLASSES.forEach(c=>$('cls').insertAdjacentHTML('beforeend','<option>'+c+'</option>'));
+  $('cls').value=load('zp_cls'); $('cls').onchange=()=>store('zp_cls',$('cls').value);
+  $('name').value=load('zp_name'); $('name').oninput=()=>store('zp_name',$('name').value.trim());
+  renderThemes(); initStep1(); renderSteps();
+  $('loadmsg').textContent='Усе готово. Ваша робота зберігається в цьому браузері; щоб продовжити на іншому комп’ютері, збережіть базу у файл.';
+}
+
+// ====== УЧИТЕЛЬ ======
+let TCODE='';
+function initTeacher(){
+  $('student').classList.add('hidden'); $('teacher').classList.remove('hidden');
+  CLASSES.forEach(c=>$('rcls').insertAdjacentHTML('beforeend','<option>'+c+'</option>'));
+  const refresh=async()=>{
+    $('rload').disabled=true; $('rstamp').textContent='Оновлюю…';
+    try{
+      const r=await apiPost({action:'results',code:TCODE,cls:$('rcls').value,date:'*'});
+      if(!r.ok){$('rtable').innerHTML='<div class="status bad">'+esc(r.error||'')+'</div>';}
+      else render(r.rows.filter(x=>/^П\.\d/.test(x.task)));
+      $('rstamp').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA');
+    }catch(e){ $('rstamp').textContent='Не вдалося оновити.'; }
+    $('rload').disabled=false;
+  };
+  const render=rows=>{
+    if(!rows.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
+    const steps=['П.1','П.2','П.3','П.4','П.5','П.6'], allC=$('rcls').value==='*';
+    const by={}; rows.forEach(r=>{const k=r.cls+'\u0001'+r.name; const s=(by[k]=by[k]||{cls:r.cls,name:r.name,t:{},last:''}); const t=s.t[r.task]||{ok:false,n:0}; t.n++; if(r.correct)t.ok=true; s.t[r.task]=t; if(r.date>s.last)s.last=r.date;});
+    const st=Object.values(by).sort((a,b)=>a.cls.localeCompare(b.cls,'uk')||a.name.localeCompare(b.name,'uk'));
+    let h='<table class="res"><tr>'+(allC?'<th>Клас</th>':'')+'<th>Учень</th>'+steps.map(x=>'<th>'+x+'</th>').join('')+'<th>Виконано</th><th>Остання здача</th></tr>';
+    st.forEach(s=>{let ok=0; h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td>'+esc(s.name)+'</td>'+steps.map(x=>{const t=s.t[x]; if(!t) return '<td></td>'; if(t.ok) ok++; return '<td style="background:'+(t.ok?'var(--okbg)':'var(--badbg)')+'">'+(t.ok?'✓':'✗')+(t.n>1?' <span class="muted">×'+t.n+'</span>':'')+'</td>';}).join('')+'<td><b>'+ok+'/6</b></td><td>'+s.last.split('-').reverse().join('.')+'</td></tr>';});
+    $('rtable').innerHTML=h+'</table>';
+  };
+  $('rload').onclick=refresh; $('rcls').onchange=refresh;
+  $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const l=await apiPost({action:'login',code:TCODE}); if(!l.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); refresh();};
+}
+
+initSqlJs({locateFile:f=>SQLJS_BASE+f}).then(S=>{SQL=S; if(new URLSearchParams(location.search).has('teacher')) initTeacher(); else initStudent();})
+ .catch(e=>{$('loadmsg').textContent='Не вдалося завантажити SQL. Оновіть сторінку. ('+e.message+')';});
+</script>
+</body>
+</html>
