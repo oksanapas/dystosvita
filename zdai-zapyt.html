@@ -513,7 +513,9 @@ function initTeacher(){
 function showSched(){const c=$('tcls').value; const s=SCHEDULE[c]||{}; $('tsched').textContent=Object.keys(s).sort().map(d=>fmtDate(d)+' ('+s[d].join(', ')+')').join('; ')||'немає'; fillRDates();}
 function fillRDates(){const c=$('rcls').value; const ds=Object.keys(SCHEDULE[c]||{}).sort().reverse(); $('rdate').innerHTML=ds.map(d=>'<option value="'+d+'">'+fmtDate(d)+'</option>').join('');}
 function renderResults(rows){
-  const tasks=((SCHEDULE[$('rcls').value]||{})[$('rdate').value]||[]);
+  const sched=((SCHEDULE[$('rcls').value]||{})[$('rdate').value]||[]);
+  const extra=[...new Set(rows.map(r=>r.task))].filter(t=>!sched.includes(t)).sort();
+  const tasks=sched.concat(extra);
   const by={}; rows.forEach(r=>{const n=r.name; by[n]=by[n]||{}; const t=by[n][r.task]||{ok:false,n:0}; t.n++; if(r.correct) t.ok=true; by[n][r.task]=t;});
   const names=Object.keys(by).sort((a,b)=>a.localeCompare(b,'uk'));
   if(!names.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
