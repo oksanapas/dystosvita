@@ -82,6 +82,64 @@
   .attempts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .attempts button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:13px;cursor:pointer}
   .attempts button.active{border-color:var(--maroon);color:var(--maroon);font-weight:bold}
+  /* ---------- тренажери ---------- */
+  .practice{margin-top:14px;
+    --wine:#7a2a4a;--card:#f7f1f4;--code:#e3f0dc;--codeInk:#1d3a14;--okc:#1f7a3a;--okBg:#e3f4e8;--badc:#b3261e;--badBg:#fdeceb;--hi:#fff3b0;
+    --v-h:#2b6cb0;--v-m:#0f7f81;--v-t:#c05621;--v-n:#6b46c1;--v-start:#2f855a;--v-duration:#a86a0c;--v-total:#8a2350;--v-end_h:#3c366b;--v-end_m:#b83280;
+    --v-d:#2b6cb0;--v-k:#0f7f81;--v-dog:#c05621;--v-animals:#6b46c1;--v-diff:#a86a0c;--v-x:#8a2350}
+  .practice details.pwrap{border:2px solid var(--line);border-radius:12px;padding:12px 14px}
+  .practice summary{cursor:pointer;font-weight:bold;color:var(--wine);font-size:16px}
+  .practice h3{font-size:16px;margin:0 0 4px;color:var(--ink)}
+  .practice .ex{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+  .practice .ex span{background:var(--card);border-radius:8px;padding:4px 10px;font:14px "Courier New",monospace}
+  .practice .legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:14px;padding:6px 0 10px;border-bottom:1px solid var(--line)}
+  .practice .legend code{color:var(--ink);font-weight:bold}
+  .practice .legend .key{background:var(--hi);padding:0 6px;border-radius:6px;color:var(--ink)}
+  .practice .board{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;padding:14px 0 4px}
+  .practice .pgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;padding:12px 0 4px;align-items:start}
+  @media(max-width:760px){.practice .board,.practice .pgrid{grid-template-columns:1fr}}
+  @media(min-width:761px){.practice .side{position:sticky;top:12px}}
+  .practice .hintline{color:var(--muted);font-size:13px;margin:0 0 8px}
+  .practice .list{list-style:none;margin:0;padding:10px;border-radius:12px;min-height:240px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+  .practice .pprog{border:2px dashed var(--line);counter-reset:n}
+  .practice .pprog:empty::after{content:"Перетягни сюди рядки або натисни на них";color:var(--muted);margin:auto;text-align:center;padding:16px}
+  .practice .ln{display:flex;align-items:center;gap:10px;background:var(--code);color:var(--codeInk);border-radius:10px;padding:10px 12px;
+    font:15px "Courier New",monospace;cursor:grab;user-select:none;border:2px solid transparent;overflow-wrap:anywhere}
+  .practice .pprog .ln::before{counter-increment:n;content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;background:var(--wine);color:#fff;
+    font:bold 12px Arial,sans-serif;display:grid;place-items:center}
+  .practice .ln.ghost{opacity:.35}.practice .ln.ok{border-color:var(--okc)}.practice .ln.bad{border-color:var(--badc)}
+  .practice .msg{margin:10px 0 0;padding:12px 14px;border-radius:10px;display:none}
+  .practice .msg.good{display:block;background:var(--okBg);color:var(--okc)}.practice .msg.err{display:block;background:var(--badBg);color:var(--badc)}
+  .practice .msg ul{margin:6px 0 0;padding-left:20px;color:var(--ink)}
+  .practice .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 0}
+  .practice .prog{display:flex;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:13px}
+  .practice .track{flex:1;height:8px;border-radius:8px;background:var(--card);overflow:hidden}
+  .practice .track i{display:block;height:100%;width:0;background:var(--wine);transition:width .3s}
+  .practice .step{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+  .practice .step.done{opacity:.75}
+  .practice .step h4{font-size:16px;margin:0 0 10px}
+  .practice .step .n{color:var(--wine);margin-right:6px}
+  .practice .tag{display:inline-block;font:bold 12px Arial,sans-serif;border-radius:6px;padding:2px 8px;margin-bottom:8px;background:var(--hi);color:var(--ink)}
+  .practice .tag.c{background:var(--code);color:var(--codeInk)}
+  .practice .tag.star{background:var(--wine);color:#fff}.practice .tag.trap{background:#c05621;color:#fff}
+  .practice .step.starred{border:2px dashed var(--wine)}
+  .practice .opts{display:flex;flex-direction:column;gap:8px}
+  .practice .opt{text-align:left;background:#fff;border:2px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:10px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
+  .practice .opt.code{font:15px "Courier New",monospace}
+  .practice .opt:hover:not(:disabled){border-color:var(--wine)}
+  .practice .opt.right{border-color:var(--okc);background:var(--okBg)}.practice .opt.wrong{border-color:var(--badc);background:var(--badBg)}
+  .practice .numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .practice .numrow input{width:140px;font:16px "Courier New",monospace}
+  .practice .fb{margin-top:10px;padding:9px 12px;border-radius:10px;display:none}
+  .practice .fb.good{display:block;background:var(--okBg);color:var(--okc)}.practice .fb.err{display:block;background:var(--badBg);color:var(--badc)}
+  .practice .hintbtn{background:transparent;color:var(--wine);border:0;padding:0;margin-top:8px;text-decoration:underline;cursor:pointer;font-size:14px}
+  .practice .phint{display:none;margin-top:6px;background:var(--hi);border-radius:10px;padding:9px 12px}
+  .practice .phint.show{display:block}
+  .practice .console{background:#14101a;color:#e8f5e0;border-radius:12px;padding:14px 16px;font:14px/1.75 "Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+  .practice .console .todo{color:#7d7387}.practice .console .new{background:#3c2a10;border-radius:4px}
+  .practice .alg{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px 12px 34px;margin:0}
+  .practice .alg li{padding:4px 0}.practice .alg li.todo{color:var(--muted)}.practice .alg li.new{background:var(--hi);border-radius:6px}
+  .practice .v{display:inline-block;padding:0 6px;border-radius:6px;background:var(--c);color:#fff;font:bold .92em/1.55 "Courier New",monospace;white-space:nowrap}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 </style>
 </head>
@@ -106,6 +164,7 @@
     <h2>2. Завдання на цей урок</h2>
     <div class="tasks" id="tasks"></div>
     <div class="taskinfo" id="taskinfo"></div>
+    <div id="practice" style="display:none"></div>
   </section>
 
   <section id="workArea" style="display:none">
@@ -205,10 +264,11 @@
 
 <footer>ДистОсвіта · Оксана Пасічник · CC BY-NC-SA</footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
 /* ================= НАЛАШТУВАННЯ (для вчителя) ================= */
 // Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMwKYgsRRGwtGjwroQDFQwO6fKGwN-FpuJEzujl3QDAc2JHUvsut74IjdHtJWi7jyJ6Q/exec";
 // Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
 /* ============================================================== */
 
@@ -569,12 +629,14 @@ function renderTasks() {
   });
   const t = TASKS[currentTask];
   $("taskinfo").innerHTML = "<b>" + esc(t.title) + "</b><br>" + esc(t.info);
+  showPractice(currentTask);
   $("code").value = load("code_" + currentTask);
   showWork(true);
 }
 
 function showWork(on) {
   $("workArea").style.display = on ? "" : "none";
+  if (!on) { $("practice").style.display = "none"; $("practice").innerHTML = ""; }
   if (!on) $("results").innerHTML = "";
 }
 
@@ -684,6 +746,294 @@ $("btnSend").onclick = async () => {
     $("btnCheck").disabled = $("btnSend").disabled = false;
   }
 };
+
+/* ================= Тренажери до задач (practice) ================= */
+/* Типи: "parsons" — скласти програму з готових рядків;
+         "steps"   — зібрати код або алгоритм крок за кроком (kind: "code" | "alg"). */
+const PRACTICE = {
+  "5": {
+    type: "parsons",
+    legend: ["<code>x</code> – час на потилицю й вікно", "<code>y</code> – час на пошук гумки", "<code>z</code> – час на малювання",
+             '<span class="key"><code>k</code> – час на переклад</span>', '<span class="key"><code>s</code> – кількість слів (1 слово – 5 хвилин)</span>'],
+    ex: ["10 25 8 → 15"],
+    lines: [
+      { id: "z", code: 'z=int(input("Малював корабель="))', rank: 0 },
+      { id: "y", code: 'y=int(input("Шукав гумку="))', rank: 0 },
+      { id: "p", code: 'print("Левко переклав", s, "слів")', rank: 3 },
+      { id: "x", code: 'x=int(input("Дивився у вікно="))', rank: 0 },
+      { id: "s", code: "s=k//5", rank: 2 },
+      { id: "k", code: "k=2*60-x-y-z", rank: 1 },
+      { id: "d1", code: "s=k/5", extra: true, why: "Рядок s=k/5 дає дробове число (наприклад, 15.4), а слів буває лише ціла кількість. Потрібне цілочисельне ділення //." },
+      { id: "d2", code: "k=x+y+z", extra: true, why: "Рядок k=x+y+z рахує змарнований час, а k – це час, що залишився на переклад." }
+    ],
+    rankWhy: ["вхідні дані вводять на самому початку", "k можна обчислити лише після того, як введено x, y і z", "s обчислюють після k", "друк – наприкінці"],
+    okMsg: "Три рядки введення можна ставити в будь-якому порядку – головне, щоб усі вони були до обчислення k."
+  },
+  "6": {
+    type: "steps", kind: "code",
+    ex: ["3600 → 1 : 0 : 0", "3800 → 1 : 3 : 20", "3850 → 1 : 4 : 10", "3900 → 1 : 5 : 0"],
+    lines: ['n=int(input("Скільки секунд триває відео? "))', "h=n//3600", "rest=n%3600", "m=rest//60", "s=rest%60", 'print(h, ":", m, ":", s)'],
+    hint: "Подумай, яку дію виконує кожна операція ділення.",
+    steps: [
+      { q: "Почнемо програму. Який рядок отримає від користувача тривалість відео як ціле число?", opts: ['n=input("Скільки секунд триває відео? ")', '@0', "n=3800"], ans: 1, line: 0,
+        why: ["input() повертає текст, а текст не можна ділити. Його треба перетворити на число: int(...).", "", "Тоді програма завжди рахуватиме тільки 3800 секунд, а число має вводити користувач."], ok: "Так! Тепер n – це ціле число. Далі рахуватимемо на прикладі n = 3800." },
+      { q: "Скільки секунд в одній годині?", num: 3600, hint: "У годині 60 хвилин, у кожній хвилині 60 секунд.", ok: "Так! 60 · 60 = 3600. Починаємо з годин – як із найбільших купюр, коли розмінюєш гроші." },
+      { q: "Знайди кількість повних годин.", opts: ["h=n/3600", "@1", "h=n%3600"], ans: 1, line: 1,
+        why: ["Звичайне ділення / дає дробове число: 3800 / 3600 = 1.055…, а нам потрібна ціла кількість годин.", "", "% дає остачу, а не кількість годин: 3800 % 3600 = 200."], ok: "Так! 3800 // 3600 = 1 повна година." },
+      { q: "У 3800 секундах – 1 повна година. Скільки секунд залишиться понад цю годину?", num: 200, hint: "Одна година – це 3600 секунд. Скільки ще бракує до 3800?", ok: "Так! 3800 − 3600 = 200. У Python таку остачу дає 3800 % 3600." },
+      { q: "Яка команда знайде секунди, що залишилися після повних годин?", opts: ["rest=n-3600", "@2", "rest=n//60"], ans: 1, line: 2,
+        why: ["Так спрацює лише тоді, коли година рівно одна. Для 7300 секунд вийде 3700 – це більше за годину!", "", "Так ми отримаємо всі хвилини разом із годинами: 3800 // 60 = 63."], ok: "Так! 3800 % 3600 = 200 секунд залишилося." },
+      { q: "Скільки повних хвилин у 200 секундах?", num: 3, hint: "В одній хвилині 60 секунд. Скільки разів 60 вміщується у 200?", ok: "Так! 60 · 3 = 180 – це 3 повні хвилини. У Python: 200 // 60 = 3." },
+      { q: "Яка команда знайде хвилини в залишку rest?", opts: ["@3", "m=n//60", "m=rest%60"], ans: 0, line: 3,
+        why: ["", "n // 60 рахує хвилини разом із годинами: для 3800 вийде 63, а треба 3.", "% 60 дасть секунди, а не хвилини."], ok: "Так! rest // 60 = 200 // 60 = 3 хвилини." },
+      { q: "А скільки секунд залишиться у 200 секундах понад 3 повні хвилини?", num: 20, hint: "3 хвилини – це 180 секунд. Скільки бракує до 200?", ok: "Так! 200 − 180 = 20. У Python: 200 % 60 = 20." },
+      { q: "Яка команда знайде секунди, що залишилися?", opts: ["s=rest//60", "@4", "s=rest-60"], ans: 1, line: 4,
+        why: ["// 60 – це хвилини, їх ми вже знайшли.", "", "Відняти 60 можна лише один раз. А якщо хвилин 3?"], ok: "Так! rest % 60 = 200 % 60 = 20 секунд." },
+      { q: "Виведи результат так, як у прикладах: 1 : 3 : 20", opts: ["print(h, m, s)", 'print("h : m : s")', "@5"], ans: 2, line: 5,
+        why: ["Надрукує 1 3 20 – числа через пробіли, без двокрапок.", "Усе в лапках – це текст: надрукується буквально h : m : s, а не числа.", ""], ok: "Так! Двокрапки в лапках – це текст, а h, m, s без лапок – значення змінних. print ставить між ними пробіли." }
+    ]
+  },
+  "7": {
+    type: "steps", kind: "alg",
+    ex: ["20 10 45 3 → 22 : 25", "⭐ 21 30 50 4 → 0 : 50 (уже після півночі)"],
+    lines: ["Ввести [[h]], [[m]], [[t]], [[n]]", "Час початку в хвилинах від 0:00: [[start]] = [[h]] · 60 + [[m]]", "Тривалість перегляду: [[duration]] = [[t]] · [[n]]",
+            "Час закінчення в хвилинах від 0:00: [[total]] = [[start]] + [[duration]]", "Години закінчення: [[end_h]] = [[total]] // 60 % 24", "Хвилини закінчення: [[end_m]] = [[total]] % 60", "Вивести [[end_h]] : [[end_m]]"],
+    hint: "Згадай «Годинник»: там ми теж ділили з остачею на 60.",
+    steps: [
+      { q: "Які дані програма має отримати з клавіатури?", opts: ["Тільки [[h]] і [[m]] – час початку", "[[h]], [[m]], [[t]] і [[n]] – чотири цілі числа", "Тільки [[n]] – кількість серій"], ans: 1, line: 0,
+        why: ["Без тривалості серії [[t]] і кількості серій [[n]] не дізнаєшся, скільки триватиме перегляд.", "", "Без часу початку [[h]] і [[m]] не дізнаєшся, коли перегляд закінчиться."], ok: "Так! Усі чотири числа – вхідні дані." },
+      { q: "Перший приклад: [[h]] = 20, [[m]] = 10. Скільки хвилин минуло від 0:00 до 20:10? Назвемо це число [[start]].", num: 1210, hint: "Скільки хвилин у 20 годинах? А потім додай ще 10 хвилин.", line: 1, ok: "Так! [[start]] = 20 · 60 + 10 = 1210. Коли все в хвилинах, додавати час легко." },
+      { q: "Одна серія триває [[t]] = 45 хвилин, серій [[n]] = 3. Скільки хвилин триває перегляд? Назвемо це число [[duration]].", num: 135, hint: "Помнож тривалість однієї серії на кількість серій.", line: 2, ok: "Так! [[duration]] = 45 · 3 = 135 хвилин." },
+      { q: "Через скільки хвилин від 0:00 закінчиться перегляд? Назвемо це число [[total]].", num: 1345, hint: "Додай [[start]] (1210 хвилин) і [[duration]] (135 хвилин).", line: 3, ok: "Так! [[total]] = 1210 + 135 = 1345 хвилин від 0:00." },
+      { q: "Скільки повних годин у [[total]] = 1345 хвилинах? Це година закінчення [[end_h]].", num: 22, hint: "Як у «Годиннику»: скільки разів 60 вміщується в 1345? Це [[total]] // 60.", line: 4, text: "Години закінчення: [[end_h]] = [[total]] // 60", ok: "Так! [[end_h]] = 1345 // 60 = 22." },
+      { q: "А скільки хвилин залишиться понад 22 повні години? Це хвилини закінчення [[end_m]].", num: 25, hint: "22 години – це 1320 хвилин. Скільки бракує до 1345? Це [[total]] % 60.", line: 5, also: [6], checkpoint: true,
+        ok: "Так! [[end_m]] = 1345 % 60 = 25. Відповідь: 22 : 25 ✓ Алгоритм готовий – уже можеш писати програму в полі «Твій код» нижче. Кроки зі ⭐ – для тих, хто хоче, щоб програма правильно працювала й після півночі." },
+      { star: true, q: "Другий приклад: [[h]] = 21, [[m]] = 30, [[t]] = 50, [[n]] = 4. Обчисли [[total]].", num: 1490, hint: "[[start]] = 21 · 60 + 30, [[duration]] = 50 · 4, а [[total]] – їхня сума.", ok: "Так! [[total]] = 1290 + 200 = 1490 хвилин." },
+      { star: true, q: "Обчисли [[end_h]] = [[total]] // 60 для 1490 хвилин.", num: 24, hint: "1490 // 60", ok: "Так, [[end_h]] = 24. Але годинник не показує 24:50! Насправді вже 0:50 наступної доби." },
+      { star: true, q: "Як обчислити [[end_h]], щоб 24 перетворилося на 0 (25 – на 1, 26 – на 2…), а 22 залишилося 22?", opts: ["[[total]] // 60 − 24", "[[total]] // 60 % 24", "[[total]] // 60 // 24"], ans: 1, line: 4, text: "@4",
+        why: ["Для 22 годин вийде −2. А коли серіал закінчується до півночі, віднімати нічого не треба.", "", "// 24 рахує, скільки минуло повних діб: для 22 вийде 0, а треба 22."], ok: "Так! 24 % 24 = 0, 25 % 24 = 1, а 22 % 24 = 22. Остача від ділення на 24 тримає годину в межах доби. Онови свою програму – крок 5 алгоритму змінився." }
+    ]
+  },
+  "8": {
+    type: "parsons",
+    legend: ["<code>price</code> – початкова ціна", "<code>discount</code> – знижка у %",
+             '<span class="key"><code>sale</code> – розмір знижки у гривнях</span>', '<span class="key"><code>new_price</code> – нова ціна</span>'],
+    ex: ["120 11 → 106.8", "4899 13 → 4262.13"],
+    lines: [
+      { id: "p", code: 'price=int(input("Початкова ціна="))', rank: 0 },
+      { id: "d", code: 'discount=int(input("Знижка у %="))', rank: 1 },
+      { id: "s", code: "sale=price*discount/100", rank: 2 },
+      { id: "n", code: "new_price=price-sale", rank: 3 },
+      { id: "o", code: 'print("Нова ціна:", new_price)', rank: 4 },
+      { id: "x1", code: "sale=price*discount", extra: true, why: "У рядку sale=price*discount забули поділити на 100: для 120 грн і 11 % «знижка» вийшла б 1320 грн – більша за саму ціну!" },
+      { id: "x2", code: "new_price=price-discount", extra: true, why: "Рядок new_price=price-discount віднімає від гривень відсотки: 120 − 11 = 109 – це не ціна зі знижкою 11 %." }
+    ],
+    rankWhy: ["спершу вводимо ціну, потім знижку – так, як у прикладах (120 11)", "вхідні дані вводять на самому початку", "розмір знижки треба обчислити до нової ціни", "нову ціну треба обчислити до друку", "друк – наприкінці"],
+    okMsg: "Ціну й знижку вводимо в тому самому порядку, що й у прикладах."
+  },
+  "9": {
+    type: "steps", kind: "code",
+    ex: ["200 → 3 стаки, 8 блоків", "1000 → 15 стаків, 40 блоків"],
+    lines: ['blocks=int(input("Скільки блоків? "))', "stacks=blocks//64", "rest=blocks%64", 'print("Стаків:", stacks, "Залишок:", rest)'],
+    hint: "Згадай «Годинник»: // дає цілу частину від ділення, а % – остачу.",
+    steps: [
+      { q: "Який рядок отримає кількість блоків як ціле число?", opts: ['blocks=input("Скільки блоків? ")', "@0", "blocks=200"], ans: 1, line: 0,
+        why: ["input() повертає текст, а текст не можна ділити. Потрібне int(...).", "", "Тоді програма завжди рахуватиме тільки 200 блоків."], ok: "Так! Рахуватимемо на прикладі 200 блоків." },
+      { q: "Скільки повних стаків по 64 блоки вийде з 200 блоків?", num: 3, hint: "64 · 3 = 192, а 64 · 4 = 256 – це вже більше за 200.", ok: "Так! 3 повні стаки." },
+      { q: "Яка команда знайде кількість повних стаків?", opts: ["stacks=blocks/64", "@1", "stacks=blocks%64"], ans: 1, line: 1,
+        why: ["/ дає дробове число: 200 / 64 = 3.125, а стаків буває лише ціла кількість.", "", "% дає остачу: 200 % 64 = 8 – це блоки, що залишилися, а не стаки."], ok: "Так! 200 // 64 = 3." },
+      { q: "А яка команда знайде, скільки блоків залишиться?", opts: ["rest=blocks-64", "@2", "rest=blocks//64"], ans: 1, line: 2,
+        why: ["blocks − 64 забирає лише один стак: для 200 вийде 136 – це ще два повні стаки!", "", "// 64 – це кількість стаків, її ми вже знайшли."], ok: "Так! 200 % 64 = 8 блоків." },
+      { q: "Виведи результат.", opts: ["@3", 'print("Стаків: stacks Залишок: rest")', "print(stacks + rest)"], ans: 0, line: 3,
+        why: ["", "Усе в лапках надрукується буквально – слова stacks і rest замість чисел.", "Надрукує суму 3 + 8 = 11 – вона нічого не означає."], ok: "Так! Програма готова. А що вийде для 64? Для 63? Для 0?" }
+    ]
+  },
+  "10": {
+    type: "steps", kind: "alg",
+    ex: ["4 25 → 6.0", "4 20 → 3.5"],
+    lines: ["Ввести [[d]], [[k]]", "Вага пса: [[dog]] = [[d]] + 5", "Вага тварин разом: [[animals]] = [[d]] + [[dog]]", "Різниця між шальками: [[diff]] = [[k]] − [[animals]]", "Скільки корму з’їсти: [[x]] = [[diff]] / 2", "Вивести [[x]]"],
+    hint: "Намалюй терези на папері й підпиши, що лежить на кожній шальці.",
+    steps: [
+      { q: "Які дані програма має отримати з клавіатури?", opts: ["[[d]], [[k]] і вагу пса", "[[d]] і [[k]]", "Тільки [[k]]"], ans: 1, line: 0,
+        why: ["Вагу пса вводити не треба: пес на 5 кг важчий за кота, тож його вагу обчислимо з [[d]].", "", "Без ваги кота [[d]] не дізнаєшся, скільки важать тварини."], ok: "Так! Вагу пса програма обчислить сама." },
+      { q: "Приклад: [[d]] = 4. Скільки важить пес? Назвемо це [[dog]].", num: 9, line: 1, hint: "Пес на 5 кг важчий за кота.", ok: "Так! [[dog]] = 4 + 5 = 9 кг." },
+      { q: "Скільки важать кіт і пес разом? Назвемо це [[animals]].", num: 13, line: 2, hint: "Додай вагу кота [[d]] і пса [[dog]].", ok: "Так! [[animals]] = 4 + 9 = 13 кг." },
+      { q: "На другій шальці [[k]] = 25 кг корму. На скільки кілограмів шалька з кормом важча? Назвемо це [[diff]].", num: 12, line: 3, hint: "Від ваги корму відніми вагу тварин.", ok: "Так! [[diff]] = 25 − 13 = 12 кг." },
+      { trap: true, q: "Тварини з’їли всі 12 кг. Скільки тепер важать тварини разом із з’їденим кормом?", num: 25, hint: "До [[animals]] = 13 кг додай з’їдені 12 кг.",
+        ok: "Так, 13 + 12 = 25 кг. А корму залишилося 25 − 12 = 13 кг. Терези знову не врівноважені – тепер переважують тварини! З’їдений корм не зникає: він переходить на іншу шальку." },
+      { q: "Отже, скільки корму треба з’їсти, щоб урівноважити терези?", opts: ["[[x]] = [[diff]]", "[[x]] = [[diff]] / 2", "[[x]] = [[diff]] // 2"], ans: 1, line: 4, also: [5], checkpoint: true,
+        why: ["Ми щойно бачили: якщо з’їсти всю різницю, переважать тварини.", "", "// 2 відкине дробову частину. Для [[k]] = 20 різниця 7, а з’їсти треба 3.5 кг, а не 3."],
+        ok: "Так! Кожен з’їдений кілограм на стільки ж зменшує одну шальку і збільшує іншу, тож різниця скорочується вдвічі швидше. Для 25 кг: 12 / 2 = 6.0. Алгоритм готовий – можеш писати програму в полі «Твій код» нижче. Кроки зі ⭐ – для допитливих." },
+      { star: true, q: "Перевір алгоритм: [[d]] = 4, [[k]] = 20. Скільки корму треба з’їсти?", num: 3.5, hint: "[[diff]] = 20 − 13 = 7, а [[x]] = 7 / 2.", ok: "Так, 3.5 кг. Ось чому тут потрібне звичайне ділення /, а не //." },
+      { star: true, q: "А тепер [[d]] = 4, [[k]] = 10. Що виведе програма?", num: -1.5, hint: "[[diff]] = 10 − 13. Обчисли [[x]] = [[diff]] / 2.",
+        ok: "Так, −1.5. Тварини й так важчі за корм, і їсти нічого не треба, а програма цього не знає. Перевіряти такі випадки ти навчишся, коли вивчиш умови if." }
+    ]
+  }
+};
+
+/* ---------- рушій тренажерів ---------- */
+const P_CACHE = {};
+const rich = s => esc(s).replace(/\[\[(\w+)\]\]/g, (_, v) => '<span class="v" style="--c:var(--v-' + v + ')">' + v + "</span>");
+
+function showPractice(k) {
+  const box = $("practice");
+  box.innerHTML = "";
+  const p = PRACTICE[k];
+  if (!p) { box.style.display = "none"; return; }
+  box.style.display = "";
+  if (!P_CACHE[k]) P_CACHE[k] = buildPractice(k, p);
+  box.appendChild(P_CACHE[k]);
+}
+
+function practiceDone(k, code, text) {
+  const out = P_CACHE[k].querySelector(".pdone");
+  out.innerHTML = '<div class="msg good"><b>' + text + "</b>" + (code
+    ? '<div class="bar"><button class="btn send ptransfer">⬇ Перенести код у поле здачі</button></div>' : "") + "</div>";
+  if (code) out.querySelector(".ptransfer").onclick = () => {
+    if ($("code").value.trim() && $("code").value.trim() !== code.trim() &&
+        !confirm("У полі «Твій код» уже є інший код. Замінити його?")) return;
+    $("code").value = code;
+    store("code_" + k, code);
+    $("results").innerHTML = "";
+    setStatus('<span class="msg-ok">Код у полі. Натисни ▶ Перевірити, а потім 📨 Здати вчителю.</span>');
+    $("workArea").scrollIntoView({ behavior: "smooth" });
+  };
+}
+
+function buildPractice(k, p) {
+  const root = document.createElement("div");
+  root.className = "practice";
+  const head = '<details open class="pwrap"><summary>🧩 Тренажер: ' +
+    (p.type === "parsons" ? "склади програму з готових рядків" : p.kind === "code" ? "збери програму крок за кроком" : "склади алгоритм, а код напиши сам") +
+    "</summary>" + (p.ex ? '<div class="ex">' + p.ex.map(e => "<span>" + esc(e) + "</span>").join("") + "</div>" : "");
+  if (p.type === "parsons") {
+    root.innerHTML = head + (p.legend ? '<div class="legend">' + p.legend.map(l => "<span>" + l + "</span>").join("") + "</div>" : "") +
+      '<div class="board"><div><h3>Рядки коду</h3><p class="hintline">Не всі рядки потрібні – два з них зайві.</p><ul class="list ppool"></ul></div>' +
+      '<div><h3>Твоя програма</h3><p class="hintline">Перетягуй рядки або натискай на них. Порядок можна міняти перетягуванням.</p><ol class="list pprog"></ol></div></div>' +
+      '<div class="bar"><button class="btn send pcheck">Перевірити порядок</button><button class="btn check preset">Почати спочатку</button></div>' +
+      '<div class="msg pfb"></div><div class="pdone"></div></details>';
+    parsons(k, p, root);
+  } else {
+    root.innerHTML = head + '<div class="pgrid"><div><div class="prog"><span class="pcnt"></span><div class="track"><i></i></div></div><div class="psteps"></div></div>' +
+      '<aside class="side"><h3>' + (p.kind === "code" ? "Твоя програма" : "Твій алгоритм") + "</h3>" +
+      (p.kind === "code" ? '<pre class="console ppanel"></pre>' : '<ol class="alg ppanel"></ol>') + "</aside></div>" +
+      '<div class="pdone"></div></details>';
+    steps(k, p, root);
+  }
+  return root;
+}
+
+function parsons(k, p, root) {
+  const q = s => root.querySelector(s);
+  const pool = q(".ppool"), prog = q(".pprog"), fb = q(".pfb");
+  const byId = Object.fromEntries(p.lines.map(l => [l.id, l]));
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const clear = () => { root.querySelectorAll(".ln").forEach(e => e.classList.remove("ok", "bad")); fb.className = "msg pfb"; };
+  const render = () => { pool.innerHTML = shuffle(p.lines).map(l => '<li class="ln" tabindex="0" data-id="' + l.id + '">' + esc(l.code) + "</li>").join(""); prog.innerHTML = ""; clear(); q(".pdone").innerHTML = ""; };
+  const move = el => { (el.parentElement === pool ? prog : pool).appendChild(el); clear(); };
+  root.addEventListener("click", e => { const el = e.target.closest(".ln"); if (el) move(el); });
+  root.addEventListener("keydown", e => {
+    const el = e.target.closest && e.target.closest(".ln"); if (!el) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); move(el); el.focus(); }
+    if (el.parentElement === prog && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      const sib = e.key === "ArrowUp" ? el.previousElementSibling : el.nextElementSibling;
+      if (sib) { e.key === "ArrowUp" ? prog.insertBefore(el, sib) : prog.insertBefore(sib, el); el.focus(); clear(); }
+    }
+  });
+  if (window.Sortable) {
+    const o = { group: "code" + k, animation: 150, ghostClass: "ghost", onEnd: clear };
+    Sortable.create(pool, Object.assign({}, o)); Sortable.create(prog, Object.assign({}, o));
+  }
+  q(".pcheck").onclick = () => {
+    clear();
+    const items = [...prog.children].map(el => ({ el, l: byId[el.dataset.id] }));
+    const msgs = []; let good = true;
+    items.forEach(({ el, l }) => { if (l.extra) { el.classList.add("bad"); msgs.push(l.why); good = false; } });
+    const have = items.map(i => i.l.id), missing = p.lines.filter(l => !l.extra && !have.includes(l.id));
+    if (missing.length) { good = false; msgs.push("Бракує рядків: " + missing.map(m => m.code).join(";  ")); }
+    let mx = -1, prev = null;
+    items.filter(i => !i.l.extra).forEach(i => {
+      if (i.l.rank < mx) { good = false; i.el.classList.add("bad"); msgs.push("Рядок " + i.l.code + " має стояти раніше, ніж " + prev.l.code + ": " + p.rankWhy[i.l.rank] + "."); }
+      if (i.l.rank >= mx) { mx = i.l.rank; prev = i; }
+    });
+    if (good) {
+      items.forEach(i => i.el.classList.add("ok"));
+      fb.className = "msg pfb";
+      practiceDone(k, items.map(i => i.l.code).join("\n"), "Чудово! Програма складена правильно. " + p.okMsg);
+    } else {
+      fb.className = "msg pfb err";
+      fb.innerHTML = "<b>Ще не все гаразд:</b><ul>" + msgs.map(m => "<li>" + esc(m) + "</li>").join("") + "</ul>";
+      q(".pdone").innerHTML = "";
+    }
+  };
+  q(".preset").onclick = render;
+  render();
+}
+
+function steps(k, p, root) {
+  const q = s => root.querySelector(s);
+  const L = s => (typeof s === "string" && /^@\d+$/.test(s)) ? p.lines[Number(s.slice(1))] : s;
+  const isCode = p.kind === "code", tag = isCode ? "span" : "li", join = isCode ? "\n" : "", todo = isCode ? "# ..." : "…";
+  let cur = 0, fresh = -1; const found = {};
+  const draw = () => {
+    q(".ppanel").innerHTML = p.lines.map((l, i) => found[i] !== undefined
+      ? "<" + tag + (i === fresh ? ' class="new"' : "") + ">" + (isCode ? esc(found[i]) : rich(found[i])) + "</" + tag + ">"
+      : "<" + tag + ' class="todo">' + todo + "</" + tag + ">").join(join);
+    q(".track i").style.width = (cur / p.steps.length * 100) + "%";
+    q(".pcnt").textContent = cur >= p.steps.length ? "Усі кроки пройдено" : "Крок " + (cur + 1) + " з " + p.steps.length;
+  };
+  const add = i => {
+    const st = p.steps[i], opts = st.opts ? st.opts.map(L) : null;
+    const body = opts
+      ? '<div class="opts">' + opts.map((o, j) => '<button class="opt' + (isCode ? " code" : "") + '" data-j="' + j + '">' + (isCode ? esc(o) : rich(o)) + "</button>").join("") + "</div>"
+      : '<div class="numrow"><input type="number" step="any" inputmode="decimal" aria-label="Відповідь"><button class="btn send chk">Перевірити</button></div>';
+    const tg = st.trap ? '<span class="tag trap">⚠ Пастка</span>' : st.star ? '<span class="tag star">⭐ Для допитливих</span>'
+      : opts ? '<span class="tag c">' + (isCode ? "Код" : "Алгоритм") + "</span>" : '<span class="tag">Математика</span>';
+    const el = document.createElement("div");
+    el.className = "step" + (st.star ? " starred" : "");
+    el.innerHTML = tg + '<h4><span class="n">' + (i + 1) + ".</span>" + rich(st.q) + "</h4>" + body +
+      '<div class="fb"></div><button class="hintbtn">Підказка</button><div class="phint">' + rich(st.hint || p.hint) + "</div>";
+    q(".psteps").appendChild(el);
+    const fb = el.querySelector(".fb");
+    el.querySelector(".hintbtn").onclick = () => el.querySelector(".phint").classList.toggle("show");
+    const pass = () => {
+      fb.className = "fb good"; fb.innerHTML = rich(st.ok); el.classList.add("done");
+      el.querySelector(".hintbtn").remove(); el.querySelector(".phint").remove();
+      if (st.line !== undefined) { found[st.line] = L(st.text) || p.lines[st.line]; fresh = st.line; }
+      (st.also || []).forEach(x => found[x] = p.lines[x]);
+      if (st.checkpoint) practiceDone(k, "", "Алгоритм готовий! Тепер напиши програму сам у полі «Твій код» нижче. Кроки зі ⭐ – для допитливих.");
+      cur = i + 1; draw();
+      if (cur < p.steps.length) {
+        add(cur);
+        const nx = q(".psteps").lastElementChild;
+        nx.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        (nx.querySelector("input,.opt") || nx).focus({ preventScroll: true });
+      } else {
+        fresh = -1; draw();
+        if (isCode) practiceDone(k, p.lines.join("\n"), "Програму зібрано! Перенеси її в поле здачі, перевір і здай.");
+        else practiceDone(k, "", "Усі кроки пройдено! Перевір, що твоя програма у полі «Твій код» враховує всі кроки алгоритму.");
+      }
+    };
+    if (opts) {
+      el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+        const j = +b.dataset.j;
+        if (j === st.ans) { b.classList.add("right"); el.querySelectorAll(".opt").forEach(x => x.disabled = true); pass(); }
+        else { b.classList.add("wrong"); fb.className = "fb err"; fb.innerHTML = rich(st.why[j]); }
+      });
+    } else {
+      const inp = el.querySelector("input"), go = () => {
+        const v = inp.value.trim().replace(",", ".");
+        if (v === "") { fb.className = "fb err"; fb.textContent = "Введи число."; return; }
+        if (Math.abs(+v - st.num) < 1e-9) { inp.disabled = true; el.querySelector(".chk").disabled = true; pass(); }
+        else { fb.className = "fb err"; fb.textContent = "Ще ні. Спробуй ще раз або відкрий підказку."; }
+      };
+      el.querySelector(".chk").onclick = go;
+      inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    }
+  };
+  draw(); add(0);
+}
 
 /* ================= Режим вчителя (?teacher) ================= */
 const IS_TEACHER = new URLSearchParams(location.search).has("teacher");
@@ -939,6 +1289,7 @@ function tRenderBank() {
     return '<div class="taskinfo"><b>' + esc(t.title) + "</b><br>" + esc(t.info) +
       '<div class="muted small" style="margin-top:4px">Перевірок: ' + t.tests.length +
       " · " + (t.mode === "words" ? "шукаємо введені слова" : "шукаємо числа у виводі") +
+      (PRACTICE[k] ? " · 🧩 з тренажером" : "") +
       ' · <button class="linkbtn" data-try="' + k + '" style="font-size:13px">🧪 випробувати</button></div></div>';
   }).join("");
   $("bList").querySelectorAll("[data-try]").forEach(b => b.onclick = () => { $("xTask").value = b.dataset.try; tTryShow(); tTab("try"); });
