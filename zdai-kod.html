@@ -136,6 +136,8 @@
   .practice .phint{display:none;margin-top:6px;background:var(--hi);border-radius:10px;padding:9px 12px}
   .practice .phint.show{display:block}
   .practice .console{background:#14101a;color:#e8f5e0;border-radius:12px;padding:14px 16px;font:14px/1.75 "Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+  .practice .console .inp2{color:#9ad1ff;font-weight:bold}
+  .practice .phints .phint{margin-top:8px}
   .practice .console .todo{color:#7d7387}.practice .console .new{background:#3c2a10;border-radius:4px}
   .practice .alg{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px 12px 34px;margin:0}
   .practice .alg li{padding:4px 0}.practice .alg li.todo{color:var(--muted)}.practice .alg li.new{background:var(--hi);border-radius:6px}
@@ -273,6 +275,13 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO3
 // Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
 /* ============================================================== */
 
+/* Окремі набори задач: zdai-kod.html?nabir=1 — учень бачить лише ці задачі, без вибору дати.
+   Щоб додати набір: допишіть рядок з новим номером, назвою і списком задач. */
+const NABORY = {
+  "1": { title: "Індивідуальне заняття", sub: "Введення-виведення та обчислення", tasks: ["11", "2", "5", "6", "10"] }
+};
+const NABIR = NABORY[new URLSearchParams(location.search).get("nabir")] || null;
+
 /* Банк завдань. Які з них бачать учні — визначає вкладка «Розклад» у таблиці.
    Щоб додати завдання: скопіюйте блок, змініть номер, title, info і tests.
    mode "numbers": expect — числа, які мають з'явитися у виводі (у [] можна дати кілька допустимих варіантів).
@@ -285,6 +294,16 @@ const TASKS = {
     tests: [
       { inputs: ["Оксана", "піца", "суші", "Теорія великого вибуху"] },
       { inputs: ["Andrii", "borsch", "chips", "Friends"] }
+    ]
+  },
+  "11": {
+    title: "Завдання 11. Знайомство",
+    info: "Програма запитує ім’я та улюблену страву, а потім друкує речення, у якому є обидві відповіді. Наприклад: Оксана любить вареники!",
+    mode: "words",
+    tests: [
+      { inputs: ["Оксана", "вареники"] },
+      { inputs: ["Andrii", "pizza"] },
+      { inputs: ["Марта", "борщ"] }
     ]
   },
   "2": {
@@ -583,7 +602,8 @@ async function loadSchedule() {
     return;
   }
   const today = todayISO();
-  SCHEDULE = (data.schedule || []).filter(x => x.date <= today); // майбутні уроки не показуємо
+  // у наборі дата не потрібна — беремо всі класи з розкладу
+  SCHEDULE = NABIR ? (data.schedule || []) : (data.schedule || []).filter(x => x.date <= today); // майбутні уроки не показуємо
   if (!SCHEDULE.length) {
     $("taskinfo").innerHTML = "Поки що немає уроків із завданнями." +
       "<br><small>Для вчителя: заповни вкладку «Розклад» (Клас | Дата уроку | Завдання); дати — сьогодні або раніше.</small>";
@@ -598,6 +618,7 @@ async function loadSchedule() {
 }
 
 function fillDates() {
+  if (NABIR) { currentTask = null; renderTasks(); return; }
   const k = $("klas").value;
   const dates = [...new Set(SCHEDULE.filter(x => x.klas === k).map(x => x.date))].sort().reverse();
   $("lesson").innerHTML = dates.map(d => '<option value="' + d + '">' + fmtDate(d) + "</option>").join("");
@@ -607,6 +628,7 @@ function fillDates() {
 }
 
 function assignedTasks() {
+  if (NABIR) return NABIR.tasks.filter(t => TASKS[t]);
   const k = $("klas").value, d = $("lesson").value;
   const list = [];
   SCHEDULE.filter(x => x.klas === k && x.date === d)
@@ -617,19 +639,21 @@ function assignedTasks() {
 function renderTasks() {
   $("tasks").innerHTML = "";
   const list = assignedTasks();
-  if (!$("klas").value) { $("taskinfo").textContent = "Обери свій клас і дату уроку."; showWork(false); return; }
+  if (!$("klas").value) { $("taskinfo").textContent = NABIR ? "Обери свій клас." : "Обери свій клас і дату уроку."; showWork(false); return; }
   if (!list.length) { $("taskinfo").textContent = "На цю дату завдань немає."; showWork(false); return; }
   if (!list.includes(currentTask)) currentTask = list[0];
-  list.forEach(k => {
+  list.forEach((k, i) => {
     const t = TASKS[k];
     const b = document.createElement("button");
-    b.textContent = "Завдання " + k + (t.star ? " ⭐" : "");
+    b.textContent = NABIR ? (i + 1) + ". " + t.title.replace(/^Завдання \d+ ?⭐?\.\s*/, "")
+                          : "Завдання " + k + (t.star ? " ⭐" : "");
     if (k === currentTask) b.className = "active";
     b.onclick = () => { currentTask = k; renderTasks(); $("results").innerHTML = ""; setStatus(""); };
     $("tasks").appendChild(b);
   });
   const t = TASKS[currentTask];
-  $("taskinfo").innerHTML = "<b>" + esc(t.title) + "</b><br>" + esc(t.info);
+  const shown = NABIR ? (list.indexOf(currentTask) + 1) + ". " + t.title.replace(/^Завдання \d+ ?⭐?\.\s*/, "") : t.title;
+  $("taskinfo").innerHTML = "<b>" + esc(shown) + "</b><br>" + esc(t.info);
   showPractice(currentTask);
   $("code").value = load("code_" + currentTask);
   showWork(true);
@@ -735,7 +759,7 @@ $("btnSend").onclick = async () => {
     const payload = {
       surname: $("surname").value.trim(), name: $("name").value.trim(),
       klas: $("klas").value,
-      lesson: $("lesson").value,
+      lesson: NABIR ? "" : $("lesson").value,
       task: "Завдання " + currentTask, passed: r.passed, total: r.total,
       code: $("code").value.slice(0, 20000)
     };
@@ -752,6 +776,38 @@ $("btnSend").onclick = async () => {
 /* Типи: "parsons" — скласти програму з готових рядків;
          "steps"   — зібрати код або алгоритм крок за кроком (kind: "code" | "alg"). */
 const PRACTICE = {
+  "11": {
+    type: "hints",
+    demo: [["Як тебе звати? ", "Оксана"], ["Яка твоя улюблена страва? ", "вареники"], ["Оксана любить вареники!", ""]],
+    hints: [
+      "Програмі потрібні дві змінні: одна для імені, друга для страви. Кожну заповнює окремий input().",
+      "Запитати й запам’ятати: name = input(\"Як тебе звати? \"). Для страви – так само, лише в іншу змінну, наприклад food.",
+      "Текст і змінні в print розділяй комами: print(name, \"любить\", food). Текст – у лапках, змінні – без лапок."
+    ]
+  },
+  "2": {
+    type: "steps", kind: "code",
+    ex: ["2 3 → огорожа 10 м, саджанців 24", "5 25 → огорожа 60 м, саджанців 500"],
+    lines: ['a=int(input("Довжина клумби: "))', 'b=int(input("Ширина клумби: "))', "n=(a+b)*2", "s=a*b", "k=4*s", 'print("Огорожа:", n, "м. Саджанців:", k)'],
+    hint: "Намалюй прямокутну клумбу і підпиши її сторони a і b.",
+    steps: [
+      { q: "Почнемо програму. Який рядок отримає довжину клумби як ціле число?", opts: ['a=input("Довжина клумби: ")', "@0", "a=2"], ans: 1, line: 0,
+        why: ["input() повертає текст, а з текстом не можна рахувати. Потрібне int(...).", "", "Тоді програма завжди рахуватиме клумбу завдовжки 2 м, а число має вводити користувач."], ok: "Так! Рахуватимемо на прикладі клумби 2 м на 3 м." },
+      { q: "А який рядок отримає ширину?", opts: ['int(input("Ширина клумби: "))', "b=a", "@1"], ans: 2, line: 1,
+        why: ["Число введуть, але воно ніде не збережеться: немає змінної зліва від =.", "Тоді ширина завжди дорівнюватиме довжині – клумба стане квадратною.", ""], ok: "Так! Тепер a = 2, b = 3." },
+      { q: "Клумба 2 м на 3 м. Скільки метрів огорожі треба, щоб обгородити її з усіх боків?", num: 10, hint: "Огорожа йде вздовж усіх чотирьох сторін: 2 + 3 + 2 + 3.", ok: "Так! (2 + 3) · 2 = 10 м. Це периметр." },
+      { q: "Яка команда обчислить довжину огорожі?", opts: ["n=a+b*2", "@2", "n=a*b"], ans: 1, line: 2,
+        why: ["Спершу виконується множення: 2 + 3 · 2 = 8, а треба 10. Потрібні дужки.", "", "a · b – це площа, а не довжина огорожі."], ok: "Так! Дужки змушують спершу додати: (2 + 3) · 2 = 10." },
+      { q: "Яка площа клумби 2 м на 3 м (у м²)?", num: 6, hint: "Площа прямокутника – довжина помножена на ширину.", ok: "Так! 2 · 3 = 6 м²." },
+      { q: "Яка команда обчислить площу?", opts: ["@3", "s=(a+b)*2", "s=a+b"], ans: 0, line: 3,
+        why: ["", "Це периметр – ми вже обчислили його в n.", "Сума сторін – це половина периметра, а не площа."], ok: "Так! s = 2 · 3 = 6." },
+      { q: "На 1 м² висаджують 4 саджанці. Скільки саджанців треба на 6 м²?", num: 24, hint: "На кожен квадратний метр – по 4 саджанці.", ok: "Так! 4 · 6 = 24 саджанці." },
+      { q: "Яка команда обчислить кількість саджанців?", opts: ["k=s+4", "@4", "k=s/4"], ans: 1, line: 4,
+        why: ["Додавання дасть 6 + 4 = 10 – це лише на 4 саджанці більше, ніж квадратних метрів.", "", "Ділення дасть 6 / 4 = 1.5 – так було б, якби один саджанець займав 4 м²."], ok: "Так! k = 4 · 6 = 24." },
+      { q: "Виведи результат.", opts: ['print("Огорожа: n м. Саджанців: k")', "print(n + k)", "@5"], ans: 2, line: 5,
+        why: ["Усе в лапках надрукується буквально – літери n і k замість чисел.", "Надрукує 10 + 24 = 34 – це число нічого не означає.", ""], ok: "Так! Текст у лапках, а n і k без лапок – значення змінних. Програма готова." }
+    ]
+  },
   "5": {
     type: "parsons",
     legend: ["<code>x</code> – час на потилицю й вікно", "<code>y</code> – час на пошук гумки", "<code>z</code> – час на малювання",
@@ -914,6 +970,23 @@ function buildPractice(k, p) {
       '<div class="bar"><button class="btn send pcheck">Перевірити порядок</button><button class="btn check preset">Почати спочатку</button></div>' +
       '<div class="msg pfb"></div><div class="pdone"></div></details>';
     parsons(k, p, root);
+  } else if (p.type === "hints") {
+    root.innerHTML = '<details open class="pwrap"><summary>💡 Як має працювати програма</summary>' +
+      '<pre class="console">' + p.demo.map(d => esc(d[0]) + (d[1] ? '<span class="inp2">' + esc(d[1]) + "</span>" : "")).join("\n") + "</pre>" +
+      '<p class="hintline" style="margin-top:8px">Синім – те, що вводить користувач. Слова в реченні можуть бути твої.</p>' +
+      '<div class="phints"></div><div class="bar"><button class="btn check pnexthint"></button></div><div class="pdone"></div></details>';
+    let shown = 0;
+    const btn = root.querySelector(".pnexthint");
+    const upd = () => {
+      btn.textContent = shown < p.hints.length ? "Підказка " + (shown + 1) + " з " + p.hints.length : "Підказок більше немає";
+      btn.disabled = shown >= p.hints.length;
+    };
+    btn.onclick = () => {
+      if (shown >= p.hints.length) return;
+      root.querySelector(".phints").insertAdjacentHTML("beforeend", '<div class="phint show">' + (shown + 1) + ". " + esc(p.hints[shown]) + "</div>");
+      shown++; upd();
+    };
+    upd();
   } else {
     root.innerHTML = head + '<div class="pgrid"><div><div class="prog"><span class="pcnt"></span><div class="track"><i></i></div></div><div class="psteps"></div></div>' +
       '<aside class="side"><h3>' + (p.kind === "code" ? "Твоя програма" : "Твій алгоритм") + "</h3>" +
@@ -1344,7 +1417,16 @@ async function tTryRun() {
   } finally { setStatus = _set; $("xRun").disabled = false; }
 }
 
-if (IS_TEACHER) initTeacher(); else loadSchedule();
+if (IS_TEACHER) initTeacher();
+else {
+  if (NABIR) {
+    document.querySelector("header h1").textContent = NABIR.title;
+    document.querySelector("header p").textContent = "Python · " + NABIR.sub;
+    $("lesson").parentElement.style.display = "none";
+    document.querySelector("#studentMain section:nth-of-type(2) h2").textContent = "2. Задачі";
+  }
+  loadSchedule();
+}
 
 // для тестів у Node
 if (typeof module !== "undefined") module.exports = { extractNumbers, checkNumbers, checkWords, hintFor, TASKS };
