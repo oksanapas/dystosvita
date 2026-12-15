@@ -121,6 +121,7 @@ nav.tabs button.on{background:var(--acc);color:#fff}
         <p class="muted" id="rstamp" style="margin:8px 0 0"></p>
         <div class="grid" id="rtable"></div>
       </div>
+      <div id="rdetail"></div>
     </div>
     <div class="tpane" id="pCreate">
       <div class="card">
@@ -745,10 +746,38 @@ function fillRDates(){
   $('rdate').innerHTML='<option value="*">Усі дати</option>'+ds.map(d=>'<option value="'+d+'">'+fmtDate(d)+'</option>').join('');
   $('rdate').value=[...$('rdate').options].some(o=>o.value===prev)?prev:(ds[0]||'*');
 }
+
+// ====== ПЕРЕГЛЯД ЗДАНИХ ВІДПОВІДЕЙ ======
+let LASTROWS=[];
+function showDetail(cls,name,date,task){
+  const list=LASTROWS.filter(r=>r.cls===cls&&r.name===name&&(!date||r.date===date)&&(!task||r.task===task));
+  const box=$('rdetail'); if(!box) return;
+  if(!list.length){box.innerHTML='';return;}
+  if(list.some(r=>r.query===undefined)){box.innerHTML='<div class="card"><div class="status warn">Щоб бачити тексти відповідей, оновіть Code.gs в Apps Script (нова версія розгортання).</div></div>';return;}
+  const tasks=[...new Set(list.map(r=>r.task))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  let h='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+esc(name)+' · '+esc(cls)+(date?' · '+fmtD(date):'')+'</h3><button class="ghost" onclick="document.getElementById(\'rdetail\').innerHTML=\'\'">✕ Закрити</button></div>';
+  tasks.forEach(t=>{
+    const at=list.filter(r=>r.task===t);
+    h+='<p style="margin:14px 0 4px"><b>Завдання '+esc(t)+'</b> <span class="muted">— спроб: '+at.length+'</span></p>';
+    at.slice().reverse().forEach((r,i)=>{
+      h+='<div style="border-left:4px solid '+(r.correct?'var(--ok)':'var(--bad)')+';padding:4px 10px;margin:6px 0;background:#FBFAFF;border-radius:0 8px 8px 0">'+
+         '<div class="muted" style="font-size:13px">'+(r.correct?'✓ правильно':'✗ неправильно')+' · '+esc(r.time||'')+(i===0?' · остання спроба':'')+'</div>'+
+         '<pre style="margin:4px 0;white-space:pre-wrap;font:14px/1.35 \'Courier New\',monospace">'+esc(r.query)+'</pre></div>';
+    });
+  });
+  box.innerHTML=h+'</div>'; box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fmtD(d){const p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:d;}
+function bindDetail(){
+  document.querySelectorAll('#rtable td[data-n]').forEach(td=>{td.style.cursor='pointer'; td.title='Показати здані відповіді';
+    td.onclick=()=>showDetail(td.dataset.c,td.dataset.n,td.dataset.d||'',td.dataset.t||'');});
+}
+
 function renderResults(rows){
+  LASTROWS=rows; if($('rdetail')) $('rdetail').innerHTML='';
   const C=$('rcls').value, Dt=$('rdate').value, allC=C==='*';
   if(!rows.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
-  const cellOk=x=>'<td style="background:'+(x.ok?'var(--okbg)':'var(--badbg)')+'">'+(x.ok?'✓':'✗')+(x.n>1?' <span class="muted">×'+x.n+'</span>':'')+'</td>';
+  const cellOk=(x,s,d)=>'<td data-c="'+esc(s.cls)+'" data-n="'+esc(s.name)+'" data-d="'+esc(d)+'" data-t="'+esc(x.task)+'" style="background:'+(x.ok?'var(--okbg)':'var(--badbg)')+'">'+(x.ok?'✓':'✗')+(x.n>1?' <span class="muted">×'+x.n+'</span>':'')+'</td>';
   // учень = клас + ім’я
   const by={}; rows.forEach(r=>{const k=r.cls+'\u0001'+r.name; const s=(by[k]=by[k]||{cls:r.cls,name:r.name,t:{}}); const key=r.date+'|'+r.task; const t=s.t[key]||{ok:false,n:0,date:r.date,task:r.task}; t.n++; if(r.correct)t.ok=true; s.t[key]=t;});
   const studs=Object.values(by).sort((a,b)=>a.cls.localeCompare(b.cls,'uk')||a.name.localeCompare(b.name,'uk'));
@@ -759,8 +788,8 @@ function renderResults(rows){
     const tasks=[...new Set((allC?Object.keys(SCHEDULE):[C]).flatMap(c=>sched(c,Dt)).concat(rows.map(r=>r.task)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
     h+=tasks.map(t=>'<th>'+esc(t)+'</th>').join('')+'<th>Правильно</th></tr>';
     studs.forEach(s=>{const own=sched(s.cls,Dt); const total=own.length||new Set(Object.values(s.t).map(x=>x.task)).size; let ok=0;
-      h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td>'+esc(s.name)+'</td>'+tasks.map(t=>{const x=s.t[Dt+'|'+t]; if(!x) return '<td></td>'; if(x.ok)ok++; return cellOk(x);}).join('')+'<td><b>'+ok+'/'+total+'</b></td></tr>';});
-    h+='</table><p class="muted">✓ — є правильна відповідь; ✗ — здано, але без правильної; ×N — кількість спроб.</p>';
+      h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td>'+esc(s.name)+'</td>'+tasks.map(t=>{const x=s.t[Dt+'|'+t]; if(!x) return '<td></td>'; if(x.ok)ok++; return cellOk(x,s,Dt);}).join('')+'<td><b>'+ok+'/'+total+'</b></td></tr>';});
+    h+='</table><p class="muted">✓ — є правильна відповідь; ✗ — здано, але без правильної; ×N — кількість спроб. Натисніть на клітинку, щоб побачити здані запити.</p>';
   } else {
     // усі дати: стовпці — дати, у клітинці «правильно / призначено»
     const dates=[...new Set(rows.map(r=>r.date))].sort();
@@ -770,10 +799,10 @@ function renderResults(rows){
         const xs=Object.values(s.t).filter(x=>x.date===d); if(!xs.length) return '<td></td>';
         const tot=sched(s.cls,d).length||xs.length, ok=xs.filter(x=>x.ok).length; sOk+=ok; sTot+=tot;
         const bg=ok===tot?'var(--okbg)':ok===0?'var(--badbg)':'var(--warnbg)';
-        return '<td style="background:'+bg+'">'+ok+'/'+tot+'</td>';}).join('')+'<td><b>'+sOk+'/'+sTot+'</b></td></tr>';});
-    h+='</table><p class="muted">У клітинці — скільки завдань розв’язано правильно з призначених на цю дату. Порожньо — учень того дня нічого не здавав.</p>';
+        return '<td data-c="'+esc(s.cls)+'" data-n="'+esc(s.name)+'" data-d="'+esc(d)+'" style="background:'+bg+'">'+ok+'/'+tot+'</td>';}).join('')+'<td><b>'+sOk+'/'+sTot+'</b></td></tr>';});
+    h+='</table><p class="muted">У клітинці — скільки завдань розв’язано правильно з призначених на цю дату. Порожньо — учень того дня нічого не здавав. Натисніть на клітинку, щоб побачити здані запити.</p>';
   }
-  $('rtable').innerHTML=h;
+  $('rtable').innerHTML=h; bindDetail();
 }
 
 // ====== СТАРТ ======

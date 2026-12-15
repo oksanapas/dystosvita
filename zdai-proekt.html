@@ -113,8 +113,9 @@ main{position:relative;z-index:1}
     </div>
     <p class="muted" id="rstamp" style="margin:8px 0 0"></p>
     <div class="grid" id="rtable"></div>
-    <p class="muted">Тексти скриптів і запитів з описами — у Google Таблиці, аркуш «Результати».</p>
+    <p class="muted">Тексти скриптів і запитів з описами — також у Google Таблиці, аркуш «Результати».</p>
   </div>
+  <div id="rdetail"></div>
 </section>
 </main>
 
@@ -451,6 +452,33 @@ function initStudent(){
   $('loadmsg').textContent='Усе готово. Ваша робота зберігається в цьому браузері; щоб продовжити на іншому комп’ютері, збережіть базу у файл.';
 }
 
+
+// ====== ПЕРЕГЛЯД ЗДАНИХ ВІДПОВІДЕЙ ======
+let LASTROWS=[];
+function showDetail(cls,name,date,task){
+  const list=LASTROWS.filter(r=>r.cls===cls&&r.name===name&&(!date||r.date===date)&&(!task||r.task===task));
+  const box=$('rdetail'); if(!box) return;
+  if(!list.length){box.innerHTML='';return;}
+  if(list.some(r=>r.query===undefined)){box.innerHTML='<div class="card"><div class="status warn">Щоб бачити тексти відповідей, оновіть Code.gs в Apps Script (нова версія розгортання).</div></div>';return;}
+  const tasks=[...new Set(list.map(r=>r.task))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  let h='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+esc(name)+' · '+esc(cls)+(date?' · '+fmtD(date):'')+'</h3><button class="ghost" onclick="document.getElementById(\'rdetail\').innerHTML=\'\'">✕ Закрити</button></div>';
+  tasks.forEach(t=>{
+    const at=list.filter(r=>r.task===t);
+    h+='<p style="margin:14px 0 4px"><b>Завдання '+esc(t)+'</b> <span class="muted">— спроб: '+at.length+'</span></p>';
+    at.slice().reverse().forEach((r,i)=>{
+      h+='<div style="border-left:4px solid '+(r.correct?'var(--ok)':'var(--bad)')+';padding:4px 10px;margin:6px 0;background:#FBFAFF;border-radius:0 8px 8px 0">'+
+         '<div class="muted" style="font-size:13px">'+(r.correct?'✓ правильно':'✗ неправильно')+' · '+esc(r.time||'')+(i===0?' · остання спроба':'')+'</div>'+
+         '<pre style="margin:4px 0;white-space:pre-wrap;font:14px/1.35 \'Courier New\',monospace">'+esc(r.query)+'</pre></div>';
+    });
+  });
+  box.innerHTML=h+'</div>'; box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fmtD(d){const p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:d;}
+function bindDetail(){
+  document.querySelectorAll('#rtable td[data-n]').forEach(td=>{td.style.cursor='pointer'; td.title='Показати здані відповіді';
+    td.onclick=()=>showDetail(td.dataset.c,td.dataset.n,td.dataset.d||'',td.dataset.t||'');});
+}
+
 // ====== УЧИТЕЛЬ ======
 let TCODE='';
 function initTeacher(){
@@ -466,14 +494,14 @@ function initTeacher(){
     }catch(e){ $('rstamp').textContent='Не вдалося оновити.'; }
     $('rload').disabled=false;
   };
-  const render=rows=>{
+  const render=rows=>{ LASTROWS=rows; $('rdetail').innerHTML='';
     if(!rows.length){$('rtable').innerHTML='<p class="muted">Ще немає відповідей.</p>';return;}
     const steps=['П.1','П.2','П.3','П.4','П.5','П.6'], allC=$('rcls').value==='*';
     const by={}; rows.forEach(r=>{const k=r.cls+'\u0001'+r.name; const s=(by[k]=by[k]||{cls:r.cls,name:r.name,t:{},last:''}); const t=s.t[r.task]||{ok:false,n:0}; t.n++; if(r.correct)t.ok=true; s.t[r.task]=t; if(r.date>s.last)s.last=r.date;});
     const st=Object.values(by).sort((a,b)=>a.cls.localeCompare(b.cls,'uk')||a.name.localeCompare(b.name,'uk'));
     let h='<table class="res"><tr>'+(allC?'<th>Клас</th>':'')+'<th>Учень</th>'+steps.map(x=>'<th>'+x+'</th>').join('')+'<th>Виконано</th><th>Остання здача</th></tr>';
-    st.forEach(s=>{let ok=0; h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td>'+esc(s.name)+'</td>'+steps.map(x=>{const t=s.t[x]; if(!t) return '<td></td>'; if(t.ok) ok++; return '<td style="background:'+(t.ok?'var(--okbg)':'var(--badbg)')+'">'+(t.ok?'✓':'✗')+(t.n>1?' <span class="muted">×'+t.n+'</span>':'')+'</td>';}).join('')+'<td><b>'+ok+'/6</b></td><td>'+s.last.split('-').reverse().join('.')+'</td></tr>';});
-    $('rtable').innerHTML=h+'</table>';
+    st.forEach(s=>{let ok=0; h+='<tr>'+(allC?'<td>'+esc(s.cls)+'</td>':'')+'<td data-c="'+esc(s.cls)+'" data-n="'+esc(s.name)+'" style="text-decoration:underline dotted">'+esc(s.name)+'</td>'+steps.map(x=>{const t=s.t[x]; if(!t) return '<td></td>'; if(t.ok) ok++; return '<td data-c="'+esc(s.cls)+'" data-n="'+esc(s.name)+'" data-t="'+x+'" style="background:'+(t.ok?'var(--okbg)':'var(--badbg)')+'">'+(t.ok?'✓':'✗')+(t.n>1?' <span class="muted">×'+t.n+'</span>':'')+'</td>';}).join('')+'<td><b>'+ok+'/6</b></td><td>'+s.last.split('-').reverse().join('.')+'</td></tr>';});
+    $('rtable').innerHTML=h+'</table><p class="muted">Натисніть на клітинку або ім’я, щоб побачити скрипт бази й запити.</p>'; bindDetail();
   };
   $('rload').onclick=refresh; $('rcls').onchange=refresh;
   $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const l=await apiPost({action:'login',code:TCODE}); if(!l.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); refresh();};
