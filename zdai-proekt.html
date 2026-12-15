@@ -56,6 +56,18 @@ nav.tabs button.on{background:var(--acc);color:#fff}
 .step h3 .num{display:inline-block;background:var(--acc);color:#fff;border-radius:6px;padding:0 8px;margin-right:6px;font-size:14px}
 .locked{opacity:.55}
 </style>
+<style>
+body.festive header{background:linear-gradient(90deg,#14532D,#1F6E3D 60%,#9B1C1C)}
+body.festive header span{color:#F6E7B0}
+body.festive .theme.on{border-color:#B91C1C}
+body.festive .step h3 .num{background:#1F6E3D}
+body.festive button:not(.ghost){background:#1F6E3D}
+body.festive .theme[data-id="kolyad"]{background:#FFF8E6}
+.snow{position:fixed;top:-2em;color:#9FB6D9;pointer-events:none;z-index:0;user-select:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+main{position:relative;z-index:1}
+</style>
 </head>
 <body>
 <header><h1>Здай проєкт</h1><span>Своя база даних · SQL</span></header>
@@ -114,6 +126,33 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzMwKYgsRRGwtGjwroQDFQw
 const CLASSES = ['10А','10Б','10В','10Г'];
 const SQLJS_BASE = 'https://cdn.jsdelivr.net/npm/sql.js@1.17.0/dist/';
 const THEMES = [
+ {
+  "id": "kolyad",
+  "name": "Конкурс колядок",
+  "icon": "⭐",
+  "tables": [
+   [
+    "Гурти",
+    "ID_Гурту, Назва, Клас"
+   ],
+   [
+    "Колядки",
+    "ID_Колядки, Назва, Тип"
+   ],
+   [
+    "Виступи",
+    "ID_Виступу, Гурт →, Колядка →, Бали"
+   ]
+  ],
+  "tpl": "CREATE TABLE Гурти (\n    ID_Гурту INT PRIMARY KEY,\n    Назва VARCHAR(100),\n    Клас VARCHAR(5)\n);\n\nCREATE TABLE Колядки (\n    ID_Колядки INT PRIMARY KEY,\n    Назва VARCHAR(100),\n    Тип VARCHAR(20)       -- колядка або щедрівка\n);\n\nCREATE TABLE Виступи (\n    ID_Виступу INT PRIMARY KEY,\n    Гурт INT,             -- номер гурту з таблиці Гурти\n    Колядка INT,          -- номер колядки з таблиці Колядки\n    Бали INT              -- оцінка журі від 1 до 10\n);\n\nINSERT INTO Гурти (ID_Гурту, Назва, Клас) VALUES\n(1, 'Зірочка', '10-А');\n-- додайте ще щонайменше 2 гурти\n\nINSERT INTO Колядки (ID_Колядки, Назва, Тип) VALUES\n(1, 'Нова радість стала', 'колядка');\n-- додайте ще щонайменше 2 колядки чи щедрівки\n\nINSERT INTO Виступи (ID_Виступу, Гурт, Колядка, Бали) VALUES\n(1, 1, 1, 9);\n-- додайте ще щонайменше 4 виступи\n",
+  "ex": {
+   "where": "виступи, що отримали понад 8 балів",
+   "order": "виступи від найвищого бала",
+   "group": "середній бал кожного гурту (AVG)",
+   "join": "назва гурту, назва колядки й бали",
+   "update": "змініть бали одного виступу"
+  }
+ },
  {
   "id": "lib",
   "name": "Шкільна бібліотека",
@@ -439,6 +478,22 @@ function initTeacher(){
   $('rload').onclick=refresh; $('rcls').onchange=refresh;
   $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const l=await apiPost({action:'login',code:TCODE}); if(!l.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); refresh();};
 }
+
+
+// ====== СВЯТКОВЕ ОФОРМЛЕННЯ (1 грудня — 15 січня) ======
+(function(){
+  const n=new Date(), m=n.getMonth(), d=n.getDate();
+  if(!(m===11||(m===0&&d<=15))) return;
+  document.body.classList.add('festive');
+  document.querySelector('header h1').textContent='Здай проєкт 🎄';
+  for(let i=0;i<24;i++){
+    const f=document.createElement('div'); f.className='snow'; f.textContent=i%3?'❄':'✦';
+    f.style.left=Math.random()*100+'vw'; f.style.fontSize=(10+Math.random()*14)+'px';
+    f.style.opacity=(0.35+Math.random()*0.45).toFixed(2);
+    f.style.animationDuration=(9+Math.random()*12)+'s'; f.style.animationDelay=(-Math.random()*20)+'s';
+    document.body.appendChild(f);
+  }
+})();
 
 initSqlJs({locateFile:f=>SQLJS_BASE+f}).then(S=>{SQL=S; if(new URLSearchParams(location.search).has('teacher')) initTeacher(); else initStudent();})
  .catch(e=>{$('loadmsg').textContent='Не вдалося завантажити SQL. Оновіть сторінку. ('+e.message+')';});
