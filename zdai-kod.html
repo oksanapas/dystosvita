@@ -198,6 +198,7 @@
       <button data-tab="bank">📚 Банк завдань</button>
       <button id="tLogout" class="ghost">Вийти</button>
     </div>
+    <div id="tWarn"></div>
 
     <section id="tab-res">
       <div class="row">
@@ -268,7 +269,7 @@
 <script>
 /* ================= НАЛАШТУВАННЯ (для вчителя) ================= */
 // Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzMwKYgsRRGwtGjwroQDFQwO6fKGwN-FpuJEzujl3QDAc2JHUvsut74IjdHtJWi7jyJ6Q/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
 // Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
 /* ============================================================== */
 
@@ -1100,6 +1101,15 @@ async function tLogin(code) {
   if (r.error) { $("tLoginMsg").innerHTML = '<span class="msg-bad">' + esc(r.error) + "</span>"; sset("zdai_tcode", ""); return; }
   sset("zdai_tcode", code);
   T_SCHED = r.schedule || [];
+  const warn = [];
+  if (r.scheduleFound === false)
+    warn.push("У Google-таблиці немає вкладки «Розклад». Додайте урок тут, на вкладці 📅 Розклад, — вкладка створиться сама.");
+  if (r.scheduleFound !== false && !T_SCHED.length && !(r.problems && r.problems.length))
+    warn.push("Розклад порожній. Додайте перший урок на вкладці 📅 Розклад: клас, дата, завдання → «Зберегти урок».");
+  if (r.problems && r.problems.length)
+    warn.push("У вкладці «Розклад» є рядки, які не вдалося прочитати (" + r.problems.join("; ") +
+      "). Виправте їх у таблиці або видаліть і додайте урок тут, на вкладці 📅 Розклад.");
+  $("tWarn").innerHTML = warn.map(w => '<div class="hint" style="margin-bottom:12px">⚠️ ' + esc(w) + "</div>").join("");
   $("tLogin").style.display = "none";
   $("tApp").style.display = "";
   tFillClasses();
