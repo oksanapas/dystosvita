@@ -256,6 +256,11 @@
       <div class="row"><div><label for="xTask">Завдання</label><select id="xTask"></select></div></div>
       <div id="xInfo" class="taskinfo"></div>
       <div id="xTests" class="tablewrap"></div>
+      <div id="xPracticeBar" class="row" style="margin-top:12px;display:none">
+        <span class="muted small">🧩 Так учень бачить тренажер до цієї задачі:</span>
+        <button class="linkbtn" id="xPracticeReset" style="font-size:14px">↺ почати тренажер заново</button>
+      </div>
+      <div id="xPractice" style="display:none"></div>
       <textarea id="xCode" spellcheck="false" style="margin-top:12px" placeholder="Вставте розв’язок (свій або учня)"></textarea>
       <div class="actions"><button class="btn check" id="xRun">▶ Перевірити</button></div>
       <div id="xResult"></div>
@@ -956,21 +961,30 @@ const PRACTICE = {
 const P_CACHE = {};
 const rich = s => esc(s).replace(/\[\[(\w+)\]\]/g, (_, v) => '<span class="v" style="--c:var(--v-' + v + ')">' + v + "</span>");
 
-function showPractice(k) {
-  const box = $("practice");
+// boxId: "practice" — сторінка учня; "xPractice" — вкладка «Випробувати» в кабінеті вчителя
+function showPractice(k, boxId) {
+  boxId = boxId || "practice";
+  const box = $(boxId), key = boxId + ":" + k;
   box.innerHTML = "";
   const p = PRACTICE[k];
   if (!p) { box.style.display = "none"; return; }
   box.style.display = "";
-  if (!P_CACHE[k]) P_CACHE[k] = buildPractice(k, p);
-  box.appendChild(P_CACHE[k]);
+  if (!P_CACHE[key]) P_CACHE[key] = buildPractice(k, p, key);
+  box.appendChild(P_CACHE[key]);
 }
 
-function practiceDone(k, code, text) {
-  const out = P_CACHE[k].querySelector(".pdone");
+function practiceDone(key, code, text) {
+  const k = key.split(":")[1], teacher = key.startsWith("xPractice:");
+  const out = P_CACHE[key].querySelector(".pdone");
   out.innerHTML = '<div class="msg good"><b>' + text + "</b>" + (code
     ? '<div class="bar"><button class="btn send ptransfer">⬇ Перенести код у поле здачі</button></div>' : "") + "</div>";
-  if (code) out.querySelector(".ptransfer").onclick = () => {
+  if (code && teacher) out.querySelector(".ptransfer").onclick = () => {
+    $("xCode").value = code;
+    store("tcode_" + k, code);
+    $("xResult").innerHTML = '<p class="msg-ok">Код у полі. Натисніть ▶ Перевірити.</p>';
+    $("xCode").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  else if (code) out.querySelector(".ptransfer").onclick = () => {
     if ($("code").value.trim() && $("code").value.trim() !== code.trim() &&
         !confirm("У полі «Твій код» уже є інший код. Замінити його?")) return;
     $("code").value = code;
@@ -981,7 +995,7 @@ function practiceDone(k, code, text) {
   };
 }
 
-function buildPractice(k, p) {
+function buildPractice(k, p, key) {
   const root = document.createElement("div");
   root.className = "practice";
   const head = '<details open class="pwrap"><summary>🧩 Тренажер: ' +
@@ -993,7 +1007,7 @@ function buildPractice(k, p) {
       '<div><h3>Твоя програма</h3><p class="hintline">Перетягуй рядки або натискай на них. Порядок можна міняти перетягуванням.</p><ol class="list pprog"></ol></div></div>' +
       '<div class="bar"><button class="btn send pcheck">Перевірити порядок</button><button class="btn check preset">Почати спочатку</button></div>' +
       '<div class="msg pfb"></div><div class="pdone"></div></details>';
-    parsons(k, p, root);
+    parsons(key, p, root);
   } else if (p.type === "hints") {
     root.innerHTML = '<details open class="pwrap"><summary>💡 Як має працювати програма</summary>' +
       '<pre class="console">' + p.demo.map(d => esc(d[0]) + (d[1] ? '<span class="inp2">' + esc(d[1]) + "</span>" : "")).join("\n") + "</pre>" +
@@ -1016,12 +1030,12 @@ function buildPractice(k, p) {
       '<aside class="side"><h3>' + (p.kind === "code" ? "Твоя програма" : "Твій алгоритм") + "</h3>" +
       (p.kind === "code" ? '<pre class="console ppanel"></pre>' : '<ol class="alg ppanel"></ol>') + "</aside></div>" +
       '<div class="pdone"></div></details>';
-    steps(k, p, root);
+    steps(key, p, root);
   }
   return root;
 }
 
-function parsons(k, p, root) {
+function parsons(k, p, root) { // k тут — ключ екземпляра тренажера
   const q = s => root.querySelector(s);
   const pool = q(".ppool"), prog = q(".pprog"), fb = q(".pfb");
   const byId = Object.fromEntries(p.lines.map(l => [l.id, l]));
@@ -1040,7 +1054,7 @@ function parsons(k, p, root) {
     }
   });
   if (window.Sortable) {
-    const o = { group: "code" + k, animation: 150, ghostClass: "ghost", onEnd: clear };
+    const o = { group: "code-" + k, animation: 150, ghostClass: "ghost", onEnd: clear };
     Sortable.create(pool, Object.assign({}, o)); Sortable.create(prog, Object.assign({}, o));
   }
   q(".pcheck").onclick = () => {
@@ -1069,7 +1083,7 @@ function parsons(k, p, root) {
   render();
 }
 
-function steps(k, p, root) {
+function steps(k, p, root) { // k тут — ключ екземпляра тренажера
   const q = s => root.querySelector(s);
   const L = s => (typeof s === "string" && /^@\d+$/.test(s)) ? p.lines[Number(s.slice(1))] : s;
   const isCode = p.kind === "code", tag = isCode ? "span" : "li", join = isCode ? "\n" : "", todo = isCode ? "# ..." : "…";
@@ -1414,6 +1428,11 @@ function tRenderBank() {
     }
   });
   $("xRun").onclick = tTryRun;
+  $("xPracticeReset").onclick = () => {
+    const k = $("xTask").value;
+    delete P_CACHE["xPractice:" + k];
+    showPractice(k, "xPractice");
+  };
   tTryShow();
 }
 
@@ -1425,6 +1444,8 @@ function tTryShow() {
     t.tests.map((x, i) => "<tr><td>" + (i + 1) + '</td><td class="nm">' + esc(x.inputs.join(", ")) + '</td><td class="nm">' +
       esc(t.mode === "words" ? x.inputs.join(", ") : x.expect.map(a => a.length > 1 ? a.join(" або ") : a[0]).join("; ")) +
       "</td></tr>").join("") + "</tbody></table>";
+  showPractice(k, "xPractice");
+  $("xPracticeBar").style.display = PRACTICE[k] ? "" : "none";
   $("xCode").value = load("tcode_" + k);
   $("xResult").innerHTML = "";
 }
