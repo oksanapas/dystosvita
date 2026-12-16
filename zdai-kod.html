@@ -142,6 +142,26 @@
   .practice .alg{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px 12px 34px;margin:0}
   .practice .alg li{padding:4px 0}.practice .alg li.todo{color:var(--muted)}.practice .alg li.new{background:var(--hi);border-radius:6px}
   .practice .v{display:inline-block;padding:0 6px;border-radius:6px;background:var(--c);color:#fff;font:bold .92em/1.55 "Courier New",monospace;white-space:nowrap}
+  /* ---------- новорічне оформлення ---------- */
+  body.xmas header{position:relative;overflow:hidden;padding-bottom:34px;
+    background:linear-gradient(135deg,#7a2a4a 0%,#8e2f52 55%,#6d2342 100%)}
+  body.xmas header::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;
+    background-image:radial-gradient(circle at 12% 30%,#fff 1.5px,transparent 2px),radial-gradient(circle at 35% 70%,#fff 1px,transparent 1.5px),
+      radial-gradient(circle at 62% 25%,#fff 1.5px,transparent 2px),radial-gradient(circle at 85% 60%,#fff 1px,transparent 1.5px);
+    background-size:180px 90px}
+  .garland{position:absolute;left:0;right:0;bottom:4px;height:26px;display:flex;justify-content:space-around;pointer-events:none}
+  .garland::before{content:"";position:absolute;left:0;right:0;top:2px;height:10px;border-bottom:2px solid rgba(255,255,255,.35);border-radius:0 0 50% 50%/0 0 100% 100%}
+  .garland i{width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:9px;position:relative;
+    background:var(--b);box-shadow:0 0 8px 2px var(--b);animation:glow 2.4s ease-in-out infinite;animation-delay:var(--d)}
+  .garland i::before{content:"";position:absolute;top:-4px;left:3px;width:4px;height:4px;background:#d9c8a0;border-radius:1px}
+  @keyframes glow{0%,100%{opacity:1}50%{opacity:.35;box-shadow:none}}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .snow span{position:absolute;top:-30px;color:#9cc3e6;opacity:.55;animation:fall linear infinite;user-select:none}
+  @keyframes fall{to{transform:translateY(110vh) translateX(var(--sx)) rotate(240deg)}}
+  body.xmas h2::after{content:" ❄";color:#9cc3e6;font-size:.8em}
+  body.xmas .tasks button.active{box-shadow:0 0 0 3px #f3d27a}
+  body.xmas footer::before{content:"🎄 З Різдвом і Новим роком! 🎄";display:block;color:var(--maroon);font-weight:bold;font-size:14px;margin-bottom:6px}
+  @media (prefers-reduced-motion:reduce){.snow{display:none}.garland i{animation:none}}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 </style>
 </head>
@@ -273,6 +293,8 @@
 // Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
 // Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
+// Новорічне оформлення (сніг, гірлянда, ялинка). Після свят: false
+const DECOR = true;
 /* ============================================================== */
 
 /* Окремі набори задач: zdai-kod.html?nabir=1 — учень бачить лише ці задачі, без вибору дати.
@@ -342,8 +364,8 @@ const TASKS = {
     ]
   },
   "5": {
-    title: "Завдання 5. Учень на дистанційці",
-    info: "Левко сидів над домашнім 2 години. Вводимо x, y, z — скільки хвилин він дивився у вікно, шукав гумку і малював. Програма друкує, скільки слів він переклав (1 слово — 5 хвилин, тільки цілі слова).",
+    title: "Завдання 5. Левко і новорічні листівки",
+    info: "Левко 2 години підписував новорічні листівки. Вводимо x, y, z — скільки хвилин він дивився на сніг за вікном, шукав клей із блискітками і малював ялинку. Програма друкує, скільки листівок він підписав (1 листівка — 5 хвилин, тільки цілі листівки).",
     mode: "numbers",
     tests: [
       { inputs: ["10", "25", "8"],  expect: [[15]] },
@@ -379,8 +401,8 @@ const TASKS = {
     ]
   },
   "8": {
-    title: "Завдання 8. Чорна п’ятниця",
-    info: "Вводимо початкову ціну товару і знижку у відсотках. Програма друкує нову ціну. Наприклад, 120 і 11 → 106.8",
+    title: "Завдання 8. Святковий розпродаж",
+    info: "Перед Новим роком ялинкові іграшки продають зі знижкою. Вводимо початкову ціну іграшки і знижку у відсотках. Програма друкує нову ціну. Наприклад, 120 і 11 → 106.8",
     mode: "numbers",
     tests: [
       { inputs: ["120", "11"],  expect: [[106.8]] },
@@ -391,15 +413,16 @@ const TASKS = {
     ]
   },
   "9": {
-    title: "Завдання 9. Стаки в Minecraft",
-    info: "Вводимо кількість блоків. В одну комірку вміщується стак — 64 блоки. Програма друкує, скільки вийде повних стаків і скільки блоків залишиться.",
+    title: "Завдання 9. Сніговики",
+    info: "Вводимо кількість снігових грудок. Один сніговик – це 3 грудки. Програма друкує, скільки вийде повних сніговиків і скільки грудок залишиться.",
     mode: "numbers",
     tests: [
-      { inputs: ["200"],  expect: [[3], [8]] },
-      { inputs: ["1000"], expect: [[15], [40]] },
-      { inputs: ["64"],   expect: [[1], [0]] },
-      { inputs: ["63"],   expect: [[0], [63]] },
-      { inputs: ["640"],  expect: [[10], [0]] }
+      { inputs: ["10"],  expect: [[3], [1]] },
+      { inputs: ["30"],  expect: [[10], [0]] },
+      { inputs: ["2"],   expect: [[0], [2]] },
+      { inputs: ["100"], expect: [[33], [1]] },
+      { inputs: ["3"],   expect: [[1], [0]] },
+      { inputs: ["47"],  expect: [[15], [2]] }
     ]
   },
   "10": {
@@ -414,6 +437,7 @@ const TASKS = {
       { inputs: ["1", "8"],   expect: [[0.5]] }
     ]
   }
+
 };
 
 /* ---------- Перевірка (чисті функції) ---------- */
@@ -810,18 +834,18 @@ const PRACTICE = {
   },
   "5": {
     type: "parsons",
-    legend: ["<code>x</code> – час на потилицю й вікно", "<code>y</code> – час на пошук гумки", "<code>z</code> – час на малювання",
-             '<span class="key"><code>k</code> – час на переклад</span>', '<span class="key"><code>s</code> – кількість слів (1 слово – 5 хвилин)</span>'],
+    legend: ["<code>x</code> – дивився на сніг за вікном", "<code>y</code> – шукав клей із блискітками", "<code>z</code> – малював ялинку",
+             '<span class="key"><code>k</code> – час на листівки</span>', '<span class="key"><code>s</code> – кількість листівок (1 листівка – 5 хвилин)</span>'],
     ex: ["10 25 8 → 15"],
     lines: [
-      { id: "z", code: 'z=int(input("Малював корабель="))', rank: 0 },
-      { id: "y", code: 'y=int(input("Шукав гумку="))', rank: 0 },
-      { id: "p", code: 'print("Левко переклав", s, "слів")', rank: 3 },
-      { id: "x", code: 'x=int(input("Дивився у вікно="))', rank: 0 },
+      { id: "z", code: 'z=int(input("Малював ялинку="))', rank: 0 },
+      { id: "y", code: 'y=int(input("Шукав клей="))', rank: 0 },
+      { id: "p", code: 'print("Левко підписав", s, "листівок")', rank: 3 },
+      { id: "x", code: 'x=int(input("Дивився на сніг="))', rank: 0 },
       { id: "s", code: "s=k//5", rank: 2 },
       { id: "k", code: "k=2*60-x-y-z", rank: 1 },
-      { id: "d1", code: "s=k/5", extra: true, why: "Рядок s=k/5 дає дробове число (наприклад, 15.4), а слів буває лише ціла кількість. Потрібне цілочисельне ділення //." },
-      { id: "d2", code: "k=x+y+z", extra: true, why: "Рядок k=x+y+z рахує змарнований час, а k – це час, що залишився на переклад." }
+      { id: "d1", code: "s=k/5", extra: true, why: "Рядок s=k/5 дає дробове число (наприклад, 15.4), а листівок буває лише ціла кількість. Потрібне цілочисельне ділення //." },
+      { id: "d2", code: "k=x+y+z", extra: true, why: "Рядок k=x+y+z рахує час, витрачений на інше, а k – це час, що залишився на листівки." }
     ],
     rankWhy: ["вхідні дані вводять на самому початку", "k можна обчислити лише після того, як введено x, y і z", "s обчислюють після k", "друк – наприкінці"],
     okMsg: "Три рядки введення можна ставити в будь-якому порядку – головне, щоб усі вони були до обчислення k."
@@ -873,15 +897,15 @@ const PRACTICE = {
   },
   "8": {
     type: "parsons",
-    legend: ["<code>price</code> – початкова ціна", "<code>discount</code> – знижка у %",
+    legend: ["<code>price</code> – початкова ціна іграшки", "<code>discount</code> – знижка у %",
              '<span class="key"><code>sale</code> – розмір знижки у гривнях</span>', '<span class="key"><code>new_price</code> – нова ціна</span>'],
     ex: ["120 11 → 106.8", "4899 13 → 4262.13"],
     lines: [
-      { id: "p", code: 'price=int(input("Початкова ціна="))', rank: 0 },
+      { id: "p", code: 'price=int(input("Ціна іграшки="))', rank: 0 },
       { id: "d", code: 'discount=int(input("Знижка у %="))', rank: 1 },
       { id: "s", code: "sale=price*discount/100", rank: 2 },
       { id: "n", code: "new_price=price-sale", rank: 3 },
-      { id: "o", code: 'print("Нова ціна:", new_price)', rank: 4 },
+      { id: "o", code: 'print("Ціна зі знижкою:", new_price)', rank: 4 },
       { id: "x1", code: "sale=price*discount", extra: true, why: "У рядку sale=price*discount забули поділити на 100: для 120 грн і 11 % «знижка» вийшла б 1320 грн – більша за саму ціну!" },
       { id: "x2", code: "new_price=price-discount", extra: true, why: "Рядок new_price=price-discount віднімає від гривень відсотки: 120 − 11 = 109 – це не ціна зі знижкою 11 %." }
     ],
@@ -890,19 +914,19 @@ const PRACTICE = {
   },
   "9": {
     type: "steps", kind: "code",
-    ex: ["200 → 3 стаки, 8 блоків", "1000 → 15 стаків, 40 блоків"],
-    lines: ['blocks=int(input("Скільки блоків? "))', "stacks=blocks//64", "rest=blocks%64", 'print("Стаків:", stacks, "Залишок:", rest)'],
+    ex: ["10 → 3 сніговики, 1 грудка", "30 → 10 сніговиків, 0 грудок"],
+    lines: ['balls=int(input("Скільки снігових грудок? "))', "snowmen=balls//3", "rest=balls%3", 'print("Сніговиків:", snowmen, "Залишок:", rest)'],
     hint: "Згадай «Годинник»: // дає цілу частину від ділення, а % – остачу.",
     steps: [
-      { q: "Який рядок отримає кількість блоків як ціле число?", opts: ['blocks=input("Скільки блоків? ")', "@0", "blocks=200"], ans: 1, line: 0,
-        why: ["input() повертає текст, а текст не можна ділити. Потрібне int(...).", "", "Тоді програма завжди рахуватиме тільки 200 блоків."], ok: "Так! Рахуватимемо на прикладі 200 блоків." },
-      { q: "Скільки повних стаків по 64 блоки вийде з 200 блоків?", num: 3, hint: "64 · 3 = 192, а 64 · 4 = 256 – це вже більше за 200.", ok: "Так! 3 повні стаки." },
-      { q: "Яка команда знайде кількість повних стаків?", opts: ["stacks=blocks/64", "@1", "stacks=blocks%64"], ans: 1, line: 1,
-        why: ["/ дає дробове число: 200 / 64 = 3.125, а стаків буває лише ціла кількість.", "", "% дає остачу: 200 % 64 = 8 – це блоки, що залишилися, а не стаки."], ok: "Так! 200 // 64 = 3." },
-      { q: "А яка команда знайде, скільки блоків залишиться?", opts: ["rest=blocks-64", "@2", "rest=blocks//64"], ans: 1, line: 2,
-        why: ["blocks − 64 забирає лише один стак: для 200 вийде 136 – це ще два повні стаки!", "", "// 64 – це кількість стаків, її ми вже знайшли."], ok: "Так! 200 % 64 = 8 блоків." },
-      { q: "Виведи результат.", opts: ["@3", 'print("Стаків: stacks Залишок: rest")', "print(stacks + rest)"], ans: 0, line: 3,
-        why: ["", "Усе в лапках надрукується буквально – слова stacks і rest замість чисел.", "Надрукує суму 3 + 8 = 11 – вона нічого не означає."], ok: "Так! Програма готова. А що вийде для 64? Для 63? Для 0?" }
+      { q: "Який рядок отримає кількість грудок як ціле число?", opts: ['balls=input("Скільки снігових грудок? ")', "@0", "balls=10"], ans: 1, line: 0,
+        why: ["input() повертає текст, а текст не можна ділити. Потрібне int(...).", "", "Тоді програма завжди рахуватиме тільки 10 грудок."], ok: "Так! Рахуватимемо на прикладі 10 грудок." },
+      { q: "Скільки повних сніговиків по 3 грудки вийде з 10 грудок?", num: 3, hint: "3 · 3 = 9, а 3 · 4 = 12 – це вже більше за 10.", ok: "Так! 3 сніговики ☃☃☃" },
+      { q: "Яка команда знайде кількість повних сніговиків?", opts: ["snowmen=balls/3", "@1", "snowmen=balls%3"], ans: 1, line: 1,
+        why: ["/ дає дробове число: 10 / 3 = 3.333…, а третина сніговика – це лише голова без тулуба!", "", "% дає остачу: 10 % 3 = 1 – це грудки, що залишилися, а не сніговики."], ok: "Так! 10 // 3 = 3." },
+      { q: "А яка команда знайде, скільки грудок залишиться?", opts: ["rest=balls-3", "@2", "rest=balls//3"], ans: 1, line: 2,
+        why: ["balls − 3 забирає грудки лише на одного сніговика: для 10 вийде 7 – з них можна зліпити ще двох!", "", "// 3 – це кількість сніговиків, її ми вже знайшли."], ok: "Так! 10 % 3 = 1 грудка." },
+      { q: "Виведи результат.", opts: ["@3", 'print("Сніговиків: snowmen Залишок: rest")', "print(snowmen + rest)"], ans: 0, line: 3,
+        why: ["", "Усе в лапках надрукується буквально – слова snowmen і rest замість чисел.", "Надрукує суму 3 + 1 = 4 – вона нічого не означає."], ok: "Так! Програма готова. А що вийде для 3 грудок? Для 2? Для 0?" }
     ]
   },
   "10": {
@@ -1417,6 +1441,37 @@ async function tTryRun() {
   } finally { setStatus = _set; $("xRun").disabled = false; }
 }
 
+function applyDecor() {
+  document.body.classList.add("xmas");
+  const h = document.querySelector("header");
+  const g = document.createElement("div");
+  g.className = "garland"; g.setAttribute("aria-hidden", "true");
+  const colors = ["#ff4d4d", "#ffd34d", "#4dd97a", "#4db8ff", "#ff7ad9"];
+  const n = Math.max(12, Math.round(window.innerWidth / 55));
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement("i");
+    b.style.setProperty("--b", colors[i % colors.length]);
+    b.style.setProperty("--d", (i % 5) * 0.45 + "s");
+    g.appendChild(b);
+  }
+  h.appendChild(g);
+  const h1 = h.querySelector("h1");
+  h1.textContent = "🎄 " + h1.textContent;
+  const snow = document.createElement("div");
+  snow.className = "snow"; snow.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement("span");
+    f.textContent = i % 3 ? "❄" : "•";
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.fontSize = (8 + Math.random() * 12) + "px";
+    f.style.animationDuration = (9 + Math.random() * 12) + "s";
+    f.style.animationDelay = (-Math.random() * 20) + "s";
+    f.style.setProperty("--sx", (Math.random() * 80 - 40) + "px");
+    snow.appendChild(f);
+  }
+  document.body.appendChild(snow);
+}
+
 if (IS_TEACHER) initTeacher();
 else {
   if (NABIR) {
@@ -1427,6 +1482,7 @@ else {
   }
   loadSchedule();
 }
+if (DECOR) applyDecor();
 
 // для тестів у Node
 if (typeof module !== "undefined") module.exports = { extractNumbers, checkNumbers, checkWords, hintFor, TASKS };
