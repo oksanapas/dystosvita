@@ -125,7 +125,7 @@
   .practice .step.starred{border:2px dashed var(--wine)}
   .practice .opts{display:flex;flex-direction:column;gap:8px}
   .practice .opt{text-align:left;background:#fff;border:2px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:10px;font-size:15px;cursor:pointer;overflow-wrap:anywhere}
-  .practice .opt.code{font:15px "Courier New",monospace}
+  .practice .opt.code{font:15px "Courier New",monospace;white-space:pre-wrap}
   .practice .opt:hover:not(:disabled){border-color:var(--wine)}
   .practice .opt.right{border-color:var(--okc);background:var(--okBg)}.practice .opt.wrong{border-color:var(--badc);background:var(--badBg)}
   .practice .numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -937,13 +937,19 @@ const PRACTICE = {
         ok: "Так! Програма готова – її вже можна здавати. А що вийде для 3 грудок? Для 2? Для 0? Кроки зі ⭐ – щоб програма ще й намалювала сніговиків." },
       { star: true, q: "У Python рядок можна помножити на число. Що надрукує print(\"ab\" * 3)?", opts: ["ab3", "ababab", "Помилку"], ans: 1,
         why: ["Python не приписує число до тексту, а повторює рядок стільки разів, скільки сказано.", "", "Помилки не буде: рядок, помножений на ціле число, – це той самий рядок, повторений кілька разів."],
-        ok: "Так! \"ab\" * 3 = \"ababab\". А \"ab\" * 0 – це порожній рядок." },
-      { star: true, q: "Сніговик малюється 4 рядками. Як надрукувати капелюхи для всіх сніговиків поруч, в один рядок?", opts: ['print("  _===_  ") * snowmen', "@4", 'print("  _===_  " + snowmen)'], ans: 1, line: 4,
+        ok: "Так! \"ab\" * 3 = \"ababab\"." },
+      { star: true, q: "Ось як виглядає один сніговик. Він малюється 4 рядками: капелюх, голова, тулуб із руками і низ. Як надрукувати капелюхи для всіх сніговиків поруч, в один рядок?",
+        pre: "  _===_     ← капелюх\n  (o.o)     ← голова\n <( : )>    ← тулуб і руки\n  ( : )     ← низ", opts: ['print("  _===_  ") * snowmen', "@4", 'print("  _===_  " + snowmen)'], ans: 1, line: 4,
         why: ["Множити треба рядок усередині дужок print, а не саму команду print – буде помилка TypeError.", "", "Рядок не можна додати до числа – буде помилка TypeError. Потрібне множення *."],
         ok: "Так! Для 3 сніговиків капелюх повториться 3 рази." },
-      { star: true, q: "Голову, тулуб і низ друкуємо так само. На що множити ці рядки?", opts: ["* 3", "* snowmen", "* balls"], ans: 1, line: 5, also: [6, 7],
-        why: ["Тоді завжди буде 3 сніговики, навіть якщо грудок вистачає лише на одного.", "", "Сніговиків стане стільки, скільки грудок, – утричі більше, ніж треба."],
-        ok: "Так! Скільки сніговиків зліпили – стільки й намалювали ☃" }
+      { star: true, q: "Капелюх уже є. У якому порядку надрукувати решту сніговика – верхній, середній і нижній ряд?",
+        opts: ['print("  ( : )  " * snowmen)\nprint(" <( : )> " * snowmen)\nprint("  (o.o)  " * snowmen)',
+               'print("  (o.o)  " * snowmen)\nprint(" <( : )> " * snowmen)\nprint("  ( : )  " * snowmen)',
+               'print(" <( : )> " * snowmen)\nprint("  (o.o)  " * snowmen)\nprint("  ( : )  " * snowmen)'],
+        ans: 1, line: 5, also: [6, 7],
+        why: ["Сніговик стане на голову! Кожен print друкує новий рядок під попереднім, тож згори вниз: голова, тулуб, низ.", "",
+              "Руки опиняться над головою, а голова – посередині тулуба. Під капелюхом має бути голова."],
+        ok: "Так! print друкує рядки згори вниз, як ми читаємо. Скільки сніговиків зліпили – стільки й намалювали ☃" }
     ]
   },
   "10": {
@@ -1116,7 +1122,8 @@ function steps(k, p, root) { // k тут — ключ екземпляра тр�
       : opts ? '<span class="tag c">' + (isCode ? "Код" : "Алгоритм") + "</span>" : '<span class="tag">Математика</span>';
     const el = document.createElement("div");
     el.className = "step" + (st.star ? " starred" : "");
-    el.innerHTML = tg + '<h4><span class="n">' + (i + 1) + ".</span>" + rich(st.q) + "</h4>" + body +
+    el.innerHTML = tg + '<h4><span class="n">' + (i + 1) + ".</span>" + rich(st.q) + "</h4>" +
+      (st.pre ? '<pre class="console" style="margin:0 0 10px">' + esc(st.pre) + "</pre>" : "") + body +
       '<div class="fb"></div><button class="hintbtn">Підказка</button><div class="phint">' + rich(st.hint || p.hint) + "</div>";
     q(".psteps").appendChild(el);
     const fb = el.querySelector(".fb");
