@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Погляд 5 експертів</title>
+<meta name="claude:search" content="Екран для показу в Zoom під час презентацій учасників курсу: п'ять експертних ролей (науковий, технологічний, педагогічний, колега з іншої школи, від імені учня) розподіляються за останньою цифрою номера телефону і зсуваються з кожною презентацією. Має перемикач номера презентації, поле для імені доповідача і таймер «чат-водоспаду» з відліком 3-2-1 Enter. Пастельні кольорові картки ролей на білому тлі.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14161c);--ink:light-dark(#111318,#f1f2f6);--mut:light-dark(#555b66,#a8adb8);--line:light-dark(#e6e8ee,#2a2e38);--cyan:light-dark(#b3f0fb,#1d4f5a);--pane:light-dark(#f4f6fa,#1c1f27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--ink);background:var(--bg);padding:0 18px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid #6a5cff;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--cyan);padding:22px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,4vw,42px)}
+header p{margin:6px 0 0;color:var(--ink);opacity:.8}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.round{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:18px;padding:6px}
+.round b{font-family:Unbounded,sans-serif;font-size:28px;min-width:52px;text-align:center}
+.round button{border:0;background:var(--pane);font-size:22px;width:48px;padding:0}
+#who{min-height:48px;border-radius:14px;border:2px solid transparent;background:var(--bg);padding:0 14px;font-size:16px;width:240px}
+</style>
+<header><div class="wrap">
+  <div>
+    <h1>Погляд 5 експертів</h1>
+    <p>Свою роль шукайте за <b>останньою цифрою свого номера телефону</b></p>
+  </div>
+  <div class="ctl">
+    <div class="round" aria-label="Номер презентації">
+      <button id="prev" aria-label="Попередня презентація">‹</button>
+      <span>Презентація</span><b id="num">1</b>
+      <button id="next" aria-label="Наступна презентація">›</button>
+    </div>
+    <input id="who" placeholder="Ім'я доповідача" aria-label="Ім'я доповідача">
+  </div>
+</div></header>
+
+<style>
+main{padding:24px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.card{border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--c);color:#111318;transition:background .4s}
+.dig{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:14px}
+.dig .big{font-size:40px}
+.role{display:flex;gap:10px;align-items:center;font-weight:800;font-size:19px;line-height:1.2}
+.role span{font-size:30px}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.pre{margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.6);border-radius:12px;padding:6px 6px 6px 12px;font-size:15px}
+.pre button{min-height:36px;border-radius:10px;border:0;background:#111318;color:#fff;padding:0 12px;font-size:13px}
+.shift{color:var(--mut);margin:14px 0 0;font-size:15px}
+</style>
+<main><div class="wrap">
+  <div class="grid" id="grid"></div>
+  <p class="shift">Після кожної презентації роль зсувається на одну: натисніть «›», і кожен подивиться, яка в нього роль тепер.</p>
+</div></main>
+
+<style>
+.fall{padding:18px 0 40px}
+.fall .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.fall .wrap{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--pane);border-radius:24px;padding:22px}
+.box h2{font-size:22px;margin-bottom:10px}
+.tmpl{font-size:clamp(18px,2.4vw,24px);font-weight:700;background:var(--bg);border-radius:14px;padding:14px 16px;margin:10px 0}
+.box ol{margin:0;padding-left:20px}
+#time{font-size:clamp(56px,10vw,96px);margin:4px 0 14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+#go{background:#111318;color:#fff;border-color:#111318}
+.mins{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.mins button{min-height:40px;font-size:14px;border-width:1px}
+.mins button[aria-pressed=true]{background:var(--cyan)}
+</style>
+<section class="fall"><div class="wrap">
+  <div class="box">
+    <h2>Чат-водоспад: як писати відгук</h2>
+    <div class="tmpl">емодзі ролі&nbsp; ➕ що сильне&nbsp; / ❓ одне питання</div>
+    <ol>
+      <li>Пишіть у чат Zoom від імені своєї ролі, але <b>поки не надсилайте</b>.</li>
+      <li>На сигнал «3-2-1 — Enter!» усі натискають Enter одночасно.</li>
+      <li>Доповідач обирає 1–2 питання і відповідає.</li>
+    </ol>
+  </div>
+  <div class="box">
+    <h2>Час на відгук</h2>
+    <div class="big" id="time" aria-live="polite">2:00</div>
+    <div class="btns">
+      <button id="go">Старт</button>
+      <button id="reset">Скинути</button>
+      <button id="now">3-2-1 зараз</button>
+    </div>
+    <div class="mins" id="mins"></div>
+  </div>
+</div></section>
+
+<style>
+#ov{position:fixed;inset:0;background:var(--cyan);display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:9;text-align:center;padding:20px}
+#ov.on{display:flex}
+#ov .big{font-size:clamp(120px,30vw,300px)}
+#ov p{font-size:22px;font-weight:700;margin:0}
+#ov button{margin-top:16px}
+</style>
+<div id="ov" role="dialog" aria-label="Відлік">
+  <div class="big" id="cnt">3</div>
+  <p id="ovtxt">Готуємось…</p>
+  <button id="close">Закрити</button>
+</div>
+
+<script>
+{
+const R=[
+ {e:'🔬',n:'Науковий',c:'#c9c3ff',d:['коректність і сучасність змісту','відповідність результатів змісту']},
+ {e:'💻',n:'Технологічний',c:'#b3f0fb',d:['реалістичність ПЗ, обладнання, платформ','альтернативи']},
+ {e:'📚',n:'Педагогічний',c:'#f6c3e3',d:['логіка курсу','вікова відповідність','узгодженість результатів і оцінювання']},
+ {e:'🤝',n:'Колега з іншої школи',c:'#d7f5a8',d:['готовність узяти програму у свою школу','зрозумілість опису тем і діяльності','що потрібно, щоб почати']},
+ {e:'🎒',n:'Від імені учня',c:'#ffe7a3',d:['привабливість, зрозумілість мети','практична цінність','вибір']}
+];
+const G=['0–1','2–3','4–5','6–7','8–9'];
+const $=id=>document.getElementById(id);
+let n=1,dur=120,left=120,tm=null;
+try{n=+localStorage.getItem('p5e-n')||1;$('who').value=localStorage.getItem('p5e-who')||''}catch(e){}
+
+function draw(){
+  $('num').textContent=n;
+  $('grid').innerHTML=G.map((g,i)=>{
+    const r=R[(i+n-1)%5];
+    return `<div class="card" style="--c:${r.c}">
+      <div class="dig">цифра <span class="big">${g}</span></div>
+      <div class="role"><span>${r.e}</span>${r.n}</div>
+      <ul>${r.d.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="pre"><span>${r.e} ➕ … / ❓ …</span><button data-t="${r.e} ➕ ">Копіювати</button></div>
+    </div>`}).join('');
+  try{localStorage.setItem('p5e-n',n)}catch(e){}
+}
+function show(){const m=Math.floor(left/60),s=left%60;$('time').textContent=m+':'+String(s).padStart(2,'0')}
+function stop(){clearInterval(tm);tm=null;$('go').textContent='Старт'}
+function reset(){stop();left=dur;show()}
+function countdown(){
+  stop();const ov=$('ov');ov.classList.add('on');let k=3;
+  $('ovtxt').textContent='Тримайте палець над Enter…';$('cnt').textContent=k;
+  const t=setInterval(()=>{k--;if(k>0){$('cnt').textContent=k}else{clearInterval(t);$('cnt').textContent='Enter!';$('ovtxt').textContent='Надсилайте відгуки в чат'}},1000);
+}
+$('go').onclick=()=>{
+  if(tm){stop();return}
+  if(left<=0)left=dur;
+  $('go').textContent='Пауза';
+  tm=setInterval(()=>{left--;show();if(left<=0){countdown()}},1000);
+};
+$('reset').onclick=reset;
+$('now').onclick=countdown;
+$('close').onclick=()=>{$('ov').classList.remove('on');reset()};
+$('prev').onclick=()=>{if(n>1){n--;draw();reset()}};
+$('next').onclick=()=>{n++;draw();reset()};
+$('who').oninput=e=>{try{localStorage.setItem('p5e-who',e.target.value)}catch(x){}};
+$('grid').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;
+  navigator.clipboard.writeText(b.dataset.t).then(()=>{b.textContent='Скопійовано';setTimeout(()=>b.textContent='Копіювати',1200)}).catch(()=>{})};
+$('mins').innerHTML=[1,1.5,2,3].map(m=>`<button data-m="${m*60}" aria-pressed="${m*60===dur}">${String(m).replace('.',',')} хв</button>`).join('');
+$('mins').onclick=e=>{const b=e.target.closest('button');if(!b)return;dur=+b.dataset.m;
+  $('mins').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reset()};
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='ArrowRight')$('next').click();
+  if(e.key==='ArrowLeft')$('prev').click();
+  if(e.key==='Escape')$('close').click();
+});
+draw();show();
+}
+</script>
+</body>
+</html>
