@@ -95,6 +95,17 @@ pre.code{background:#F3F2FA;border-radius:8px;padding:10px 12px;margin:6px 0 10p
     <h3 style="margin-top:0">Режим учителя</h3>
     <div class="row"><div><label for="tcode">Код учителя</label><input type="password" id="tcode"></div><button id="tlogbtn">Увійти</button></div>
   </div>
+  <div class="btns hidden" id="ttabs" style="margin:0 0 12px">
+    <button id="tabRes">📊 Результати</button>
+    <button class="ghost" id="tabPrev">👁 Перегляд тесту</button>
+    <button class="ghost" id="tabAll">📋 Усі варіанти</button>
+  </div>
+  <div class="card hidden" id="tprev">
+    <h3 style="margin-top:0">Перегляд тесту очима учня</h3>
+    <div class="row"><div><label for="pvar">Варіант</label><select id="pvar"><option value="0">Варіант 1</option><option value="1">Варіант 2</option><option value="2">Варіант 3</option><option value="3">Варіант 4</option></select></div></div>
+    <p class="muted" style="margin:8px 0 0">Усі 15 питань показано в обраному варіанті. Можна відповідати й натиснути «Перевірити» внизу. Нічого не надсилається.</p>
+  </div>
+  <div class="card hidden" id="tall"></div>
   <div class="card hidden" id="tpanel">
     <h3 style="margin-top:0">Результати тесту</h3>
     <div class="row">
@@ -157,8 +168,9 @@ INSERT INTO Виступи (ID_Виступу, Гурт, Колядка, Бал�
 let SQL=null, BASE=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
+let PFX='', FORCE_V=null, PREVIEW=false;
+function store(k,v){try{localStorage.setItem(PFX+k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(PFX+k)||''}catch(e){return ''}}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 const norm=a=>String(a).trim().replace(/\s+/g,' ').replace(/;+$/,'').trim().toUpperCase();
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -222,7 +234,7 @@ function initTables(){
 
 // ====== ВАРІАНТИ ======
 // Кожне питання має 4 рівноцінні варіанти; учень отримує випадковий варіант кожного питання (запам’ятовується в браузері)
-function vIdx(q){ if(!q.variants) return null; let i=parseInt(load('tv_'+q.id),10); if(!(i>=0&&i<q.variants.length)){ i=Math.floor(Math.random()*q.variants.length); store('tv_'+q.id,String(i)); } return i; }
+function vIdx(q){ if(!q.variants) return null; if(FORCE_V!=null) return FORCE_V; let i=parseInt(load('tv_'+q.id),10); if(!(i>=0&&i<q.variants.length)){ i=Math.floor(Math.random()*q.variants.length); store('tv_'+q.id,String(i)); } return i; }
 function V(q,i){ if(!q.variants) return q; const v=q.variants[i==null?vIdx(q):i]||q.variants[0]; return Object.assign({},q,v); }
 // ====== ЧАСТИНА 1 ======
 function renderClosed(){
@@ -300,7 +312,7 @@ async function gradeOpen(o0){
 async function apiPost(obj){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)});return r.json();}
 async function finish(){
   const c=$('cls').value, n=$('name').value.trim();
-  if(!c){alert('Оберіть клас.');return;} if(n.split(/\s+/).length<2){alert('Вкажіть прізвище та ім’я.');$('name').focus();return;}
+  if(!PREVIEW&&!c){alert('Оберіть клас.');return;} if(!PREVIEW&&n.split(/\s+/).length<2){alert('Вкажіть прізвище та ім’я.');$('name').focus();return;}
   const det=[]; let closed=0, open=0, empty=0;
   for(const q of Q){const g=await gradeClosed(q); if(g.empty) empty++; if(g.ok) closed+=q.pts; det.push({id:q.id,v:vIdx(q),ok:g.ok,a:g.a});}
   for(const o of O){
@@ -309,8 +321,10 @@ async function finish(){
     let ok=!!g.ok; let note=''; if(ok&&desc&&!desc.value.trim()){ok=false;note='немає опису';}
     if(ok) open+=o.pts; det.push({id:o.id,v:vIdx(o),ok,a:el.querySelector('textarea').value.trim(),d:desc?desc.value.trim():'',note});
   }
-  if(empty&&!confirm('Без відповіді: '+empty+'. Все одно надіслати?')) return;
-  const score=closed+open; const b=$('finish'); b.disabled=true; b.textContent='Надсилаю…';
+  const score=closed+open;
+  if(PREVIEW){ const fmt=x=>String(x).replace('.',',');
+    $('final').innerHTML='<div class="status info" style="font-size:18px">Перегляд (нічого не надіслано). Результат: <b>'+fmt(score)+' з 12</b> (частина 1 — '+fmt(closed)+', частина 2 — '+fmt(open)+').</div><p style="margin:10px 0 4px">'+det.map(d=>'<span class="res-q" style="background:'+(d.ok?'var(--okbg)':'var(--badbg)')+';color:'+(d.ok?'var(--ok)':'var(--bad)')+'">'+esc(d.id)+' '+(d.ok?'✓':'✗')+'</span>').join('')+'</p>'; return; }
+  if(empty&&!confirm('Без відповіді: '+empty+'. Все одно надіслати?')) return; const b=$('finish'); b.disabled=true; b.textContent='Надсилаю…';
   try{
     const res=await apiPost({action:'testSubmit',test:TEST_ID,cls:c,name:n,score,closed,open,details:JSON.stringify(det)});
     if(!res.ok) throw new Error(res.error||'');
@@ -332,6 +346,7 @@ function initStudent(){
 // ====== УЧИТЕЛЬ ======
 let TCODE='', TROWS=[];
 function initTeacher(){
+  $('student').parentNode.insertBefore($('teacher'),$('student'));
   $('student').classList.add('hidden'); $('dbcard').classList.add('hidden'); $('teacher').classList.remove('hidden');
   CLASSES.forEach(c=>$('rcls').insertAdjacentHTML('beforeend','<option>'+c+'</option>'));
   const fmt=x=>String(x).replace('.',',');
@@ -372,7 +387,44 @@ function initTeacher(){
   };
   $('rall').onchange=render;
   $('rload').onclick=refresh; $('rcls').onchange=refresh;
-  $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const l=await apiPost({action:'login',code:TCODE}); if(!l.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('tpanel').classList.remove('hidden'); refresh();};
+  const tab=w=>{
+    ['tabRes','tabPrev','tabAll'].forEach(id=>$(id).classList.toggle('ghost',id!==w));
+    $('tpanel').classList.toggle('hidden',w!=='tabRes'); $('tdetail').classList.toggle('hidden',w!=='tabRes');
+    $('tprev').classList.toggle('hidden',w!=='tabPrev'); $('tall').classList.toggle('hidden',w!=='tabAll');
+    $('student').classList.toggle('hidden',w!=='tabPrev'); $('dbcard').classList.toggle('hidden',w!=='tabPrev');
+    if(w==='tabPrev') showPreview(); if(w==='tabAll') showAll();
+  };
+  $('tabRes').onclick=()=>tab('tabRes'); $('tabPrev').onclick=()=>tab('tabPrev'); $('tabAll').onclick=()=>tab('tabAll');
+  let tablesDone=false;
+  const showPreview=()=>{
+    PREVIEW=true; PFX='prev_'+$('pvar').value+'_'; FORCE_V=+$('pvar').value;
+    $('closed').innerHTML=''; $('open').innerHTML=''; $('final').innerHTML='';
+    renderClosed(); renderOpen(); if(!tablesDone){initTables(); tablesDone=true;}
+    $('finish').textContent='Перевірити (без надсилання)'; $('finish').onclick=finish;
+    $('cls').closest('.card').classList.add('hidden');
+  };
+  $('pvar').onchange=showPreview;
+  const showAll=async()=>{
+    let h='<h3 style="margin-top:0">Усі питання в 4 варіантах</h3><p class="muted">Зеленим позначено правильні відповіді. Відповіді до пропусків і чисел — у документі з ключами (на сторінці вони зберігаються лише як відбитки).</p>';
+    for(const q of Q){
+      h+='<h3 style="margin:18px 0 6px;border-top:1px solid var(--line);padding-top:10px">Питання '+esc(q.id)+' <span class="pts">0,5 бала</span></h3>';
+      for(let i=0;i<q.variants.length;i++){ const v=V(q,i);
+        h+='<div style="margin:8px 0 12px"><b>В'+(i+1)+'.</b> '+esc(v.text)+(v.code?'<pre class="code" style="margin:4px 0">'+esc(v.code)+'</pre>':'');
+        if(q.type==='mc'){ const marks=await Promise.all(v.opts.map(async o=>(await sha(q.id+'::'+norm(o)))===v.key));
+          h+='<div>'+v.opts.map((o,k)=>'<span class="res-q" style="background:'+(marks[k]?'var(--okbg)':'#F1F0F7')+';color:'+(marks[k]?'var(--ok)':'inherit')+'">'+(marks[k]?'✓ ':'')+esc(o)+'</span>').join('')+'</div>'; }
+        else if(q.type==='order') h+='<div class="muted">Правильний порядок: <b style="color:var(--ok)">'+v.opts.map(esc).join(' → ')+'</b></div>';
+        else if(q.type==='match') h+='<div class="muted">'+v.left.map((l,k)=>esc(l)+' → <b style="color:var(--ok)">'+esc(v.opts[k])+'</b>').join(' · ')+'</div>';
+        else h+='<div class="muted">Учень вписує відповідь'+(v.ph?' ('+esc(v.ph)+')':'')+'.</div>';
+        h+='</div>'; }
+    }
+    h+='<h3 style="margin:18px 0 6px;border-top:1px solid var(--line);padding-top:10px">Частина 2</h3>';
+    for(const o of O){
+      if(o.variants) o.variants.forEach((v,i)=>{h+='<div style="margin:8px 0"><b>'+esc(o.id)+' · В'+(i+1)+'.</b> '+esc(v.text)+'</div>';});
+      else h+='<div style="margin:8px 0"><b>'+esc(o.id)+'.</b> '+esc(o.text)+(o.top?' <span class="pts">завдання на 12 балів</span>':'')+'</div>';
+    }
+    $('tall').innerHTML=h;
+  };
+  $('tlogbtn').onclick=async()=>{TCODE=$('tcode').value; const l=await apiPost({action:'login',code:TCODE}); if(!l.ok){alert('Невірний код.');return;} $('tlogin').classList.add('hidden'); $('ttabs').classList.remove('hidden'); $('tpanel').classList.remove('hidden'); refresh();};
 }
 
 initSqlJs({locateFile:f=>SQLJS_BASE+f}).then(S=>{
