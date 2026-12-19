@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 :root{
   --navy:#1B2A4A; --teal:#1F7F86; --steel:#4F6FA8; --slate:#7A8794;
   --paper:#F4F7F8; --card:#FFFFFF; --ink:#1C2330; --muted:#5B6675; --line:#D5DDE3;
@@ -158,6 +159,75 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
   .bar .btn{width:auto;padding:10px 14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== кабінет учителя (?teacher) ===== */
+.tv{max-width:1400px;margin:0 auto;padding:22px 24px 24px;display:flex;flex-direction:column;min-height:100vh}
+.tv-top{display:flex;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.tv-top>div{flex:1;min-width:220px}
+.tv-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:7px 12px;cursor:pointer;font-size:14px;font-weight:500;text-decoration:none;display:inline-block}
+.tv-btn:hover{border-color:var(--teal)}
+.tv-btn.primary{background:var(--navy);border-color:var(--navy);color:var(--card);font-weight:600}
+.tv-login{max-width:380px;padding:22px;display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.tv-login label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.tv-login input{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:10px 12px;font-size:15px;color:var(--ink)}
+.tv-stats{display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tv-stat{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.tv-stat b{font-size:20px;color:var(--navy)}
+.tv-stat span{color:var(--muted);font-size:13px}
+.tv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tv-chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:4px 11px;font-size:13px;cursor:pointer;color:var(--muted)}
+.tv-chip b{color:var(--ink);margin-left:4px}
+.tv-chip.on{background:var(--navy);border-color:var(--navy);color:var(--card)}
+.tv-chip.on b{color:var(--card)}
+.tv-main{display:grid;grid-template-columns:minmax(360px,1fr) minmax(440px,1.3fr);gap:16px;flex:1;min-height:0;height:calc(100vh - 170px)}
+.tv-panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tv-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-bottom:1px solid var(--line);align-items:center}
+.tv-tools input[type=search]{flex:1 1 170px;min-width:130px;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--paper);color:var(--ink)}
+.tv-tools select{border:1px solid var(--line);border-radius:6px;padding:7px 8px;background:var(--card);color:var(--ink);max-width:170px}
+.tv-chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tv-count{font-size:12px;color:var(--muted);padding:6px 12px;border-bottom:1px solid var(--line)}
+.tv-list{overflow:auto;flex:1;min-height:0}
+.tv-list table{width:100%;border-collapse:collapse}
+.tv-list th{position:sticky;top:0;background:var(--card);text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tv-list tbody tr{cursor:pointer;border-bottom:1px solid var(--line)}
+.tv-list tbody tr:hover{background:var(--paper)}
+.tv-list tbody tr.on{background:var(--soft)}
+.tv-list tbody tr.old td{color:var(--muted)}
+.tv-list td{padding:9px 10px;vertical-align:top;font-size:14px}
+.tv-list td.num{text-align:right;font-variant-numeric:tabular-nums}
+.tv-list td.nw{white-space:nowrap;font-size:13px}
+.tv-nm{font-weight:600}
+.tv-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.tv-tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:4px;background:var(--soft);color:var(--teal);white-space:nowrap}
+.tv-tag.p{background:color-mix(in srgb,var(--steel) 15%,transparent);color:var(--steel)}
+.tv-empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.tv-dwrap{display:flex;flex-direction:column}
+.tv-ph{flex:1;display:grid;place-items:center;color:var(--muted);padding:30px;text-align:center}
+.tv-detail{display:flex;flex-direction:column;flex:1;min-height:0}
+.tv-dhead{padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.tv-dhead h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
+.tv-school{font-size:14px;margin-bottom:4px}
+.tv-meta{color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.tv-self{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:10px;font-size:13px}
+.tv-blk{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tv-bb{width:46px;height:5px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block}
+.tv-bb i{display:block;height:100%;background:var(--teal)}
+.tv-acts{display:flex;gap:8px 12px;flex-wrap:wrap;margin-top:10px;align-items:center;font-size:13px;color:var(--muted)}
+.tv-acts a{color:var(--teal)}
+.tv-pdf{flex:1;min-height:420px;background:var(--paper)}
+.tv-pdf iframe{width:100%;height:100%;border:0;display:block}
+.tv-pdf .tv-ph{height:100%}
+.tv-back{display:none;margin-bottom:8px}
+@media (max-width:980px){
+  .tv{padding:16px}
+  .tv-main{grid-template-columns:1fr;height:auto}
+  .tv-list{max-height:none}
+  .tv-dwrap{position:fixed;inset:0;z-index:20;border-radius:0;display:none}
+  .tv-dwrap.open{display:flex}
+  .tv-back{display:inline-block}
+  .tv-dhead{position:sticky;top:0;background:var(--card);z-index:2}
+  .tv-hm{display:none}
+  .tv-pdf{min-height:70vh}
+}
 </style>
 </head>
 <body>
@@ -226,6 +296,51 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
       <p class="sent" id="p-sent"></p>
     </div>
   </aside>
+</div>
+
+<div class="tv" id="tv" hidden>
+  <header class="tv-top">
+    <div>
+      <p class="course">Впевнене викладання інформатики у старшій профільній школі</p>
+      <h1>Здані роботи</h1>
+    </div>
+    <button class="tv-btn" id="tv-reload" hidden>Оновити</button>
+    <button class="tv-btn" id="tv-out" hidden>Вийти</button>
+  </header>
+  <form class="card tv-login" id="tv-login">
+    <label>Код учителя<input type="password" id="tv-code" autocomplete="current-password" required></label>
+    <button class="tv-btn primary" type="submit" id="tv-enter">Увійти</button>
+    <p class="msg" id="tv-lmsg" role="status"></p>
+  </form>
+  <div id="tv-app" hidden>
+    <div class="tv-stats" id="tv-stats"></div>
+    <div class="tv-main">
+      <section class="card tv-panel" aria-label="Список робіт">
+        <div class="tv-tools">
+          <input type="search" id="tv-q" placeholder="Пошук за ПІБ, закладом або email" aria-label="Пошук">
+          <select id="tv-group" aria-label="Група"><option value="">Усі групи</option></select>
+          <select id="tv-format" aria-label="Формат">
+            <option value="">Усі формати</option>
+            <option value="Навчальна програма">Навчальні програми</option>
+            <option value="Комплект завдань">Комплекти завдань</option>
+          </select>
+          <select id="tv-sort" aria-label="Сортування">
+            <option value="date-desc">Спершу нові</option>
+            <option value="date-asc">Спершу старі</option>
+            <option value="name">За ПІБ</option>
+            <option value="group">За групою</option>
+          </select>
+          <label class="tv-chk"><input type="checkbox" id="tv-old"> Попередні версії</label>
+        </div>
+        <div class="tv-count" id="tv-count"></div>
+        <div class="tv-list" id="tv-list"></div>
+      </section>
+      <section class="card tv-panel tv-dwrap" id="tv-dwrap" aria-label="Робота">
+        <div class="tv-ph" id="tv-ph">Виберіть роботу зі списку, щоб переглянути її.</div>
+        <div class="tv-detail" id="tv-detail" hidden></div>
+      </section>
+    </div>
+  </div>
 </div>
 
 <div class="bar" aria-hidden="false">
@@ -1240,6 +1355,139 @@ init();
 (async () => {
   try { if (window.claude && window.claude.use) dl.api = await window.claude.use("downloads"); } catch (e) {}
 })();
+/* ===== кабінет учителя: samootsinka.html?teacher ===== */
+(function () {
+  if (!new URLSearchParams(location.search).has("teacher")) return;
+  document.title = "Здані роботи";
+  document.querySelector(".wrap").hidden = true;
+  const bar = document.querySelector(".bar"); if (bar) bar.style.display = "none";
+  $("tv").hidden = false;
+
+  const GDAY = { "ІФО_1": "пн", "ІФО_2": "вт", "ІФО_3": "пт", "ІФО_4": "чт" };
+  const BM = { "Навчальна програма": { "А": 30, "Б": 30, "В": 25, "Г": 15 }, "Комплект завдань": { "А": 15, "Б": 45, "В": 30, "Г": 10 } };
+  const T = { rows: [], groups: [], sel: null, code: "", urls: {} };
+  const TF = { q: "", group: "", format: "", sort: "date-desc", old: false };
+  try { Object.assign(TF, JSON.parse(localStorage.getItem("tv-filters") || "{}")); } catch (e) {}
+  const saveTF = () => { try { localStorage.setItem("tv-filters", JSON.stringify(TF)); } catch (e) {} };
+  const gl = g => g ? g + (GDAY[g] ? ` (${GDAY[g]})` : "") : "—";
+  const dt = iso => { const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit" }) + " " + d.toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" }); };
+  const pl = (n, a, b, c) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 12 || y > 14) ? b : c; };
+
+  async function api(action, extra) {
+    const r = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify(Object.assign({ action, code: T.code }, extra || {})) });
+    return r.json();
+  }
+
+  async function login(code, silent) {
+    const m = $("tv-lmsg");
+    if (!SUBMIT_URL) { m.textContent = "У сторінці не вказано адресу скрипта (SUBMIT_URL)."; m.className = "msg err"; return; }
+    T.code = code; $("tv-enter").disabled = true; m.className = "msg"; m.textContent = "Перевіряю…";
+    try {
+      const j = await api("list");
+      if (!j.ok) throw new Error(j.error || "помилка");
+      try { sessionStorage.setItem("tv-code", code); } catch (e) {}
+      T.rows = j.rows; T.groups = j.groups || [];
+      $("tv-login").hidden = true; $("tv-app").hidden = false; $("tv-out").hidden = false; $("tv-reload").hidden = false;
+      initFilters(); render();
+    } catch (e) {
+      try { sessionStorage.removeItem("tv-code"); } catch (x) {}
+      m.className = "msg err"; m.textContent = silent ? "" : "Не вдалося увійти: " + e.message + ".";
+    } finally { $("tv-enter").disabled = false; }
+  }
+
+  function initFilters() {
+    const g = $("tv-group");
+    if (g.options.length === 1) T.groups.forEach(x => g.add(new Option(gl(x), x)));
+    g.value = TF.group; $("tv-q").value = TF.q; $("tv-format").value = TF.format; $("tv-sort").value = TF.sort; $("tv-old").checked = TF.old;
+  }
+
+  function filtered() {
+    const q = TF.q.trim().toLowerCase();
+    const r = T.rows.filter(x => (TF.old || x.current) && (!TF.group || x.group === TF.group) && (!TF.format || x.format === TF.format)
+      && (!q || [x.name, x.email, x.school].some(s => String(s || "").toLowerCase().includes(q))));
+    const by = { "date-desc": (a, b) => b.date.localeCompare(a.date), "date-asc": (a, b) => a.date.localeCompare(b.date),
+      "name": (a, b) => a.name.localeCompare(b.name, "uk"), "group": (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name, "uk") }[TF.sort];
+    return r.sort(by || ((a, b) => b.date.localeCompare(a.date)));
+  }
+
+  function render() {
+    const cur = T.rows.filter(x => x.current), prog = cur.filter(x => x.format === "Навчальна програма").length;
+    $("tv-stats").innerHTML = `
+      <div class="tv-stat"><b>${cur.length}</b><span>${pl(cur.length, "робота", "роботи", "робіт")}</span></div>
+      <div class="tv-stat"><b>${prog}</b><span>${pl(prog, "програма", "програми", "програм")}</span></div>
+      <div class="tv-stat"><b>${cur.length - prog}</b><span>${pl(cur.length - prog, "комплект", "комплекти", "комплектів")} завдань</span></div>
+      <div class="tv-chips">${T.groups.map(g => `<button class="tv-chip${TF.group === g ? " on" : ""}" data-g="${esc(g)}">${esc(gl(g))}<b>${cur.filter(x => x.group === g).length}</b></button>`).join("")}</div>`;
+    const rows = filtered();
+    $("tv-count").textContent = T.rows.length ? `Показано ${rows.length}` : "";
+    if (!T.rows.length) { $("tv-list").innerHTML = '<div class="tv-empty">Подань ще немає.</div>'; return; }
+    if (!rows.length) { $("tv-list").innerHTML = '<div class="tv-empty">Нічого не знайдено. Змініть пошук або фільтри.</div>'; return; }
+    $("tv-list").innerHTML = `<table><thead><tr><th>Учасник</th><th>Група</th><th class="tv-hm">Формат</th><th class="tv-hm">Подано</th><th class="num">Само&shy;оцінка</th></tr></thead><tbody>${rows.map(r => `
+      <tr data-row="${r.row}" class="${r.row === T.sel ? "on" : ""} ${r.current ? "" : "old"}" tabindex="0">
+        <td><div class="tv-nm">${esc(r.name)}${Number(r.version) > 1 ? ` <span class="tv-sub">v${esc(r.version)}</span>` : ""}</div><div class="tv-sub">${esc(r.school || r.email)}</div></td>
+        <td class="nw">${esc(r.group) || "—"}</td>
+        <td class="tv-hm"><span class="tv-tag${r.format === "Навчальна програма" ? " p" : ""}">${r.format === "Навчальна програма" ? "Програма" : "Комплект"}</span></td>
+        <td class="nw tv-hm">${dt(r.date)}</td>
+        <td class="num">${esc(r.self)}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  async function show(row) {
+    const r = T.rows.find(x => x.row === row); if (!r) return;
+    T.sel = row;
+    document.querySelectorAll("#tv-list tbody tr").forEach(tr => tr.classList.toggle("on", +tr.dataset.row === row));
+    $("tv-ph").hidden = true; const d = $("tv-detail"); d.hidden = false; $("tv-dwrap").classList.add("open");
+    const bm = BM[r.format] || BM["Навчальна програма"];
+    const vers = T.rows.filter(x => x.email.toLowerCase() === r.email.toLowerCase()).sort((a, b) => a.version - b.version);
+    const fname = (r.group ? r.group.replace("ІФО", "IFO") + "_" : "") + latin(r.name) + (Number(r.version) > 1 ? "_v" + r.version : "") + ".pdf";
+    d.innerHTML = `
+      <div class="tv-dhead">
+        <button class="tv-btn tv-back" id="tv-back">← До списку</button>
+        <h2>${esc(r.name)}</h2>
+        ${r.school ? `<div class="tv-school">${esc(r.school)}</div>` : ""}
+        <div class="tv-meta"><span>${esc(r.email)}</span><span>${esc(gl(r.group))}</span><span>${esc(r.format)}</span><span>подано ${dt(r.date)}</span>${r.pages ? `<span>${esc(r.pages)} с. роботи</span>` : ""}</div>
+        <div class="tv-self"><b>Самооцінка: ${esc(r.self)} / 100, ${esc(String(r.level).toLowerCase())}</b>
+          ${["А", "Б", "В", "Г"].map(k => { const v = Number(r.blocks[k]) || 0, m = bm[k]; return `<span class="tv-blk">${k} ${esc(r.blocks[k])}/${m}<span class="tv-bb"><i style="width:${Math.min(100, v / m * 100)}%"></i></span></span>`; }).join("")}</div>
+        <div class="tv-acts">
+          <button class="tv-btn" id="tv-open" disabled>Відкрити в новій вкладці</button>
+          <button class="tv-btn" id="tv-dl" disabled>Завантажити PDF</button>
+          ${vers.length > 1 ? `<span>Версії: ${vers.map(v => v.row === r.row ? `<b>${esc(v.version)}</b>` : `<a href="#" data-go="${v.row}">${esc(v.version)}</a>`).join(", ")}${r.current ? "" : " · не актуальна"}</span>` : ""}
+        </div>
+      </div>
+      <div class="tv-pdf" id="tv-pdf"><div class="tv-ph">Завантажую PDF…</div></div>`;
+    $("tv-back").onclick = () => $("tv-dwrap").classList.remove("open");
+    d.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); show(+a.dataset.go); });
+    try {
+      let url = T.urls[row];
+      if (!url) {
+        const j = await api("file", { row });
+        if (!j.ok) throw new Error(j.error || "помилка");
+        const blob = await (await fetch("data:application/pdf;base64," + j.pdf)).blob();
+        url = T.urls[row] = URL.createObjectURL(blob);
+      }
+      if (T.sel !== row) return;
+      $("tv-pdf").innerHTML = `<iframe src="${url}" title="PDF роботи"></iframe>`;
+      $("tv-open").disabled = false; $("tv-open").onclick = () => window.open(url, "_blank");
+      $("tv-dl").disabled = false; $("tv-dl").onclick = () => { const a = document.createElement("a"); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); };
+    } catch (e) {
+      if (T.sel === row) $("tv-pdf").innerHTML = `<div class="tv-ph">Не вдалося завантажити PDF: ${esc(e.message)}.</div>`;
+    }
+  }
+
+  $("tv-login").addEventListener("submit", e => { e.preventDefault(); login($("tv-code").value.trim()); });
+  $("tv-out").onclick = () => { try { sessionStorage.removeItem("tv-code"); } catch (e) {} location.reload(); };
+  $("tv-reload").onclick = async () => { const j = await api("list").catch(() => null); if (j && j.ok) { T.rows = j.rows; render(); } };
+  $("tv-list").addEventListener("click", e => { const tr = e.target.closest("tr[data-row]"); if (tr) show(+tr.dataset.row); });
+  $("tv-list").addEventListener("keydown", e => {
+    const tr = e.target.closest("tr[data-row]"); if (!tr) return;
+    if (e.key === "Enter") show(+tr.dataset.row);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling; if (n) { n.focus(); show(+n.dataset.row); } }
+  });
+  $("tv-stats").addEventListener("click", e => { const b = e.target.closest(".tv-chip"); if (!b) return; TF.group = TF.group === b.dataset.g ? "" : b.dataset.g; $("tv-group").value = TF.group; saveTF(); render(); });
+  const bind = (id, k, ev, get) => $(id).addEventListener(ev, e => { TF[k] = get ? get(e.target) : e.target.value; saveTF(); render(); });
+  bind("tv-q", "q", "input"); bind("tv-group", "group", "change"); bind("tv-format", "format", "change"); bind("tv-sort", "sort", "change"); bind("tv-old", "old", "change", t => t.checked);
+  let saved = ""; try { saved = sessionStorage.getItem("tv-code") || ""; } catch (e) {}
+  if (saved) login(saved, true); else $("tv-code").focus();
+})();
+
 </script>
 </body>
 </html>
