@@ -52,8 +52,8 @@ h1{font-size:30px;line-height:1.15;margin:0 0 6px;color:var(--navy);font-weight:
 .seg button{border:0;background:transparent;border-radius:6px;padding:10px 12px;cursor:pointer;font-weight:500;color:var(--muted);line-height:1.3}
 .seg button[aria-checked="true"]{background:var(--navy);color:var(--card);font-weight:600}
 .seg button:not([aria-checked="true"]):hover{color:var(--ink)}
-.info input{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:9px 11px;font-size:15px;color:var(--ink)}
-.info input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
+.info input,.info select{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:9px 11px;font-size:15px;color:var(--ink)}
+.info input:focus,.info select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 25%,transparent)}
 
 .block{margin:0 0 36px}
 .block-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--navy);padding-bottom:8px;margin-bottom:4px}
@@ -178,7 +178,15 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
         </div>
       </div>
       <label class="wide">Слухач / слухачка<input id="f-name" autocomplete="name" placeholder="Прізвище, ім’я, по батькові"></label>
-      <label class="wide">Електронна пошта<input id="f-email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+      <label class="wide">Заклад освіти<input id="f-school" autocomplete="organization" placeholder="Повна назва закладу освіти, населений пункт"></label>
+      <label>Електронна пошта<input id="f-email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com"></label>
+      <label>Група<select id="f-group">
+        <option value="">Оберіть групу</option>
+        <option value="ІФО_1">ІФО_1 (пн)</option>
+        <option value="ІФО_2">ІФО_2 (вт)</option>
+        <option value="ІФО_3">ІФО_3 (пт)</option>
+        <option value="ІФО_4">ІФО_4 (чт)</option>
+      </select></label>
       <div class="upload">
         <span class="ul" id="ul-label">Файл роботи</span>
         <div class="drop" id="drop" aria-labelledby="ul-label">
@@ -763,7 +771,7 @@ function buildSelfDoc(state, prog) {
     { table: { widths: [120, "*"], body: [
         [{ text: "Слухач / слухачка", color: MUTED }, { text: info.name || "—", bold: true }],
         [{ text: "Дата заповнення", color: MUTED }, dateStr]
-      ].concat(prog ? [[{ text: SET().short, color: MUTED }, `${prog.name} (сторінки 1–${prog.pages} цього файлу)`]] : []) }, layout: "noBorders", margin: [0, 0, 0, 16] },
+      ].concat(info.school ? [[{ text: "Заклад освіти", color: MUTED }, info.school]] : []).concat(info.group ? [[{ text: "Група", color: MUTED }, info.group]] : []).concat(prog ? [[{ text: SET().short, color: MUTED }, `${prog.name} (сторінки 1–${prog.pages} цього файлу)`]] : []) }, layout: "noBorders", margin: [0, 0, 0, 16] },
     {
       table: { widths: [110, "*"], body: [[
         { stack: [
@@ -1080,9 +1088,11 @@ function renderPanel() {
   $("pdf").disabled = !ev.complete || prog.busy || sending;
   const nameOk = (state.info.name || "").trim().length >= 3;
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((state.info.email || "").trim());
-  const canSend = ev.complete && !!prog.pdf && !prog.busy && nameOk && emailOk && !sending;
+  const groupOk = !!state.info.group;
+  const schoolOk = (state.info.school || "").trim().length >= 3;
+  const canSend = ev.complete && !!prog.pdf && !prog.busy && nameOk && schoolOk && emailOk && groupOk && !sending;
   const sendText = sending ? "Надсилаю…" : prog.busy ? "Обробляю файл…" : !ev.complete ? `Оцініть ще ${left} ${plural(left)}`
-    : !prog.pdf ? "Додайте файл роботи" : !nameOk ? "Вкажіть ПІБ" : !emailOk ? "Вкажіть електронну пошту" : "Надіслати роботу";
+    : !prog.pdf ? "Додайте файл роботи" : !nameOk ? "Вкажіть ПІБ" : !schoolOk ? "Вкажіть заклад освіти" : !emailOk ? "Вкажіть електронну пошту" : !groupOk ? "Оберіть групу" : "Надіслати роботу";
   [$("send"), $("send2")].forEach(b => { b.disabled = !canSend; b.hidden = !SUBMIT_URL; });
   $("send").textContent = sendText; $("send2").textContent = canSend ? "Надіслати" : sending ? "Надсилаю…" : "Надіслати";
   if (!SUBMIT_URL) { $("pdf").className = "btn"; $("pdf2") && ($("pdf2").hidden = true); }
@@ -1149,7 +1159,7 @@ async function submitWork() {
     setMsg(`Надсилаю ${mb(bytes.length)}…`);
     const ev = evaluate(state);
     const payload = {
-      name: state.info.name.trim(), email: state.info.email.trim().toLowerCase(),
+      name: state.info.name.trim(), email: state.info.email.trim().toLowerCase(), group: state.info.group, school: state.info.school.trim(),
       format: FORMAT, formatLabel: SET().label,
       total: ev.total, level: selfLevel(ev.total),
       blocks: Object.fromEntries(ev.blocks.map(b => [b.id, b.got])),
@@ -1193,7 +1203,7 @@ $("reset").addEventListener("click", () => {
 });
 
 /* info fields */
-const FIELDS = { "f-name": "name", "f-email": "email" };
+const FIELDS = { "f-name": "name", "f-school": "school", "f-email": "email", "f-group": "group" };
 Object.entries(FIELDS).forEach(([id, k]) => $(id).addEventListener("input", e => { state.info[k] = e.target.value; save(); renderPanel(); }));
 ["best", "improve", "questions"].forEach(k => $("f-" + k).addEventListener("input", e => { state[k] = e.target.value; save(); }));
 
