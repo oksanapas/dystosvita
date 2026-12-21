@@ -66,6 +66,7 @@
   td.c{cursor:pointer;font-weight:bold}
   td.c:hover{outline:2px solid var(--pink);outline-offset:-2px}
   td.full{background:#c8e6c9} td.part{background:#fff3c4} td.zero{background:#f8c9c4} td.none{color:#bbb}
+  td.c .flag{font-size:13px;margin-left:2px}
   td.c small{font-weight:normal;color:var(--muted);margin-left:4px}
   .checks{display:flex;flex-wrap:wrap;gap:8px}
   .checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;
@@ -136,6 +137,14 @@
   .practice .phint{display:none;margin-top:6px;background:var(--hi);border-radius:10px;padding:9px 12px}
   .practice .phint.show{display:block}
   .practice .console{background:#14101a;color:#e8f5e0;border-radius:12px;padding:14px 16px;font:14px/1.75 "Courier New",monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+  .editor{display:grid;grid-template-columns:1fr 220px;gap:12px;align-items:start}
+  @media(max-width:700px){.editor{grid-template-columns:1fr}}
+  .runbox{display:flex;flex-direction:column;gap:8px}
+  .runbox label{margin:0}
+  #runIn{min-height:110px;font-family:"Courier New",Consolas,monospace;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:10px;resize:vertical}
+  .runout{background:#14101a;color:#e8f5e0;border-radius:12px;padding:12px 14px;font:15px/1.6 "Courier New",monospace;white-space:pre-wrap;
+    overflow-wrap:anywhere;margin:12px 0 0;max-height:320px;overflow:auto}
+  .runout .inp{color:#9ad1ff;font-weight:bold}.runout .err{color:#ffb4a8}.runout .tip{color:#ffd479}
   .practice .console .inp2{color:#9ad1ff;font-weight:bold}
   .practice .phints .phint{margin-top:8px}
   .practice .console .todo{color:#7d7387}.practice .console .new{background:#3c2a10;border-radius:4px}
@@ -190,11 +199,19 @@
   </section>
 
   <section id="workArea" style="display:none">
-    <h2>3. Встав свій код</h2>
-    <p class="yep">Програму пиши і запускай в <a href="https://yepython.pp.ua/" target="_blank" rel="noopener">ЄПайтоні ↗</a>, а потім скопіюй її сюди.</p>
-    <textarea id="code" spellcheck="false" placeholder="Скопіюй сюди програму з ЄПайтона (Ctrl+A, Ctrl+C → Ctrl+V)"></textarea>
+    <h2>3. Напиши свій код</h2>
+    <p class="yep" id="yepNote">Пиши програму прямо тут. Щоб спробувати її на своїх числах, введи їх у поле праворуч і натисни «▶ Запустити».</p>
+    <div class="editor">
+      <textarea id="code" spellcheck="false" placeholder="Пиши програму тут, наприклад:&#10;name = input(&quot;Як тебе звати? &quot;)&#10;print(&quot;Привіт,&quot;, name)"></textarea>
+      <div class="runbox">
+        <label for="runIn">Що введе користувач <span class="muted">(кожне значення – з нового рядка)</span></label>
+        <textarea id="runIn" spellcheck="false" placeholder="20&#10;30"></textarea>
+        <button class="btn check" id="btnRun">▶ Запустити</button>
+      </div>
+    </div>
+    <pre id="runOut" class="runout" style="display:none"></pre>
     <div class="actions">
-      <button class="btn check" id="btnCheck">▶ Перевірити</button>
+      <button class="btn check" id="btnCheck">✅ Перевірити</button>
       <button class="btn send" id="btnSend">📨 Здати вчителю</button>
     </div>
     <div id="status"></div>
@@ -230,7 +247,10 @@
       </div>
       <div id="rMsg" class="tmsg"></div>
       <div id="rTable" class="tablewrap"></div>
-      <p class="muted small">Клітинка — остання спроба учня; ×N — кількість спроб. Натисніть клітинку, щоб побачити код.</p>
+      <p class="muted small">Клітинка — остання спроба учня; ×N — кількість спроб. Натисніть клітинку, щоб побачити код.<br>
+        ⚠ — варто поговорити з учнем: у коді є те, чого ще не вивчали, або тренажер не пройдено. Наведіть мишку, щоб побачити причину.<br>
+        ⚠ також ставиться, якщо учень намагався вставити чужий код або часто чи надовго виходив зі сторінки (поріг — AWAY_WARN на початку скрипту).<br>
+        📋 — код вставлено одним шматком (лише для здач, коли вставку було дозволено).</p>
     </section>
 
     <section id="tab-sch" style="display:none">
@@ -279,6 +299,7 @@
     <button class="mclose" id="mClose">✕</button>
     <h2 id="mTitle"></h2>
     <div id="mMeta" class="muted small"></div>
+    <div id="mSignals"></div>
     <div id="mAttempts" class="attempts"></div>
     <pre id="mCode" class="codeview"></pre>
     <div class="row">
@@ -298,6 +319,29 @@
 // Адреса веб-застосунку Apps Script (Розгорнути → Нове розгортання → Веб-застосунок → URL)
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTADF1gbCHFdrdNbPO33mpybKsMa5uVKTq1ySQcvl77QZ6xmvov2ciLpLfzNQKkcYo8g/exec";
 // Класи, дати й завдання вчитель задає у вкладці «Розклад» Google-таблиці
+// Код пишемо прямо на сторінці: вставляти чужий код не можна (свої рядки копіювати можна).
+// Щоб знову дозволити вставку (наприклад, з ЄПайтона), поставте false.
+const PASTE_BLOCK = true;
+// Коли учень виходить зі сторінки під час роботи над задачею — ⚠ у кабінеті, якщо разів або хвилин не менше, ніж тут
+const AWAY_WARN = { times: 3, minutes: 2 };
+
+// Конструкції, яких учні ще не вивчали: у кабінеті вчителя біля такої здачі з'явиться ⚠.
+// Коли тему вивчите, просто видаліть відповідний рядок.
+const UNTAUGHT = [
+  [/\bf["']/, "f-рядок"],
+  [/^\s*def\s/m, "функції def"],
+  [/^\s*(if|elif|else)\b/m, "умова if"],
+  [/^\s*(for|while)\b/m, "цикли"],
+  [/^\s*(import|from)\s/m, "import"],
+  [/\b(round|abs|max|min|sum|len|pow|divmod|str|float)\s*\(/, "функція $1()"],
+  [/\.(format|split|join|strip|upper|lower|replace)\s*\(/, "метод .$1()"],
+  [/\b(sep|end)\s*=/, "print з $1="],
+  [/^\s*(try|except)\b/m, "try/except"],
+  [/\blambda\b|\[[^\]\n]*\bfor\b/, "lambda або генератор списку"],
+  [/#\s*[A-Za-z][A-Za-z ,.'-]{8,}/, "коментар англійською"],
+  [/\b[a-z]+(?:_[a-z]+){2,}\b/, "довгі англійські назви змінних"]
+];
+
 // Новорічне оформлення (сніг, гірлянда, ялинка). Після свят: false
 const DECOR = true;
 /* ============================================================== */
@@ -321,6 +365,44 @@ const TASKS = {
     tests: [
       { inputs: ["Оксана", "піца", "суші", "Теорія великого вибуху"] },
       { inputs: ["Andrii", "borsch", "chips", "Friends"] }
+    ]
+  },
+  "12": {
+    title: "Завдання 12. Стильна ялинка",
+    info: "Червоні кульки продають у коробках по 6, золоті – по 8. Купили r коробок червоних і g коробок золотих і розвішують усі кульки порівну на b гілок. Програма друкує, скільки всього кульок, скільки буде на кожній гілці і скільки залишиться в коробці.",
+    mode: "numbers",
+    tests: [
+      { inputs: ["4", "3", "10"],  expect: [[48], [4], [8]] },
+      { inputs: ["5", "0", "7"],   expect: [[30], [4], [2]] },
+      { inputs: ["0", "2", "4"],   expect: [[16], [4], [0]] },
+      { inputs: ["2", "2", "30"],  expect: [[28], [0], [28]] },
+      { inputs: ["10", "5", "12"], expect: [[100], [8], [4]] },
+      { inputs: ["3", "4", "7"],   expect: [[50], [7], [1]] }
+    ]
+  },
+  "13": {
+    title: "Завдання 13. Відлік до Нового року",
+    info: "Зараз 31 грудня, h годин m хвилин. Програма друкує, скільки годин і хвилин залишилося до опівночі. Наприклад, 20 30 → 3 год 30 хв",
+    mode: "numbers",
+    tests: [
+      { inputs: ["20", "30"], expect: [[3], [30]] },
+      { inputs: ["23", "59"], expect: [[0], [1]] },
+      { inputs: ["12", "0"],  expect: [[12], [0]] },
+      { inputs: ["18", "45"], expect: [[5], [15]] },
+      { inputs: ["9", "5"],   expect: [[14], [55]] },
+      { inputs: ["23", "0"],  expect: [[1], [0]] }
+    ]
+  },
+  "14": {
+    title: "Завдання 14. Гірлянда на вікно",
+    info: "Вводимо ширину a і висоту b вікна в сантиметрах. Гірлянду вішають по верху і по двох боках вікна, лампочки – через кожні 10 см. Програма друкує довжину гірлянди в метрах і кількість лампочок, а потім малює вікно з гірляндою: над вікном – стільки лампочок o~~, скільки поміщається на ширині a.",
+    mode: "numbers",
+    tests: [
+      { inputs: ["120", "150"], expect: [[4.2], [42]], contains: ["o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~"] },
+      { inputs: ["100", "130"], expect: [[3.6], [36]], contains: ["o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~"] },
+      { inputs: ["80", "100"],  expect: [[2.8], [28]], contains: ["o~~o~~o~~o~~o~~o~~o~~o~~"] },
+      { inputs: ["150", "200"], expect: [[5.5], [55]], contains: ["o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~"] },
+      { inputs: ["95", "120"],  expect: [[3.35], [33]], contains: ["o~~o~~o~~o~~o~~o~~o~~o~~o~~"] }
     ]
   },
   "11": {
@@ -484,6 +566,8 @@ function hintFor(err) {
     return "Введено число з крапкою, а програма чекає ціле. Спробуй float() замість int().";
   if (/could not convert string to float/.test(err))
     return "Python не зміг перетворити текст на число. Дробові числа пишемо з крапкою: 7.5";
+  if (/unsupported operand type\(s\) for -: 'str' and 'int'/.test(err))
+    return "Ти віднімаєш число від рядка. Можливо, бракує дужок: \" \" * (3*top-2)";
   if (/can only concatenate str|unsupported operand type|can't multiply sequence/.test(err))
     return "Схоже, ти рахуєш з текстом. Перетвори введення на число: int(input(...)) або float(input(...))";
   if (/^NameError/.test(err))
@@ -598,6 +682,79 @@ function load(k) { try { return localStorage.getItem("zdai_" + k) || ""; } catch
 });
 $("code").addEventListener("input", () => { if (currentTask) store("code_" + currentTask, $("code").value); });
 
+/* ---- сигнали для вчителя: як з'явився код і чи пройдено тренажер ---- */
+function jload(k, d) { try { return JSON.parse(load(k)) || d; } catch (e) { return d; } }
+function jstore(k, v) { store(k, JSON.stringify(v)); }
+function codeMeta(t) { return jload("meta_" + t, { pasted: 0, typed: 0, fromTrainer: false }); }
+function trainerStat(t) { return jload("tstat_" + t, null); }
+let prevLen = 0;
+$("code").addEventListener("input", (e) => {
+  if (!currentTask) return;
+  const v = $("code").value, delta = v.length - prevLen;
+  prevLen = v.length;
+  let m = codeMeta(currentTask);
+  if (!v.trim()) m = Object.assign(m, { pasted: 0, typed: 0, fromTrainer: false });
+  else if (delta > 0 && /^insertFrom(Paste|Drop)/.test(e.inputType || "") && !$("code").dataset.ownPaste) m.pasted += delta;
+  else if (delta > 0) m.typed += delta;
+  delete $("code").dataset.ownPaste;
+  jstore("meta_" + currentTask, m);
+});
+// вставка: свої рядки (вже є в полі) можна, чужий код — ні
+let ignoreAway = false;
+function safeConfirm(msg) { ignoreAway = true; try { return confirm(msg); } finally { setTimeout(() => { ignoreAway = false; }, 300); } }
+["paste", "drop"].forEach(ev => $("code").addEventListener(ev, (e) => {
+  if (!PASTE_BLOCK || !currentTask) return;
+  const txt = ev === "paste" ? (e.clipboardData && e.clipboardData.getData("text")) || "" : (e.dataTransfer && e.dataTransfer.getData("text")) || "";
+  const own = txt.trim() && $("code").value.includes(txt.trim());
+  if (own) { $("code").dataset.ownPaste = "1"; return; }
+  e.preventDefault();
+  const m = codeMeta(currentTask); m.pasteTries = (m.pasteTries || 0) + 1; jstore("meta_" + currentTask, m);
+  setStatus('<span class="msg-bad">Код треба писати тут, вставити його не можна 🙂 Копіювати й вставляти можна лише рядки зі свого ж коду.</span>');
+}));
+// виходи зі сторінки, поки відкрито завдання
+let awayFrom = 0, awayTask = null;
+function goneAway() {
+  if (IS_TEACHER || ignoreAway || !currentTask || awayFrom || $("workArea").style.display === "none") return;
+  awayFrom = Date.now(); awayTask = currentTask;
+}
+function cameBack() {
+  if (!awayFrom) return;
+  const ms = Date.now() - awayFrom; awayFrom = 0;
+  if (ms < 1500) return; // миттєві перемикання не рахуємо
+  const m = codeMeta(awayTask); m.away = (m.away || 0) + 1; m.awayMs = (m.awayMs || 0) + ms; jstore("meta_" + awayTask, m);
+}
+document.addEventListener("visibilitychange", () => { document.hidden ? goneAway() : cameBack(); });
+window.addEventListener("blur", goneAway);
+window.addEventListener("focus", cameBack);
+
+function codeSource(m) {
+  const all = m.pasted + m.typed;
+  if (m.fromTrainer && m.pasted < 20) return "trainer";
+  if (!all) return "unknown";
+  if (m.pasted >= 0.7 * all) return "pasted";
+  if (m.typed >= 0.7 * all) return "typed";
+  return "mixed";
+}
+function signalsFor(t) {
+  const m = codeMeta(t), st = trainerStat(t);
+  return {
+    src: codeSource(m), pasted: m.pasted, typed: m.typed, pasteTries: m.pasteTries || 0, runs: m.runs || 0,
+    away: m.away || 0, awayMin: Math.round((m.awayMs || 0) / 6000) / 10, editorOnly: PASTE_BLOCK,
+    trainer: PRACTICE[t] ? (st ? { done: !!st.done, passed: st.passed || 0, total: st.total || 0, hints: st.hints || 0,
+      min: st.start ? Math.round(((st.end || Date.now()) - st.start) / 60000) : null } : { opened: false }) : null
+  };
+}
+function statUpdate(key, upd) {
+  if (!key.startsWith("practice:")) return; // пісочниця вчителя не рахується
+  const t = key.split(":")[1];
+  const st = trainerStat(t) || { start: Date.now(), passed: 0, total: 0, done: false, hints: 0 };
+  if (upd.passed !== undefined) st.passed = Math.max(st.passed || 0, upd.passed);
+  if (upd.total !== undefined) st.total = upd.total;
+  if (upd.hints !== undefined) st.hints = Math.max(st.hints || 0, upd.hints);
+  if (upd.done && !st.done) { st.done = true; st.end = Date.now(); }
+  jstore("tstat_" + t, st);
+}
+
 function todayISO() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -685,6 +842,8 @@ function renderTasks() {
   $("taskinfo").innerHTML = "<b>" + esc(shown) + "</b><br>" + esc(t.info);
   showPractice(currentTask);
   $("code").value = load("code_" + currentTask);
+  prevLen = $("code").value.length;
+  $("runOut").style.display = "none"; $("runIn").value = "";
   showWork(true);
 }
 
@@ -732,12 +891,16 @@ async function evaluate(taskKey, code) {
     const test = t.tests[i];
     const res = r.err ? { ok: false, missing: [] }
       : (t.mode === "words" ? checkWords(r.printed, test.inputs) : checkNumbers(r.printed, test.expect));
+    const noLines = r.err || !test.contains ? [] : test.contains.filter(x => !r.printed.split("\n").some(l => l.trimEnd() === x));
+    if (noLines.length) res.ok = false;
     if (res.ok) passed++;
     const label = "Перевірка " + (i + 1) + ": ввели " + test.inputs.join(", ");
     let body = "";
     if (r.err) {
       body += '<div class="msg-bad">Помилка: ' + esc(r.err) + "</div>";
       const h = hintFor(r.err); if (h) body += '<div class="hint">💡 ' + esc(h) + "</div>";
+    } else if (noLines.length && !res.missing.length) {
+      body += "<div>Числа правильні, але в малюнку немає рядка:</div><pre>" + noLines.map(esc).join("\n") + "</pre>";
     } else if (!res.ok) {
       body += t.mode === "words"
         ? "<div>У відповіді програми немає: <b>" + esc(res.missing.join(", ")) + "</b></div>"
@@ -771,6 +934,27 @@ function validStudent() {
   return "";
 }
 
+$("btnRun").onclick = async () => {
+  const code = $("code").value;
+  if (!code.trim()) { setStatus('<span class="msg-bad">Спершу напиши програму.</span>'); return; }
+  const inputs = $("runIn").value.split("\n").map(x => x.trim()).filter((x, i, a) => x !== "" || i < a.length - 1);
+  $("btnRun").disabled = $("btnCheck").disabled = $("btnSend").disabled = true;
+  try {
+    const [r] = await runCode(code, [inputs]);
+    setStatus("");
+    let html = showTranscript(r.full, inputs) || "";
+    if (r.err) {
+      const tip = /^EOFError/.test(r.err) ? "Програма просить ще дані. Допиши їх у поле «Що введе користувач» – кожне з нового рядка." : hintFor(r.err);
+      html += (html && !html.endsWith("\n") ? "\n" : "") + '<span class="err">Помилка: ' + esc(r.err) + "</span>" + (tip ? '\n<span class="tip">💡 ' + esc(tip) + "</span>" : "");
+    }
+    $("runOut").innerHTML = html || '<span class="tip">Програма нічого не надрукувала.</span>';
+    $("runOut").style.display = "";
+    const m = codeMeta(currentTask); m.runs = (m.runs || 0) + 1; jstore("meta_" + currentTask, m);
+  } finally {
+    $("btnRun").disabled = $("btnCheck").disabled = $("btnSend").disabled = false;
+  }
+};
+
 $("btnCheck").onclick = async () => {
   $("btnCheck").disabled = $("btnSend").disabled = true;
   try { await check(); } finally { $("btnCheck").disabled = $("btnSend").disabled = false; }
@@ -790,6 +974,7 @@ $("btnSend").onclick = async () => {
       klas: $("klas").value,
       lesson: NABIR ? "" : $("lesson").value,
       task: "Завдання " + currentTask, passed: r.passed, total: r.total,
+      signals: signalsFor(currentTask),
       code: $("code").value.slice(0, 20000)
     };
     await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
@@ -805,6 +990,105 @@ $("btnSend").onclick = async () => {
 /* Типи: "parsons" — скласти програму з готових рядків;
          "steps"   — зібрати код або алгоритм крок за кроком (kind: "code" | "alg"). */
 const PRACTICE = {
+  "12": {
+    type: "steps", kind: "code",
+    ex: ["4 3 10 → 48 кульок, по 4 на гілку, залишок 8", "5 0 7 → 30 кульок, по 4, залишок 2"],
+    lines: ['r=int(input("Коробок червоних: "))', 'g=int(input("Коробок золотих: "))', 'b=int(input("Скільки гілок: "))',
+            "total=r*6+g*8", "each=total//b", "rest=total%b", 'print("Кульок:", total, "На гілці:", each, "Залишок:", rest)'],
+    hint: "Рахуй на прикладі: 4 коробки червоних, 3 коробки золотих, 10 гілок.",
+    steps: [
+      { q: "Програмі потрібні три числа. Які рядки їх отримають?",
+        opts: ['r=input("Коробок червоних: ")\ng=input("Коробок золотих: ")\nb=input("Скільки гілок: ")',
+               'r=int(input("Коробок червоних: "))\ng=int(input("Коробок золотих: "))\nb=int(input("Скільки гілок: "))',
+               "r=4\ng=3\nb=10"], ans: 1, line: 0, also: [1, 2],
+        why: ["input() повертає текст, а з текстом не можна рахувати. Потрібне int(...).", "", "Тоді програма завжди рахуватиме тільки 4, 3 і 10, а числа має вводити користувач."],
+        ok: "Так! Рахуватимемо на прикладі 4 коробки червоних, 3 коробки золотих і 10 гілок." },
+      { q: "Скільки червоних кульок у 4 коробках по 6?", num: 24, hint: "4 · 6", ok: "Так! 24 червоні кульки." },
+      { q: "А скільки золотих кульок у 3 коробках по 8?", num: 24, hint: "3 · 8", ok: "Так! 24 золоті. Разом 24 + 24 = 48 кульок." },
+      { q: "Яка команда обчислить, скільки всього кульок?", opts: ["total=r+g*8", "@3", "total=(r+g)*14"], ans: 1, line: 3,
+        why: ["Червоні коробки забули помножити на 6: вийде 4 + 24 = 28.", "", "(4 + 3) · 14 = 98 – так було б, якби в кожній коробці лежали і 6 червоних, і 8 золотих."],
+        ok: "Так! 4 · 6 + 3 · 8 = 48. Множення виконується раніше за додавання, тож дужки не потрібні." },
+      { q: "48 кульок розвішують порівну на 10 гілок. Скільки повних кульок буде на кожній гілці?", num: 4, hint: "10 · 4 = 40, а 10 · 5 = 50 – це вже більше за 48.", ok: "Так! По 4 кульки." },
+      { q: "Яка команда знайде, скільки кульок на кожній гілці?", opts: ["each=total/b", "@4", "each=total%b"], ans: 1, line: 4,
+        why: ["/ дасть 4.8 – але кульку не розріжеш!", "", "% дає остачу – кульки, що залишаться в коробці, а не на гілці."], ok: "Так! 48 // 10 = 4." },
+      { q: "А скільки кульок залишиться в коробці?", num: 8, hint: "На 10 гілок повісили по 4 – це 40 кульок. Скільки з 48 залишилось?", ok: "Так! 48 − 40 = 8. У Python: 48 % 10." },
+      { q: "Яка команда знайде, скільки кульок залишилось?", opts: ["rest=total-b", "@5", "rest=total//b"], ans: 1, line: 5,
+        why: ["48 − 10 = 38 – так ніби на кожну гілку повісили лише одну кульку.", "", "// – це кульки на гілці, їх ми вже знайшли."], ok: "Так! 48 % 10 = 8." },
+      { q: "Виведи результат.", opts: ["@6", 'print("Кульок: total На гілці: each Залишок: rest")', "print(total, each)"], ans: 0, line: 6,
+        why: ["", "Усе в лапках надрукується буквально – слова total, each і rest замість чисел.", "Забули залишок – а саме його ми рахували останнім."],
+        ok: "Так! Програма готова. А що вийде, якщо гілок більше, ніж кульок?" }
+    ]
+  },
+  "13": {
+    type: "steps", kind: "code",
+    ex: ["20 30 → 3 год 30 хв", "23 59 → 0 год 1 хв", "12 0 → 12 год 0 хв"],
+    lines: ['h=int(input("Котра година? "))', 'm=int(input("Скільки хвилин? "))', "now=h*60+m", "left=24*60-now",
+            "lh=left//60", "lm=left%60", 'print("До Нового року:", lh, "год", lm, "хв")'],
+    hint: "Коли все переведено в хвилини, рахувати час легко – як у «Серіалі».",
+    steps: [
+      { q: "Які рядки отримають від користувача поточний час?",
+        opts: ['h=int(input("Котра година? "))\nm=int(input("Скільки хвилин? "))', 'h=input("Котра година? ")\nm=input("Скільки хвилин? ")', 'h=int(input("Котра година і хвилина? "))'],
+        ans: 0, line: 0, also: [1],
+        why: ["", "input() повертає текст, а з текстом не можна рахувати. Потрібне int(...).", "Одним input не отримати двох чисел: «20 30» не перетвориться на ціле число – буде помилка ValueError."],
+        ok: "Так! Рахуватимемо на прикладі: зараз 20:30." },
+      { q: "Скільки хвилин у добі?", num: 1440, hint: "24 години по 60 хвилин.", ok: "Так! 24 · 60 = 1440 хвилин." },
+      { q: "Зараз 20:30. Скільки хвилин минуло від початку доби (від 0:00)?", num: 1230, hint: "20 годин по 60 хвилин і ще 30 хвилин.", ok: "Так! 20 · 60 + 30 = 1230 хвилин." },
+      { q: "Яка команда переведе поточний час у хвилини від 0:00?", opts: ["now=h+m", "@2", "now=h*60*m"], ans: 1, line: 2,
+        why: ["20 + 30 = 50 – години й хвилини не можна просто додати, спершу години треба перевести в хвилини.", "", "20 · 60 · 30 = 36000 – хвилини треба додати, а не помножити."], ok: "Так! now = 20 · 60 + 30 = 1230." },
+      { q: "Скільки хвилин залишилося до опівночі?", num: 210, hint: "Від 1440 хвилин у добі відніми 1230, що вже минули.", ok: "Так! 1440 − 1230 = 210 хвилин." },
+      { q: "Яка команда це обчислить?", opts: ["left=24-now", "@3", "left=now-24*60"], ans: 1, line: 3,
+        why: ["24 – це години, а now – хвилини. Так не можна віднімати.", "", "Вийде від’ємне число: 1230 − 1440 = −210."], ok: "Так! left = 1440 − 1230 = 210." },
+      { q: "210 хвилин – скільки це повних годин?", num: 3, hint: "60 · 3 = 180, а 60 · 4 = 240 – це вже більше за 210.", ok: "Так! 3 години і ще 210 − 180 = 30 хвилин." },
+      { q: "Які команди знайдуть години й хвилини, що залишились?",
+        opts: ["lh=left/60\nlm=left%60", "lh=left//60\nlm=left%60", "lh=left%60\nlm=left//60"], ans: 1, line: 4, also: [5],
+        why: ["/ дасть 3.5 години – а нам потрібні повні години й окремо хвилини.", "", "Переплутали: години – це скільки разів уміщується 60 (//), а хвилини – остача (%)."],
+        ok: "Так! 210 // 60 = 3, 210 % 60 = 30." },
+      { q: "Виведи результат.", opts: ['print("До Нового року:", left, "хв")', "@6", "print(lh + lm)"], ans: 1, line: 6,
+        why: ["Це теж правда, але ми хотіли години й хвилини окремо – 210 хв читати незручно.", "", "3 + 30 = 33 – це число нічого не означає."],
+        ok: "Так! До Нового року: 3 год 30 хв 🎆 А що виведе програма о 0:00?" }
+    ]
+  },
+  "14": {
+    type: "steps", kind: "code",
+    ex: ["120 150 → 4.2 м, 42 лампочки", "95 120 → 3.35 м, 33 лампочки"],
+    lines: ['a=int(input("Ширина вікна, см: "))', 'b=int(input("Висота вікна, см: "))', "length=a+2*b", "n=length//10",
+            'print("Гірлянда:", length/100, "м. Лампочок:", n)', "top=a//10", 'print("o~~" * top)',
+            'print("|" + " " * (3*top-2) + "|")', 'print("|" + " " * (3*top-2) + "|")', 'print("|" + "_" * (3*top-2) + "|")'],
+    doneText: "Програму зібрано! Для вікна 120 на 150 см вона надрукує:<pre class=\"console\" style=\"margin-top:8px\">Гірлянда: 4.2 м. Лампочок: 42\no~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~\n|                                  |\n|                                  |\n|__________________________________|</pre>Перенеси код у поле здачі, перевір і здай.",
+    hint: "Рахуй на прикладі: вікно 120 см завширшки і 150 см заввишки.",
+    steps: [
+      { q: "Які рядки отримають ширину і висоту вікна?",
+        opts: ['a=input("Ширина вікна, см: ")\nb=input("Висота вікна, см: ")', 'a=int(input("Ширина вікна, см: "))\nb=int(input("Висота вікна, см: "))', "a=120\nb=150"],
+        ans: 1, line: 0, also: [1],
+        why: ["input() повертає текст, а з текстом не можна рахувати. Потрібне int(...).", "", "Тоді програма завжди рахуватиме тільки вікно 120 на 150."],
+        ok: "Так! Рахуватимемо на прикладі вікна 120 на 150 см." },
+      { q: "Гірлянду вішають по верху вікна і по двох боках. Скільки сантиметрів гірлянди треба для вікна 120 на 150 см?", num: 420,
+        hint: "Верх – 120 см, і ще два боки по 150 см.", ok: "Так! 120 + 150 + 150 = 420 см." },
+      { q: "Яка команда обчислить довжину гірлянди?", opts: ["length=a+b", "@2", "length=(a+b)*2"], ans: 1, line: 2,
+        why: ["Забули другий бік: 120 + 150 = 270.", "", "Це периметр усього вікна, а по низу гірлянду не вішають."], ok: "Так! length = 120 + 2 · 150 = 420." },
+      { q: "Лампочки йдуть через кожні 10 см. Скільки лампочок на 420 см?", num: 42, hint: "Скільки разів по 10 см уміщується в 420 см?", ok: "Так! 42 лампочки." },
+      { q: "Яка команда знайде кількість лампочок?", opts: ["n=length/10", "@3", "n=length%10"], ans: 1, line: 3,
+        why: ["/ дасть 42.0, а для вікна 95 на 120 см – 33.5 лампочки. Половинки лампочки не буває!", "", "% дає остачу – 0 см, а не кількість лампочок."], ok: "Так! 420 // 10 = 42." },
+      { q: "Скільки це метрів – 420 см?", num: 4.2, hint: "В 1 метрі – 100 сантиметрів.", ok: "Так! 420 / 100 = 4.2 м." },
+      { q: "Яка команда надрукує довжину в метрах і кількість лампочок?",
+        opts: ["@4", 'print("Гірлянда:", length//100, "м. Лампочок:", n)', 'print("Гірлянда:", length*100, "м. Лампочок:", n)'], ans: 0, line: 4,
+        why: ["", "// 100 відкине дробову частину: 4 м замість 4.2 – гірлянди не вистачить!", "Множення на 100 перетворить 420 см не на метри, а на 42000."],
+        ok: "Так! Тепер намалюємо вікно з гірляндою." },
+      { q: "Ось вікно 120 см завширшки. Над ним висить гірлянда: кожна лампочка o і два дротики ~~ займають 10 см. Як обчислити, скільки лампочок зверху?",
+        pre: "o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~o~~\n|                                  |\n|                                  |\n|__________________________________|", opts: ["@5", "top=length//10", "top=a/10"], ans: 0, line: 5,
+        why: ["", "Це лампочки всієї гірлянди, а нам потрібні лише ті, що над вікном.", "/ дасть дробове число, а рядок можна помножити лише на ціле."],
+        ok: "Так! 120 // 10 = 12 лампочок над вікном." },
+      { q: "Як надрукувати гірлянду над вікном – o~~ повторюється top разів?", opts: ['print("o~~") * top', "@6", 'print("o~~" + top)'], ans: 1, line: 6,
+        why: ["Множити треба рядок усередині дужок print, а не саму команду – буде помилка TypeError.", "", "Рядок не можна додати до числа – буде помилка TypeError."],
+        ok: "Так! Як у сніговиків: рядок, помножений на число." },
+      { q: "Рядок гірлянди для 12 лампочок має 12 · 3 = 36 символів. Рамка вікна має бути такої самої ширини: паличка |, пробіли, паличка |. Скільки пробілів між паличками?", num: 34,
+        hint: "Від 36 символів відніми дві палички.", ok: "Так! 36 − 2 = 34, тобто 3 · top − 2." },
+      { q: "Яка команда намалює бік вікна такої ж ширини, як гірлянда?",
+        opts: ['print("|" + " " * 3*top-2 + "|")', "@7", 'print("|" + " " * top + "|")'], ans: 1, line: 7, also: [8, 9],
+        why: ["Без дужок Python спершу помножить пробіл на 3 і на top, а потім спробує відняти 2 від рядка – помилка TypeError.", "", "Вікно вийде втричі вужче за гірлянду."],
+        ok: "Так! Рядки «склеюються» знаком +. Ще один такий самий рядок – і низ вікна, де замість пробілів _." }
+    ]
+  },
   "11": {
     type: "hints",
     demo: [["Як тебе звати? ", "Оксана"], ["Яка твоя улюблена страва? ", "вареники"], ["Оксана любить вареники!", ""]],
@@ -988,11 +1272,14 @@ function showPractice(k, boxId) {
   if (!p) { box.style.display = "none"; return; }
   box.style.display = "";
   if (!P_CACHE[key]) P_CACHE[key] = buildPractice(k, p, key);
+  if (boxId === "practice" && !trainerStat(k))
+    statUpdate(key, { total: p.steps ? p.steps.length : p.type === "parsons" ? 1 : p.hints ? p.hints.length : 0 });
   box.appendChild(P_CACHE[key]);
 }
 
 function practiceDone(key, code, text) {
   const k = key.split(":")[1], teacher = key.startsWith("xPractice:");
+  statUpdate(key, { done: true });
   const out = P_CACHE[key].querySelector(".pdone");
   out.innerHTML = '<div class="msg good"><b>' + text + "</b>" + (code
     ? '<div class="bar"><button class="btn send ptransfer">⬇ Перенести код у поле здачі</button></div>' : "") + "</div>";
@@ -1004,9 +1291,11 @@ function practiceDone(key, code, text) {
   };
   else if (code) out.querySelector(".ptransfer").onclick = () => {
     if ($("code").value.trim() && $("code").value.trim() !== code.trim() &&
-        !confirm("У полі «Твій код» уже є інший код. Замінити його?")) return;
+        !safeConfirm("У полі «Твій код» уже є інший код. Замінити його?")) return;
     $("code").value = code;
     store("code_" + k, code);
+    prevLen = code.length;
+    jstore("meta_" + k, Object.assign(codeMeta(k), { pasted: 0, typed: 0, fromTrainer: true }));
     $("results").innerHTML = "";
     setStatus('<span class="msg-ok">Код у полі. Натисни ▶ Перевірити, а потім 📨 Здати вчителю.</span>');
     $("workArea").scrollIntoView({ behavior: "smooth" });
@@ -1040,6 +1329,7 @@ function buildPractice(k, p, key) {
     btn.onclick = () => {
       if (shown >= p.hints.length) return;
       root.querySelector(".phints").insertAdjacentHTML("beforeend", '<div class="phint show">' + (shown + 1) + ". " + esc(p.hints[shown]) + "</div>");
+      statUpdate(key, { hints: shown + 1 });
       shown++; upd();
     };
     upd();
@@ -1090,6 +1380,7 @@ function parsons(k, p, root) { // k тут — ключ екземпляра т�
     if (good) {
       items.forEach(i => i.el.classList.add("ok"));
       fb.className = "msg pfb";
+      statUpdate(k, { passed: 1, total: 1 });
       practiceDone(k, items.map(i => i.l.code).join("\n"), "Чудово! Програма складена правильно. " + p.okMsg);
     } else {
       fb.className = "msg pfb err";
@@ -1129,6 +1420,7 @@ function steps(k, p, root) { // k тут — ключ екземпляра тр�
     const fb = el.querySelector(".fb");
     el.querySelector(".hintbtn").onclick = () => el.querySelector(".phint").classList.toggle("show");
     const pass = () => {
+      statUpdate(k, { passed: i + 1, total: p.steps.length });
       fb.className = "fb good"; fb.innerHTML = rich(st.ok); el.classList.add("done");
       el.querySelector(".hintbtn").remove(); el.querySelector(".phint").remove();
       if (st.line !== undefined) { found[st.line] = L(st.text) || p.lines[st.line]; fresh = st.line; }
@@ -1332,8 +1624,11 @@ function tRenderResults() {
       const last = list[list.length - 1];
       sent[t] = (sent[t] || 0) + 1;
       if (scoreClass(last.score) === "full") full[t] = (full[t] || 0) + 1;
-      html += '<td class="c ' + scoreClass(last.score) + '" data-key="' + esc(key + "|" + t) + '">' + esc(last.score) +
-        (list.length > 1 ? "<small>×" + list.length + "</small>" : "") + "</td>";
+      const sg = tSignals(last, t);
+      const tip = sg.warn.concat(sg.info).join("\n");
+      html += '<td class="c ' + scoreClass(last.score) + '" data-key="' + esc(key + "|" + t) + '" title="' + esc(tip) + '">' + esc(last.score) +
+        (list.length > 1 ? "<small>×" + list.length + "</small>" : "") +
+        (sg.warn.length ? ' <span class="flag">⚠</span>' : "") + (sg.paste ? ' <span class="flag">📋</span>' : "") + "</td>";
     });
     html += "</tr>";
   });
@@ -1341,6 +1636,38 @@ function tRenderResults() {
     tasks.map(t => "<td>" + (full[t] || 0) + " / " + (sent[t] || 0) + "</td>").join("") + "</tr></tfoot></table>";
   $("rTable").innerHTML = html;
   $("rTable").querySelectorAll("td.c").forEach(td => td.onclick = () => tOpen(cell[td.dataset.key], people[td.dataset.key.split("|")[0]], td.dataset.key.split("|")[1]));
+}
+
+// Сигнали однієї здачі: warn — підстави для ⚠, paste — позначка 📋, info — довідка
+function tSignals(a, task) {
+  const warn = [], info = [];
+  const found = [];
+  UNTAUGHT.forEach(([re, label]) => {
+    const m = String(a.code).match(re);
+    if (m) found.push(label.replace("$1", m[1] || ""));
+  });
+  if (found.length) warn.push("Незнайомі конструкції: " + [...new Set(found)].join(", "));
+  let sig = {};
+  try { sig = a.signals ? JSON.parse(a.signals) : {}; } catch (e) {}
+  const hasSig = !!a.signals;
+  if (PRACTICE[task] && hasSig && sig.src !== "trainer") {
+    const tr = sig.trainer;
+    if (!tr || tr.opened === false) warn.push("Тренажер не відкривав");
+    else if (!tr.done) warn.push("Тренажер не пройдено: кроків " + tr.passed + " з " + tr.total);
+    else info.push("Тренажер пройдено" + (tr.min !== null && tr.min !== undefined ? " за " + tr.min + " хв" : ""));
+  } else if (PRACTICE[task] && sig.trainer && sig.trainer.done) info.push("Тренажер пройдено" + (sig.trainer.min != null ? " за " + sig.trainer.min + " хв" : ""));
+  if (sig.trainer && sig.trainer.hints) info.push("Відкрив підказок: " + sig.trainer.hints);
+  if (sig.pasteTries) warn.push("Намагався вставити чужий код: " + sig.pasteTries + " раз(и)");
+  if (sig.away) {
+    const line = "Виходив зі сторінки: " + sig.away + " раз(и), разом " + sig.awayMin + " хв";
+    (sig.away >= AWAY_WARN.times || sig.awayMin >= AWAY_WARN.minutes ? warn : info).push(line);
+  } else if (sig.editorOnly) info.push("не виходив зі сторінки");
+  if (sig.runs) info.push("запускав програму: " + sig.runs + " раз(и)");
+  const SRC = { trainer: "код перенесено з тренажера", typed: "код набрано на сторінці", pasted: "код вставлено одним шматком",
+                mixed: "код частково набрано, частково вставлено", unknown: "код був збережений у браузері з минулого разу" };
+  if (hasSig) info.unshift(SRC[sig.src] || "");
+  else info.push("для цієї здачі сигналів немає (здано до оновлення сторінки)");
+  return { warn, info, paste: sig.src === "pasted" };
 }
 
 function tOpen(list, person, task) {
@@ -1360,6 +1687,9 @@ function tShowAttempt(i) {
     " · результат " + a.score + " · спроба " + (i + 1) + " з " + M.list.length;
   $("mAttempts").querySelectorAll("button").forEach(b => b.classList.toggle("active", Number(b.dataset.i) === i));
   $("mCode").textContent = a.code;
+  const sg = tSignals(a, M.task);
+  $("mSignals").innerHTML = (sg.warn.length ? '<div class="hint" style="margin-top:10px">' + sg.warn.map(w => "⚠ " + esc(w)).join("<br>") + "</div>" : "") +
+    '<div class="muted small" style="margin-top:6px">' + sg.info.filter(Boolean).map(esc).join(" · ") + "</div>";
   $("mResult").innerHTML = "";
   $("mCopy").textContent = "📋 Копіювати код";
 }
@@ -1466,6 +1796,7 @@ function tTryShow() {
     (t.mode === "words" ? "Мають бути у виводі" : "Очікувані числа у виводі") + "</th></tr></thead><tbody>" +
     t.tests.map((x, i) => "<tr><td>" + (i + 1) + '</td><td class="nm">' + esc(x.inputs.join(", ")) + '</td><td class="nm">' +
       esc(t.mode === "words" ? x.inputs.join(", ") : x.expect.map(a => a.length > 1 ? a.join(" або ") : a[0]).join("; ")) +
+      (x.contains ? "<br><small>і рядок: " + esc(x.contains.join(" | ")) + "</small>" : "") +
       "</td></tr>").join("") + "</tbody></table>";
   showPractice(k, "xPractice");
   $("xPracticeBar").style.display = PRACTICE[k] ? "" : "none";
@@ -1516,6 +1847,7 @@ function applyDecor() {
   document.body.appendChild(snow);
 }
 
+if (!PASTE_BLOCK) $("yepNote").innerHTML = 'Програму можна писати тут або в <a href="https://yepython.pp.ua/" target="_blank" rel="noopener">ЄПайтоні ↗</a> і скопіювати сюди.';
 if (IS_TEACHER) initTeacher();
 else {
   if (NABIR) {
