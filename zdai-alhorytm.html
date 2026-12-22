@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Здай алгоритм · 10 клас</title>
+<style>
+:root{--dark:#26215C;--acc:#312B73;--lav:#9791E0;--soft:#EEEDFB;--line:#D9D6F3;--txt:#2b2a33;--muted:#6b6880;--ok:#1E7B4C;--okbg:#E6F4EC;--bad:#B3261E;--badbg:#FCEBEA;--warn:#8A5A00;--warnbg:#FFF4D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:#F7F6FD;font-size:16px;line-height:1.45}
+header{background:var(--dark);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700}
+header span{color:#CFCBF5;font-size:14px}
+main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+select,input[type=text],input[type=password],input[type=date]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:150px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+button.ghost{background:var(--soft);color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:96px;font:15px/1.4 "Courier New",Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:#FBFAFF;resize:vertical}
+.task h3{margin:0 0 4px;font-size:17px;color:var(--dark)}
+.hint{color:var(--muted);font-size:14px;font-style:italic;margin:2px 0 8px}
+.btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.status{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:15px}
+.status.ok{background:var(--okbg);color:var(--ok)}
+.status.bad{background:var(--badbg);color:var(--bad)}
+.status.warn{background:var(--warnbg);color:var(--warn)}
+.status.info{background:var(--soft);color:var(--acc)}
+table.res{border-collapse:collapse;margin-top:10px;font-size:14px}
+table.res th,table.res td{border:1px solid var(--line);padding:4px 10px;text-align:left}
+table.res th{background:var(--soft);color:var(--dark)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.badge.sent{background:var(--soft);color:var(--acc)}
+details summary{cursor:pointer;color:var(--acc);font-weight:600}
+.schema{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px;font-size:14px}
+.schema div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.schema b{color:var(--dark)}
+.muted{color:var(--muted);font-size:14px}
+.hidden{display:none}
+.grid{overflow-x:auto}
+nav.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;background:#F7F6FD;padding:10px 0 12px;margin-bottom:4px}
+nav.tabs button{background:var(--soft);color:var(--acc)}
+nav.tabs button.on{background:var(--acc);color:#fff}
+.tpane{display:none}.tpane.on{display:block}
+.mono{font-family:"Courier New",monospace}
+</style>
+<style>
+.q h3{margin:0 0 6px;font-size:17px;color:var(--dark)}
+.q .pts{font-size:13px;color:var(--muted);font-weight:400;margin-left:6px}
+.opt{display:block;padding:6px 10px;margin:4px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--txt);font-size:15px}
+.opt:hover{background:var(--soft)}
+.opt input{margin-right:8px}
+pre.code{background:#F3F2FA;border-radius:8px;padding:10px 12px;margin:6px 0 10px;font:15px/1.4 "Courier New",monospace;white-space:pre-wrap}
+.mrow{display:flex;gap:10px;align-items:center;margin:6px 0}
+.mrow b{min-width:90px;font-family:"Courier New",monospace}
+.sect{margin:22px 0 8px;color:var(--dark);font-size:19px}
+.res-q{display:inline-block;margin:3px;padding:3px 9px;border-radius:14px;font-size:14px}
+.top{border:2px solid #C9A227}
+#tdetail .ans{font-family:"Courier New",monospace;white-space:pre-wrap;background:#FBFAFF;border-radius:6px;padding:4px 8px;margin:4px 0}
+</style>
+<style>
+.wu{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fff}
+.wu .row{align-items:center}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tcard{border:2px solid var(--line);border-radius:10px;padding:6px 10px;min-width:120px;background:#fff;font-size:14px}
+.tcard.cur{border-color:var(--acc);background:var(--soft)}
+.tcard.done{opacity:.55}
+.tcard b{display:block;color:var(--dark)}
+.trace-code{font:15px/1.5 "Courier New",monospace;background:#F3F2FA;border-radius:8px;padding:8px 12px;white-space:pre}
+.trace-code .hl{background:#FFF1A8;display:inline-block;width:100%}
+.ed{min-height:170px;tab-size:4}
+.out{font:14px/1.4 "Courier New",monospace;background:#1f1c3d;color:#EDEBFF;border-radius:8px;padding:8px 12px;margin-top:8px;white-space:pre-wrap;max-height:220px;overflow:auto}
+.out .err{color:#FFB4AB}
+.hints .h{background:var(--warnbg);color:#5a4100;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:15px}
+.hints .h pre{background:#fff8e6;border-radius:6px;padding:6px 10px;margin:6px 0 0;font:14px/1.4 "Courier New",monospace;white-space:pre-wrap}
+.cheat code,.task code,.hint code{font-family:"Courier New",monospace;background:#F3F2FA;padding:0 4px;border-radius:4px}
+.modal{position:fixed;inset:0;background:rgba(20,16,50,.45);display:flex;align-items:center;justify-content:center;z-index:20}
+.modal .card{max-width:640px;width:92%}
+.flag{color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>Здай алгоритм</h1><span>10 клас · алгоритми обробки даних · Python</span></header>
+<main>
+<section id="teacher" class="hidden">
+  <div class="card" id="tlogin">
+    <h3 style="margin-top:0">Режим учителя</h3>
+    <div class="row"><div><label for="tcode">Код учителя</label><input type="password" id="tcode"></div><button id="tlogbtn">Увійти</button></div>
+  </div>
+  <div class="btns hidden" id="ttabs" style="margin:0 0 12px">
+    <button id="tabRes">📊 Результати</button>
+    <button class="ghost" id="tabPrev">👁 Перегляд уроку</button>
+  </div>
+  <div class="card hidden" id="tprev">
+    <h3 style="margin-top:0">Перегляд уроку очима учня</h3>
+    <div class="row">
+      <div><label for="plesson">Урок</label><select id="plesson"></select></div>
+      <div><label for="pname">Дані для учня (прізвище та ім’я)</label><input type="text" id="pname" value="Зразок Учень"></div>
+      <button class="ghost" id="pgo">Показати</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">Ви бачите урок з даними цього учня. Нічого не надсилається.</p>
+    <div id="pkeys"></div>
+  </div>
+  <div class="card hidden" id="tpanel">
+    <h3 style="margin-top:0">Результати</h3>
+    <div class="row">
+      <div><label for="rcls">Клас</label><select id="rcls"><option value="*">Усі класи</option></select></div>
+      <div><label for="rles">Урок</label><select id="rles"><option value="*">Усі уроки</option></select></div>
+      <label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" id="rall" checked> усі спроби</label>
+      <button id="rload">⟳ Оновити</button>
+    </div>
+    <p class="muted" id="rstamp" style="margin:8px 0 0"></p>
+    <div class="grid" id="rtable"></div>
+  </div>
+  <div id="tdetail"></div>
+</section>
+
+<section id="student">
+  <div class="card" id="whoCard">
+    <div class="row">
+      <div><label for="cls">Клас</label><select id="cls"><option value="">— оберіть —</option></select></div>
+      <div style="flex:1;min-width:220px"><label for="name">Прізвище та ім’я</label><input type="text" id="name" placeholder="Коваль Олена" style="width:100%"></div>
+      <div><label for="lesson">Урок</label><select id="lesson"></select></div>
+      <button id="startBtn">Почати</button>
+    </div>
+    <p class="muted" id="loadmsg">Завантаження Python…</p>
+  </div>
+  <div id="work" class="hidden"></div>
+</section>
+</main>
+
+<script>
+// ====== НАЛАШТУВАННЯ ======
+const API_URL = 'https://script.google.com/macros/s/AKfycbyXu0okCcQRRNBjcf1297ZW0t3I_8GKWN3Hkjr5fWaZn5vDYUSkr5bAzQ1NkKqe3xuKbg/exec';
+const CLASSES = ['10А','10Б','10В','10Г'];
+const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const RUN_TIMEOUT = 6000; // мс
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtN=x=>String(x).replace('.',',');
+let PFX='za_', PREVIEW=false;
+function store(k,v){try{localStorage.setItem(PFX+k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(PFX+k)||''}catch(e){return ''}}
+
+// ====== ВИПАДКОВІ ДАНІ ДЛЯ КОЖНОГО УЧНЯ ======
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rngFrom(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pick=(r,arr)=>arr[Math.floor(r()*arr.length)];
+function shuffleR(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const ARTISTS=['Світанок','Ліхтарі','Тепла хвиля','Кава з молоком','Дощ у Львові','Північ','Сині вікна','Лелеки'];
+const TITLES=['Мрія','Додому','Ранок','Вітер','Місто','Зорі','Тиша','Літо','Мости','Сонце','Пульс','Хвилі','Птахи','Дорога','Сни','Світло','Ріка','Небо','Тепло','Кроки','Вогні','Ліс','Простір','Обрій','Злива','Гомін','Іскра','Березень','Маяк','Далі'];
+const GENRES=['поп','рок','інді','електроніка'];
+function genTracks(r,n){
+  const arts=shuffleR(r,ARTISTS).slice(0,4), tit=shuffleR(r,TITLES).slice(0,n);
+  return tit.map(t=>({title:t,artist:pick(r,arts),genre:pick(r,GENRES),sec:ri(r,140,320),plays:ri(r,12,990)*100}));
+}
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+// ====== УРОКИ ======
+const L6_TRACE_CODE=["total = 0","for t in tracks[:6]:","    if t['genre'] == my_genre:","        total += t['sec']","print(total)"];
+const LESSONS={
+ '6':{
+  title:'Урок 6. Від таблиці до Python',
+  gen(seed){
+    for(let k=0;k<500;k++){
+      const r=rngFrom(seed+k*7919); const tracks=genTracks(r,12);
+      const byA={},byG={},sumA={};
+      tracks.forEach(t=>{byA[t.artist]=(byA[t.artist]||0)+1;byG[t.genre]=(byG[t.genre]||0)+1;sumA[t.artist]=(sumA[t.artist]||0)+t.plays;});
+      const As=Object.keys(byA).filter(a=>byA[a]>=2), Gs=Object.keys(byG).filter(g=>byG[g]>=2);
+      if(!As.length||!Gs.length) continue;
+      const my_artist=pick(r,As), my_genre=pick(r,Gs);
+      const first6=tracks.slice(0,6).filter(t=>t.genre===my_genre).length; if(first6<2||first6>4) continue;
+      const sums=Object.values(sumA).sort((a,b)=>b-a); if(sums.length>1&&sums[0]===sums[1]) continue;
+      const limit=ri(r,3,7)*10000; const cnt=tracks.filter(t=>t.plays>limit).length; if(cnt<2||cnt>10) continue;
+      return {tracks,vars:{my_artist,my_genre},limit};
+    }
+  },
+  cheat:`<p><code>for t in tracks:</code> — перебрати всі треки; <code>t['genre']</code> — значення поля треку.</p>
+<p><code>if умова:</code> … <code>==</code> дорівнює, <code>!=</code> не дорівнює, <code>&gt;</code> більше.</p>
+<p><code>total += x</code> — додати до суми; <code>count += 1</code> — порахувати ще один.</p>
+<p><code>len(список)</code> — кількість; <code>int(x)</code> — ціла частина; <code>s // 60</code> — хвилини, <code>s % 60</code> — секунди.</p>
+<p><code>d = {}</code> — порожній словник; <code>d[k] = d.get(k, 0) + x</code> — додати x до значення за ключем k.</p>`,
+  warm:[
+   {code:"tracks = ['A', 'B', 'C']\nprint(len(tracks))",ans:'3'},
+   {code:"songs = ['Сон', 'Дім', 'Ліс', 'Мак']\nprint(songs[0], songs[-1])",ans:'Сон Мак'},
+   {code:"s = 0\nfor i in range(4):\n    s += i\nprint(s)",ans:'6'},
+   {code:"for x in [5, 12, 7, 20]:\n    if x > 10:\n        print(x)",ans:'12 20',out:'12\n20',ph:'кілька значень — через пробіл'},
+   {code:"t = {'title': 'Мрія', 'sec': 200}\nprint(t['sec'] // 60, t['sec'] % 60)",ans:'3 20'},
+   {code:"n = 0\nfor t in [{'g': 'рок'}, {'g': 'поп'}, {'g': 'рок'}]:\n    if t['g'] == 'рок':\n        n += 1\nprint(n)",ans:'2'}
+  ],
+  trace:{
+   intro:'Виконайте програму замість комп’ютера. На кожному кроці дайте відповідь — програма піде далі лише після правильної.',
+   build(D){ const steps=[]; let total=0;
+     D.tracks.slice(0,6).forEach((t,i)=>{ const ok=t.genre===D.vars.my_genre;
+       steps.push({i,line:2,q:'Трек «'+t.title+'» ('+t.genre+'). Умова t[\'genre\'] == my_genre виконується?',type:'yn',ans:ok?'так':'ні'});
+       if(ok){ total+=t.sec; steps.push({i,line:3,q:'total += '+t.sec+'. Чому тепер дорівнює total?',type:'num',ans:String(total)}); }
+     });
+     steps.push({i:6,line:4,q:'Що виведе print(total)?',type:'num',ans:String(total)}); return steps; },
+   code:L6_TRACE_CODE
+  },
+  tasks:[
+   {id:'1',kind:'predict',pts:2,title:'Передбач',
+    text:D=>'Скільки треків з твого списку має більше ніж '+D.limit+' прослуховувань? Спершу впишіть відповідь, потім запустіть програму.',
+    code:D=>"count = 0\nfor t in tracks:\n    if t['plays'] > "+D.limit+":\n        count += 1\nprint(count)",
+    expect:D=>String(D.tracks.filter(t=>t.plays>D.limit).length),
+    hints:['Пройдіть таблицю згори вниз і позначте рядки, де «Прослуховування» більше за число з умови.','Рахуйте лише строго більше: рівне число не підходить.','Програма додає 1 до count для кожного такого рядка і в кінці друкує count.','Перевірте перші 3 рядки своєї таблиці: скільки з них підходить?']},
+   {id:'2',kind:'code',pts:3,title:'Допиши',
+    text:D=>'Порахуйте загальну тривалість (у секундах) усіх треків виконавця, що записаний у змінній <code>my_artist</code> (у вас це «'+esc(D.vars.my_artist)+'»). Замініть ___ на умову.',
+    starter:"total = 0\nfor t in tracks:\n    if ___:\n        total += t['sec']\nprint(total)",
+    expect:D=>String(D.tracks.filter(t=>t.artist===D.vars.my_artist).reduce((a,t)=>a+t.sec,0)),
+    hints:['Треба відібрати лише треки потрібного виконавця — як WHERE у SQL.','Порівняйте поле виконавця поточного треку зі змінною my_artist.',"Каркас: <pre>if t['___'] == my_artist:</pre>",'Перевір себе: %%first3%%']},
+   {id:'3',kind:'code',pts:5,title:'Напиши',
+    text:D=>'Знайдіть середню тривалість треку жанру <code>my_genre</code> (у вас «'+esc(D.vars.my_genre)+'») і виведіть її у форматі <b>хв:сс</b>, наприклад <code>3:07</code>. Середнє округліть до цілих секунд через <code>int()</code>.',
+    starter:"# змінні tracks і my_genre уже є\n",
+    expect:D=>{const s=D.tracks.filter(t=>t.genre===D.vars.my_genre).map(t=>t.sec);return mmss(Math.floor(s.reduce((a,b)=>a+b,0)/s.length));},
+    hints:['Потрібні дві величини: сума тривалостей і кількість треків жанру. Середнє = сума / кількість.','План: 1) total = 0, count = 0; 2) цикл з умовою за жанром; 3) avg = int(total / count); 4) хвилини й секунди; 5) print.',"Каркас: <pre>total = 0\ncount = 0\nfor t in tracks:\n    if ___:\n        total += ___\n        count += ___\navg = int(total / count)\nm = avg // 60\ns = avg % 60\nprint(f'{m}:{s:02d}')</pre>",'Перевір себе: %%g3%%']},
+   {id:'4',kind:'code',pts:2,star:true,title:'★ На 12',
+    text:D=>'Аналог <code>GROUP BY</code>: складіть словник «виконавець → сума прослуховувань» і виведіть ім’я виконавця з найбільшою сумою.',
+    starter:"# змінна tracks уже є\n",
+    expect:D=>{const s={};D.tracks.forEach(t=>s[t.artist]=(s[t.artist]||0)+t.plays);return Object.keys(s).sort((a,b)=>s[b]-s[a])[0];},
+    hints:['Спершу словник сум для кожного виконавця, потім пошук максимуму в ньому.','План: 1) sums = {}; 2) для кожного треку додати plays до sums[виконавець]; 3) знайти ключ з найбільшим значенням.',"Каркас: <pre>sums = {}\nfor t in tracks:\n    a = t['artist']\n    sums[a] = sums.get(a, 0) + ___\nbest = ___\nfor a in sums:\n    if best == ___ or sums[a] > sums[best]:\n        best = a\nprint(best)</pre>",'Перевір себе: %%s3%%']}
+  ],
+  selfcheck(D,key){
+    const f=D.tracks.slice(0,3);
+    if(key==='first3') return 'перші 3 треки: '+f.map(t=>'«'+t.title+'» — '+t.artist+(t.artist===D.vars.my_artist?' ✓':' ✗')).join('; ')+'.';
+    if(key==='g3'){const g=D.tracks.filter(t=>t.genre===D.vars.my_genre); return 'треків жанру «'+D.vars.my_genre+'» у вас '+g.length+'; перші з них тривають '+g.slice(0,2).map(t=>t.sec).join(' і ')+' с.';}
+    if(key==='s3'){const s={};D.tracks.slice(0,4).forEach(t=>s[t.artist]=(s[t.artist]||0)+t.plays); return 'після перших 4 треків словник має бути таким: '+JSON.stringify(s).replace(/"/g,"'")+'.';}
+    return '';
+  }
+ }
+};
+
+// ====== PYTHON У ФОНОВОМУ ПОТОЦІ ======
+const WORKER_SRC=`
+let ready=null;
+self.onmessage=async e=>{
+  const m=e.data;
+  if(m.init){ importScripts(m.url+'pyodide.js'); ready=loadPyodide({indexURL:m.url}); await ready; postMessage({ready:true}); return; }
+  const py=await ready; let out='';
+  py.setStdout({batched:s=>{out+=s+'\\n';}}); py.setStderr({batched:s=>{out+=s+'\\n';}});
+  try{
+    const ns=py.toPy(m.vars||{});
+    await py.runPythonAsync(m.code,{globals:ns});
+    ns.destroy(); postMessage({id:m.id,out});
+  }catch(err){
+    let msg=String(err.message||err); const lines=msg.trim().split('\\n'); const last=lines[lines.length-1];
+    const ln=[...msg.matchAll(/File "<exec>", line (\\d+)/g)].pop();
+    postMessage({id:m.id,out,err:(ln?'Рядок '+ln[1]+': ':'')+last});
+  }
+};`;
+let worker=null, workerReady=null, runId=0; const pending={};
+function startWorker(){
+  worker=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})));
+  workerReady=new Promise(res=>{worker.onmessage=e=>{ if(e.data.ready){res();return;} const p=pending[e.data.id]; if(p){delete pending[e.data.id]; p(e.data);} };});
+  worker.postMessage({init:true,url:PYODIDE_URL});
+  return workerReady;
+}
+async function runPy(code,vars){
+  await workerReady; const id=++runId;
+  return new Promise(res=>{
+    const t=setTimeout(()=>{ delete pending[id]; worker.terminate(); res({out:'',err:'Програма працює задовго (можливо, нескінченний цикл) і була зупинена.'}); startWorker(); },RUN_TIMEOUT);
+    pending[id]=d=>{clearTimeout(t);res(d);};
+    worker.postMessage({id,code,vars});
+  });
+}
+const lastLine=s=>{const l=String(s||'').trim().split('\n').filter(x=>x.trim()); return l.length?l[l.length-1].trim():'';};
+const normWs=s=>String(s||'').trim().split(/\s+/).join(' ');
+function sameAns(a,b){a=normWs(a);b=normWs(b); if(a===b) return true; const x=parseFloat(a.replace(',','.')),y=parseFloat(b.replace(',','.')); return !isNaN(x)&&!isNaN(y)&&/^[-\d.,\s]+$/.test(a)&&Math.abs(x-y)<1e-9;}
+
+// ====== СТАН УЧНЯ ======
+let CUR=null; // {lesson, L, D, H(hidden), st}
+function dataFor(L,cls,name){ const seed=hashStr(cls+'|'+name.trim().toLowerCase().replace(/\s+/g,' ')); return {D:L.gen(seed),H:L.gen(seed^0x5bd1e995)}; }
+function pyVars(D){ return Object.assign({tracks:D.tracks},D.vars); }
+function stKey(){ return 'st_'+CUR.lesson+'_'+CUR.who; }
+function saveSt(){ store(stKey(),JSON.stringify(CUR.st)); }
+function newSt(){ return {warm:{},trace:{err:0,done:false,step:0},tasks:{},paste:0,leave:0}; }
+function tst(id){ return CUR.st.tasks[id]||(CUR.st.tasks[id]={code:'',hints:0,pred:null,ok:false,runs:0}); }
+
+function tracksTable(D){
+  return '<table class="res"><tr><th>#</th><th>title (назва)</th><th>artist (виконавець)</th><th>genre (жанр)</th><th>sec (тривалість, с)</th><th>plays (прослуховування)</th></tr>'+
+    D.tracks.map((t,i)=>'<tr><td>'+i+'</td><td>'+esc(t.title)+'</td><td>'+esc(t.artist)+'</td><td>'+esc(t.genre)+'</td><td>'+t.sec+' <span class="muted">('+mmss(t.sec)+')</span></td><td>'+t.plays+'</td></tr>').join('')+'</table>';
+}
+
+function render(){
+  const {L,D}=CUR; const w=$('work'); w.classList.remove('hidden');
+  let h='<div class="card"><h2 style="margin:0 0 4px;color:var(--dark)">'+esc(L.title)+'</h2><p class="muted" style="margin:0">Дані згенеровано саме для вас: у кожного учня свої треки, тож відповідь сусіда не підійде.</p></div>';
+  h+='<div class="card"><details open><summary>Ваші дані: змінна <span class="mono">tracks</span> (список словників)</summary><div class="grid">'+tracksTable(D)+'</div>'+
+     '<p class="muted">Також є змінні: '+Object.entries(D.vars).map(([k,v])=>'<span class="mono">'+k+" = '"+esc(v)+"'</span>").join(', ')+'.</p></details></div>';
+  h+='<div class="card cheat"><details><summary>📎 Шпаргалка Python для цього уроку</summary>'+L.cheat+'</details></div>';
+  // warmup
+  h+='<h2 class="sect">1. Python-розминка <span class="muted" style="font-size:14px">що виведе програма? Спершу відповідь, потім запуск</span></h2><div class="card">';
+  L.warm.forEach((q,i)=>{ const s=CUR.st.warm[i];
+    h+='<div class="wu" data-w="'+i+'"><pre class="code" style="margin-top:0">'+esc(q.code)+'</pre><div class="row"><input type="text" class="wa" placeholder="'+esc(q.ph||'ваша відповідь')+'" value="'+esc(s?s.a:'')+'"'+(s?' disabled':'')+'><button class="ghost wchk"'+(s?' disabled':'')+'>Перевірити</button></div><div class="wres">'+(s?wuRes(q,s):'')+'</div></div>';});
+  h+='</div>';
+  // trace
+  h+='<h2 class="sect">2. Виконай замість комп’ютера</h2><div class="card" id="trace"></div>';
+  // tasks
+  h+='<h2 class="sect">3. Завдання</h2>';
+  L.tasks.forEach(T=>{ h+='<div class="card task'+(T.star?' top':'')+'" data-t="'+T.id+'"></div>'; });
+  h+='<div class="card"><div class="btns"><button id="submitBtn">Здати урок</button></div><div id="final"></div></div>';
+  w.innerHTML=h;
+  w.querySelectorAll('.wu').forEach(el=>{ const i=+el.dataset.w; const q=L.warm[i];
+    el.querySelector('.wchk').onclick=()=>{ const a=el.querySelector('.wa').value.trim(); if(!a){alert('Спершу впишіть відповідь.');return;}
+      const s={a,ok:sameAns(a,q.ans)}; CUR.st.warm[i]=s; saveSt(); el.querySelector('.wa').disabled=true; el.querySelector('.wchk').disabled=true; el.querySelector('.wres').innerHTML=wuRes(q,s); };
+  });
+  renderTrace(); L.tasks.forEach(renderTask);
+  $('submitBtn').onclick=submit;
+}
+function wuRes(q,s){ return '<div class="status '+(s.ok?'ok':'bad')+'">'+(s.ok?'✓ Так, програма виведе саме це.':'✗ Насправді програма виведе:')+'</div>'+(s.ok?'':'<div class="out">'+esc(q.out||q.ans)+'</div>'); }
+
+function renderTrace(){
+  const {L,D}=CUR, Tr=L.trace, box=$('trace'); const steps=Tr.build(D); const st=CUR.st.trace;
+  if(st.step>=steps.length) st.done=true;
+  const cur=steps[Math.min(st.step,steps.length-1)];
+  let h='<p class="muted" style="margin-top:0">'+Tr.intro+'</p><div class="cards">'+D.tracks.slice(0,6).map((t,i)=>'<div class="tcard'+(!st.done&&cur.i===i?' cur':'')+((!st.done&&i<cur.i)||st.done?' done':'')+'"><b>'+esc(t.title)+'</b>'+esc(t.genre)+' · '+t.sec+' с</div>').join('')+'</div>';
+  h+='<div class="trace-code">'+Tr.code.map((l,k)=>'<span'+(!st.done&&cur.line===k?' class="hl"':'')+'>'+esc(l)+'</span>').join('\n')+'</div>';
+  h+='<p class="muted">my_genre = \''+esc(D.vars.my_genre)+'\'</p>';
+  if(st.done){ h+='<div class="status ok">✓ Готово! Помилок: '+st.err+'.</div>'; }
+  else{ h+='<p style="margin:8px 0"><b>Крок '+(st.step+1)+' з '+steps.length+'.</b> '+esc(cur.q)+'</p><div class="row">'+
+      (cur.type==='yn'?'<button class="ghost tans" data-v="так">Так</button><button class="ghost tans" data-v="ні">Ні</button>':'<input type="text" id="tnum" placeholder="число"><button class="tans">Відповісти</button>')+
+      '</div><div id="tmsg"></div><p class="muted">Помилок: '+st.err+'</p>'; }
+  box.innerHTML=h;
+  box.querySelectorAll('.tans').forEach(b=>b.onclick=()=>{
+    const v=cur.type==='yn'?b.dataset.v:($('tnum').value||'').trim(); if(!v) return;
+    if(normWs(v)===cur.ans){ st.step++; saveSt(); renderTrace(); }
+    else{ st.err++; saveSt(); $('tmsg').innerHTML='<div class="status bad">Ні, подумайте ще. Подивіться на виділений рядок коду.</div>'; box.querySelector('.muted:last-child').textContent='Помилок: '+st.err; }
+  });
+  const n=$('tnum'); if(n){ n.onkeydown=e=>{if(e.key==='Enter') box.querySelector('.tans').click();}; }
+}
+
+function hintHTML(T,n){ const {L,D}=CUR; return T.hints.slice(0,n).map((x,k)=>'<div class="h"><b>Підказка '+(k+1)+'.</b> '+x.replace(/%%(\w+)%%/g,(_,key)=>esc(L.selfcheck(D,key)))+'</div>').join(''); }
+function renderTask(T){
+  const {D}=CUR, el=document.querySelector('.task[data-t="'+T.id+'"]'), s=tst(T.id);
+  let h='<h3>Завдання '+T.id+'. '+esc(T.title)+' <span class="pts">'+T.pts+' б.</span>'+(s.ok?'<span class="badge ok">✓ зараховано</span>':'')+'</h3><p style="margin:4px 0 8px">'+T.text(D)+'</p>';
+  if(T.kind==='predict'){
+    h+='<pre class="code">'+esc(T.code(D))+'</pre><div class="row"><input type="text" class="pa" placeholder="ваша відповідь" value="'+esc(s.pred==null?'':s.pred)+'"'+(s.pred!=null?' disabled':'')+'><button class="ghost pchk"'+(s.pred!=null?' disabled':'')+'>Відповісти</button><button class="ghost prun"'+(s.pred==null?' disabled':'')+'>▶ Запустити</button></div>';
+    h+='<div class="pres">'+(s.pred!=null?'<div class="status '+(s.ok?'ok':'bad')+'">'+(s.ok?'✓ Правильно.':'✗ Не так. Запустіть програму й подивіться, де ви помилилися.')+'</div>':'')+'</div><div class="outbox"></div>';
+  } else {
+    h+='<textarea class="ed" spellcheck="false"></textarea><div class="btns"><button class="ghost run">▶ Запустити</button><button class="chk">Перевірити</button><button class="ghost reset">↺ Почати спочатку</button></div><div class="outbox"></div><div class="cres"></div>';
+  }
+  h+='<div class="hints">'+hintHTML(T,s.hints)+'</div>'+(s.hints<T.hints.length?'<div class="btns"><button class="ghost hbtn">💡 Підказка '+(s.hints+1)+' з '+T.hints.length+'</button></div>':'');
+  el.innerHTML=h;
+  const hb=el.querySelector('.hbtn'); if(hb) hb.onclick=()=>{ s.hints++; saveSt(); renderTask(T); };
+  const outbox=el.querySelector('.outbox');
+  const showOut=r=>{ outbox.innerHTML='<div class="out">'+esc(r.out||'')+(r.err?'<span class="err">'+esc(r.err)+'</span>':'')+(!r.out&&!r.err?'<span class="muted">(програма нічого не вивела)</span>':'')+'</div>'; };
+  if(T.kind==='predict'){
+    el.querySelector('.pchk').onclick=()=>{ const a=el.querySelector('.pa').value.trim(); if(!a){alert('Спершу впишіть відповідь.');return;} s.pred=a; s.ok=sameAns(a,T.expect(D)); saveSt(); renderTask(T); };
+    el.querySelector('.prun').onclick=async()=>{ outbox.innerHTML='<p class="muted">Виконую…</p>'; showOut(await runPy(T.code(D),pyVars(D))); };
+    return;
+  }
+  const ta=el.querySelector('.ed'); ta.value=s.code||T.starter;
+  ta.oninput=()=>{ s.code=ta.value; saveSt(); };
+  ta.onkeydown=e=>{ if(e.key==='Tab'){ e.preventDefault(); const a=ta.selectionStart,b=ta.selectionEnd; ta.value=ta.value.slice(0,a)+'    '+ta.value.slice(b); ta.selectionStart=ta.selectionEnd=a+4; ta.oninput(); }
+    if(e.key==='Enter'){ e.preventDefault(); const a=ta.selectionStart; const line=ta.value.slice(0,a).split('\n').pop(); let ind=line.match(/^\s*/)[0]; if(/:\s*$/.test(line)) ind+='    '; ta.value=ta.value.slice(0,a)+'\n'+ind+ta.value.slice(ta.selectionEnd); ta.selectionStart=ta.selectionEnd=a+1+ind.length; ta.oninput(); } };
+  ta.onpaste=e=>{ e.preventDefault(); CUR.st.paste++; saveSt(); alert('Вставляти код не можна — наберіть його самостійно.'); };
+  ta.ondrop=e=>{ e.preventDefault(); };
+  el.querySelector('.reset').onclick=()=>{ if(confirm('Повернути початковий код?')){ ta.value=T.starter; ta.oninput(); } };
+  el.querySelector('.run').onclick=async()=>{ s.runs++; saveSt(); outbox.innerHTML='<p class="muted">Виконую…</p>'; showOut(await runPy(ta.value,pyVars(D))); };
+  el.querySelector('.chk').onclick=async()=>{
+    const cres=el.querySelector('.cres'); cres.innerHTML='<p class="muted">Перевіряю…</p>';
+    const v=await checkCode(T,ta.value); showOut(v.r); s.ok=v.ok; saveSt();
+    cres.innerHTML='<div class="status '+(v.ok?'ok':v.warn?'warn':'bad')+'">'+esc(v.msg)+'</div>';
+    const badge=el.querySelector('h3 .badge'); if(v.ok&&!badge) el.querySelector('h3').insertAdjacentHTML('beforeend','<span class="badge ok">✓ зараховано</span>'); if(!v.ok&&badge) badge.remove();
+  };
+}
+async function checkCode(T,code){
+  const {D,H}=CUR;
+  if(code.includes('___')) return {ok:false,msg:'У коді ще залишилися пропуски ___.',r:{out:''}};
+  const r=await runPy(code,pyVars(D));
+  if(r.err) return {ok:false,msg:'Програма завершилася з помилкою. Прочитайте повідомлення в чорному полі.',r};
+  const got=lastLine(r.out), exp=T.expect(D);
+  if(!sameAns(got,exp)) return {ok:false,msg:got?'Програма вивела «'+got+'», а має бути інше значення. Перевірте умову й обчислення.':'Програма нічого не вивела. Додайте print.',r};
+  const r2=await runPy(code,pyVars(H));
+  if(r2.err||!sameAns(lastLine(r2.out),T.expect(H))) return {ok:false,warn:true,msg:'На ваших даних відповідь правильна, але на інших даних — ні. Програма має працювати для будь-якого списку: використовуйте tracks і змінні, а не готові числа.',r};
+  return {ok:true,msg:'✓ Правильно! Програма працює і на ваших, і на інших даних.',r};
+}
+
+// ====== ЗДАЧА ======
+async function apiPost(obj){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)});return r.json();}
+function explainLine(){
+  const L=CUR.L; for(const id of ['4','3','2']){ const T=L.tasks.find(t=>t.id===id), s=CUR.st.tasks[id]; if(!s||!s.ok||!s.code) continue;
+    const lines=s.code.split('\n').map(x=>x.trim()).filter(x=>x.length>8&&!x.startsWith('#')&&!/^print\(/.test(x)&&!/^\w+\s*=\s*(\{\}|\[\]|0|''|"")$/.test(x));
+    if(lines.length) return {task:id,line:lines[Math.floor(Math.random()*lines.length)]}; }
+  return null;
+}
+function askExplain(ex){
+  return new Promise(res=>{
+    const m=document.createElement('div'); m.className='modal';
+    m.innerHTML='<div class="card"><h3 style="margin-top:0">Останній крок: поясніть рядок</h3><p>Ось рядок з вашого розв’язку завдання '+ex.task+':</p><pre class="code">'+esc(ex.line)+'</pre><p>Що він робить? Поясніть своїми словами одним-двома реченнями.</p><textarea id="exA" style="font-family:inherit;min-height:80px"></textarea><div class="btns"><button id="exOk">Надіслати</button><button class="ghost" id="exNo">Скасувати</button></div></div>';
+    document.body.appendChild(m); const a=m.querySelector('#exA'); a.onpaste=e=>e.preventDefault();
+    m.querySelector('#exOk').onclick=()=>{ if(a.value.trim().length<10){alert('Напишіть хоча б одне речення.');return;} m.remove(); res(a.value.trim()); };
+    m.querySelector('#exNo').onclick=()=>{ m.remove(); res(null); };
+  });
+}
+function scoreNow(){
+  const L=CUR.L; let score=0; const parts={};
+  L.tasks.forEach(T=>{ const s=CUR.st.tasks[T.id]; const ok=!!(s&&s.ok); parts[T.id]=ok; if(ok) score+=T.pts; });
+  return {score,parts};
+}
+async function submit(){
+  const {score,parts}=scoreNow(); const L=CUR.L;
+  const notDone=L.tasks.filter(T=>!parts[T.id]).map(T=>T.id);
+  if(notDone.length&&!PREVIEW&&!confirm('Не зараховано завдання: '+notDone.join(', ')+'. Все одно здати?')) return;
+  let ex=explainLine(), exA='';
+  if(ex&&!PREVIEW){ exA=await askExplain(ex); if(exA===null) return; }
+  const warmOk=Object.values(CUR.st.warm).filter(x=>x.ok).length;
+  const hints=L.tasks.reduce((a,T)=>a+((CUR.st.tasks[T.id]||{}).hints||0),0);
+  const det={warm:CUR.st.warm,warmOk,warmN:L.warm.length,trace:CUR.st.trace,tasks:{},explain:ex?{task:ex.task,line:ex.line,answer:exA}:null,vars:CUR.D.vars};
+  L.tasks.forEach(T=>{ const s=CUR.st.tasks[T.id]||{}; det.tasks[T.id]={ok:!!s.ok,hints:s.hints||0,code:s.code||'',pred:s.pred,runs:s.runs||0}; });
+  const fin=$('final');
+  if(PREVIEW){ fin.innerHTML='<div class="status info" style="font-size:18px">Перегляд: <b>'+score+' з 12</b>. Нічого не надіслано.</div>'; return; }
+  const b=$('submitBtn'); b.disabled=true; b.textContent='Надсилаю…';
+  try{
+    const r=await apiPost({action:'algSubmit',lesson:CUR.lesson,cls:CUR.cls,name:CUR.name,score,hints,paste:CUR.st.paste,leave:CUR.st.leave,details:JSON.stringify(det)});
+    if(!r.ok) throw new Error(r.error||'');
+    fin.innerHTML='<div class="status ok" style="font-size:18px">Здано'+(r.attempt>1?' (спроба '+r.attempt+')':'')+'. Результат: <b>'+score+' з 12</b>.</div><p class="muted">Можна доробити й здати ще раз — зараховується остання спроба.</p>';
+  }catch(e){ fin.innerHTML='<div class="status bad">Не вдалося надіслати. Перевірте інтернет і спробуйте ще раз. '+esc(e.message)+'</div>'; }
+  b.disabled=false; b.textContent='Здати урок';
+}
+
+function openLesson(lesson,cls,name){
+  const L=LESSONS[lesson]; const {D,H}=dataFor(L,cls,name);
+  CUR={lesson,L,D,H,cls,name,who:cls+'|'+name.trim().toLowerCase()};
+  try{ CUR.st=JSON.parse(load(stKey()))||newSt(); }catch(e){ CUR.st=newSt(); }
+  render();
+}
+function initStudent(){
+  CLASSES.forEach(c=>$('cls').insertAdjacentHTML('beforeend','<option>'+c+'</option>'));
+  Object.entries(LESSONS).forEach(([k,L])=>$('lesson').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(L.title)+'</option>'));
+  $('cls').value=load('cls'); $('name').value=load('name'); if(load('lesson')&&LESSONS[load('lesson')]) $('lesson').value=load('lesson');
+  $('startBtn').onclick=()=>{
+    const c=$('cls').value, n=$('name').value.trim().replace(/\s+/g,' ');
+    if(!c){alert('Оберіть клас.');return;} if(n.split(' ').length<2){alert('Вкажіть прізвище та ім’я.');return;}
+    store('cls',c); store('name',n); store('lesson',$('lesson').value);
+    $('cls').disabled=$('name').disabled=true; openLesson($('lesson').value,c,n);
+  };
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&CUR&&!PREVIEW){ CUR.st.leave++; saveSt(); } });
+}
+
+// ====== УЧИТЕЛЬ ======
+let TCODE='', TROWS=[];
+function initTeacher(){
+  PREVIEW=true; PFX='za_prev_';
+  $('student').classList.add('hidden'); $('teacher').classList.remove('hidden');
+  CLASSES.forEach(c=>$('rcls').insertAdjacentHTML('beforeend','<option>'+c+'</option>'));
+  Object.entries(LESSONS).forEach(([k,L])=>{ $('rles').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(L.title)+'</option>'); $('plesson').insertAdjacentHTML('beforeend','<option value="'+k+'">'+esc(L.title)+'</option>'); });
+  const tab=w=>{ ['tabRes','tabPrev'].forEach(id=>$(id).classList.toggle('ghost',id!==w));
+    $('tpanel').classList.toggle('hidden',w!=='tabRes'); $('tdetail').classList.toggle('hidden',w!=='tabRes');
+    $('tprev').classList.toggle('hidden',w!=='tabPrev'); $('student').classList.toggle('hidden',w!=='tabPrev'); $('whoCard').classList.add('hidden'); };
+  $('tabRes').onclick=()=>tab('tabRes'); $('tabPrev').onclick=()=>{tab('tabPrev'); showPrev();};
+  const showPrev=()=>{
+    const k=$('plesson').value, n=$('pname').value.trim()||'Зразок Учень';
+    try{localStorage.removeItem(PFX+'st_'+k+'_10А|'+n.toLowerCase());}catch(e){}
+    openLesson(k,'10А',n);
+    const {L,D,H}=CUR;
+    $('pkeys').innerHTML='<div class="status info" style="margin-top:10px"><b>Правильні відповіді для цих даних:</b> '+L.tasks.map(T=>T.id+') '+esc(T.expect(D))).join(' · ')+'<br><span class="muted">Прихована перевірка (інші дані): '+L.tasks.filter(T=>T.kind==='code').map(T=>T.id+') '+esc(T.expect(H))).join(' · ')+'</span></div>';
+  };
+  $('pgo').onclick=showPrev; $('plesson').onchange=showPrev;
+  const render=()=>{
+    const all=$('rall').checked; let list=TROWS;
+    const key=x=>x.lesson+'\u0001'+x.cls+'\u0001'+x.name;
+    if(!all){ const last={}; TROWS.forEach(x=>{const k=key(x); if(!last[k]||x.attempt>=last[k].attempt) last[k]=x;}); list=Object.values(last); }
+    list=list.slice().sort((a,b)=>String(a.lesson).localeCompare(String(b.lesson))||a.cls.localeCompare(b.cls,'uk')||a.name.localeCompare(b.name,'uk')||a.attempt-b.attempt);
+    if(!list.length){$('rtable').innerHTML='<p class="muted">Ще ніхто нічого не здав.</p>';return;}
+    let prev='';
+    $('rtable').innerHTML='<p class="muted" style="margin:0 0 6px">Учнів: '+new Set(TROWS.map(x=>x.cls+'|'+x.name)).size+' · спроб: '+TROWS.length+'</p><table class="res"><tr><th>Урок</th><th>Клас</th><th>Учень</th><th>Спроба</th><th>Бали</th><th>Завдання</th><th>Підказок</th><th>⚠</th><th>Час</th></tr>'+
+      list.map(x=>{ let d={}; try{d=JSON.parse(x.details||'{}');}catch(e){}
+        const k=key(x), same=all&&k===prev; prev=k; const isLast=!TROWS.some(y=>key(y)===k&&y.attempt>x.attempt);
+        const tk=Object.entries(d.tasks||{}).map(([id,t])=>id+(t.ok?'✓':'✗')).join(' ');
+        const fl=(x.paste?'вставлення '+x.paste+' ':'')+(x.leave?'виходів '+x.leave:'');
+        return '<tr data-i="'+x.i+'" style="cursor:pointer'+(same?';color:var(--muted)':'')+'"><td>'+esc(x.lesson)+'</td><td>'+(same?'':esc(x.cls))+'</td><td style="text-decoration:underline dotted">'+(same?'':esc(x.name))+'</td><td>'+x.attempt+(all&&isLast?' <span class="muted">(остання)</span>':'')+'</td><td><b>'+fmtN(x.score)+'</b></td><td class="mono">'+esc(tk)+'</td><td>'+x.hints+'</td><td class="flag">'+esc(fl)+'</td><td>'+esc(x.time)+'</td></tr>'; }).join('')+
+      '</table><p class="muted">Зараховується остання спроба. Натисніть на рядок, щоб побачити код і відповіді.</p>';
+    $('rtable').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>detail(+tr.dataset.i));
+  };
+  const detail=i=>{
+    const x=TROWS.find(z=>z.i===i); let d={}; try{d=JSON.parse(x.details||'{}');}catch(e){}
+    const L=LESSONS[x.lesson];
+    let h='<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">'+esc(x.name)+' · '+esc(x.cls)+' · урок '+esc(x.lesson)+' · спроба '+x.attempt+' · '+fmtN(x.score)+' з 12</h3><button class="ghost" onclick="document.getElementById(\'tdetail\').innerHTML=\'\'">✕ Закрити</button></div>';
+    h+='<p class="muted">'+esc(x.time)+' · розминка: '+(d.warmOk||0)+' з '+(d.warmN||0)+' передбачень правильні · «виконай замість комп’ютера»: '+(d.trace&&d.trace.done?'пройдено':'не завершено')+', помилок '+((d.trace||{}).err||0)+(x.paste||x.leave?' · <span class="flag">⚠ спроб вставити: '+x.paste+', виходів зі сторінки: '+x.leave+'</span>':'')+'</p>';
+    Object.entries(d.tasks||{}).forEach(([id,t])=>{ const T=L?L.tasks.find(z=>z.id===id):null;
+      h+='<div style="border-left:4px solid '+(t.ok?'var(--ok)':'var(--bad)')+';padding:4px 10px;margin:10px 0"><b>Завдання '+esc(id)+'</b> '+(t.ok?'✓':'✗')+' <span class="muted">підказок: '+t.hints+(t.runs?' · запусків: '+t.runs:'')+'</span>'+
+        (t.pred!=null&&t.pred!==undefined?'<div>Передбачення: <b>'+esc(t.pred)+'</b></div>':'')+(t.code?'<pre class="code">'+esc(t.code)+'</pre>':'')+'</div>'; });
+    if(d.explain) h+='<div style="border-left:4px solid var(--lav);padding:4px 10px;margin:10px 0"><b>Пояснення рядка</b> (завдання '+esc(d.explain.task)+')<pre class="code">'+esc(d.explain.line)+'</pre><div>'+esc(d.explain.answer)+'</div></div>';
+    $('tdetail').innerHTML=h+'</div>'; $('tdetail').scrollIntoView({behavior:'smooth'});
+  };
+  const refresh=async()=>{
+    $('rload').disabled=true; $('rstamp').textContent='Оновлюю…';
+    try{ const r=await apiPost({action:'algResults',code:TCODE,cls:$('rcls').value,lesson:$('rles').value}); if(!r.ok) throw new Error(r.error||'');
+      TROWS=r.rows.map((x,i)=>Object.assign(x,{i})); render(); $('rstamp').textContent='Оновлено о '+new Date().toLocaleTimeString('uk-UA'); }
+    catch(e){ $('rstamp').textContent='Не вдалося оновити. '+e.message; }
+    $('rload').disabled=false;
+  };
+  $('rload').onclick=refresh; $('rcls').onchange=refresh; $('rles').onchange=refresh; $('rall').onchange=render;
+  $('tlogbtn').onclick=async()=>{ TCODE=$('tcode').value; const l=await apiPost({action:'login',code:TCODE}); if(!l.ok){alert('Невірний код.');return;}
+    $('tlogin').classList.add('hidden'); $('ttabs').classList.remove('hidden'); $('tpanel').classList.remove('hidden'); refresh(); };
+}
+
+startWorker().then(()=>{ $('loadmsg').textContent='Python готовий. Оберіть клас, впишіть прізвище та ім’я й натисніть «Почати».'; })
+  .catch(e=>{ $('loadmsg').textContent='Не вдалося завантажити Python. Оновіть сторінку.'; });
+if(new URLSearchParams(location.search).has('teacher')) initTeacher(); else initStudent();
+</script>
+</body>
+</html>
