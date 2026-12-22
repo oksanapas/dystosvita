@@ -76,6 +76,8 @@ pre.code{background:#F3F2FA;border-radius:8px;padding:10px 12px;margin:6px 0 10p
 .out .err{color:#FFB4AB}
 .hints .h{background:var(--warnbg);color:#5a4100;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:15px}
 .hints .h pre{background:#fff8e6;border-radius:6px;padding:6px 10px;margin:6px 0 0;font:14px/1.4 "Courier New",monospace;white-space:pre-wrap}
+.cheat h4{margin:16px 0 4px;color:var(--dark);font-size:16px}
+.cheat ul{margin:4px 0;padding-left:20px}
 .cheat code,.task code,.hint code{font-family:"Courier New",monospace;background:#F3F2FA;padding:0 4px;border-radius:4px}
 .modal{position:fixed;inset:0;background:rgba(20,16,50,.45);display:flex;align-items:center;justify-content:center;z-index:20}
 .modal .card{max-width:640px;width:92%}
@@ -162,78 +164,104 @@ function genTracks(r,n){
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 
 // ====== УРОКИ ======
-const L6_TRACE_CODE=["total = 0","for t in tracks[:6]:","    if t['genre'] == my_genre:","        total += t['sec']","print(total)"];
 const LESSONS={
- '6':{
-  title:'Урок 6. Від таблиці до Python',
-  gen(seed){
+ '1':{
+  title:'Урок 1. Від таблиці до Python',
+  gen(seed,n){
+    n=n||10;
     for(let k=0;k<500;k++){
-      const r=rngFrom(seed+k*7919); const tracks=genTracks(r,12);
-      const byA={},byG={},sumA={};
-      tracks.forEach(t=>{byA[t.artist]=(byA[t.artist]||0)+1;byG[t.genre]=(byG[t.genre]||0)+1;sumA[t.artist]=(sumA[t.artist]||0)+t.plays;});
-      const As=Object.keys(byA).filter(a=>byA[a]>=2), Gs=Object.keys(byG).filter(g=>byG[g]>=2);
-      if(!As.length||!Gs.length) continue;
-      const my_artist=pick(r,As), my_genre=pick(r,Gs);
-      const first6=tracks.slice(0,6).filter(t=>t.genre===my_genre).length; if(first6<2||first6>4) continue;
-      const sums=Object.values(sumA).sort((a,b)=>b-a); if(sums.length>1&&sums[0]===sums[1]) continue;
-      const limit=ri(r,3,7)*10000; const cnt=tracks.filter(t=>t.plays>limit).length; if(cnt<2||cnt>10) continue;
-      return {tracks,vars:{my_artist,my_genre},limit};
+      const r=rngFrom(seed+k*7919);
+      const titles=shuffleR(r,TITLES).slice(0,n);
+      const durations=[]; while(durations.length<n){ const d=ri(r,140,320); if(!durations.includes(d)) durations.push(d); }
+      const mx=Math.max(...durations); if(durations.indexOf(mx)===0) continue; // найдовший не перший
+      const lims=[]; for(let L=200;L<=280;L+=10){ const c=durations.filter(d=>d>L).length; if(c>=3&&c<=n-3&&!durations.includes(L)) lims.push(L); }
+      if(!lims.length) continue;
+      return {titles,durations,limit:pick(r,lims),py:{titles,durations}};
     }
   },
-  cheat:`<p><code>for t in tracks:</code> — перебрати всі треки; <code>t['genre']</code> — значення поля треку.</p>
-<p><code>if умова:</code> … <code>==</code> дорівнює, <code>!=</code> не дорівнює, <code>&gt;</code> більше.</p>
-<p><code>total += x</code> — додати до суми; <code>count += 1</code> — порахувати ще один.</p>
-<p><code>len(список)</code> — кількість; <code>int(x)</code> — ціла частина; <code>s // 60</code> — хвилини, <code>s % 60</code> — секунди.</p>
-<p><code>d = {}</code> — порожній словник; <code>d[k] = d.get(k, 0) + x</code> — додати x до значення за ключем k.</p>`,
+  table(D){ return '<table class="res"><tr><th>№ (індекс)</th><th>Назва</th><th>Тривалість, с</th></tr>'+D.titles.map((t,i)=>'<tr><td>'+i+'</td><td>'+esc(t)+'</td><td>'+D.durations[i]+'</td></tr>').join('')+'</table>'+
+     '<p style="margin:10px 0 4px">Кожен стовпець таблиці — це <b>список</b>. У програмі вони вже записані так:</p>'+
+     '<pre class="code">titles = '+esc(pyList(D.titles))+'\ndurations = '+esc(pyList(D.durations))+'</pre>'; },
+  cheat:`<h4>Список</h4><p>Список — це кілька значень по порядку, у квадратних дужках через кому:</p><pre class="code">durations = [245, 263, 268]
+titles = ['Мрія', 'Злива', 'Додому']   # текст — у лапках</pre>
+<h4>Скільки елементів: len</h4><pre class="code">print(len(durations))   # 3</pre>
+<h4>Елемент за номером (індексом)</h4><p>Нумерація починається з <b>0</b>. <code>[-1]</code> — останній елемент.</p><pre class="code">print(titles[0])    # Мрія
+print(titles[2])    # Додому
+print(titles[-1])   # Додому</pre>
+<h4>Цикл for: по черзі кожен елемент</h4><pre class="code">for d in durations:
+    print(d)        # 245, потім 263, потім 268</pre><p>Після <code>for … :</code> обов’язкова двокрапка, а рядки всередині циклу пишуться з відступом 4 пробіли (клавіша Tab).</p>
+<h4>Сума: накопичуємо в змінній</h4><pre class="code">total = 0               # до циклу — нуль
+for d in durations:
+    total = total + d   # або коротше: total += d
+print(total)            # після циклу, без відступу</pre>
+<h4>Умова if</h4><pre class="code">for d in durations:
+    if d > 250:         # двокрапка і ще один відступ
+        print(d)</pre><p>Порівняння: <code>&gt;</code> більше, <code>&lt;</code> менше, <code>&gt;=</code> не менше, <code>==</code> дорівнює, <code>!=</code> не дорівнює.</p>
+<h4>Лічильник: скільки разів</h4><pre class="code">count = 0
+for d in durations:
+    if d > 250:
+        count += 1      # +1 за кожен підхожий елемент
+print(count)</pre>
+<h4>Ділення</h4><p><code>7 / 2</code> → 3.5 · <code>int(3.5)</code> → 3 (ціла частина) · <code>7 // 2</code> → 3 · <code>7 % 2</code> → 1 (остача).</p>
+<h4>Найбільше значення</h4><pre class="code">longest = durations[0]  # припустимо, що перший — найбільший
+for d in durations:
+    if d > longest:
+        longest = d     # знайшли більший — запам’ятали
+print(longest)</pre>
+<h4>Типові помилки</h4><ul><li><code>IndentationError</code> — не той відступ: перевірте пробіли на початку рядків.</li><li><code>SyntaxError</code> — забули двокрапку <code>:</code> або дужку.</li><li><code>=</code> — присвоїти, <code>==</code> — порівняти.</li><li><code>print</code> усередині циклу друкує багато разів; щоб надрукувати один результат, пишіть <code>print</code> без відступу після циклу.</li><li><code>NameError</code> — помилка в назві змінної: <code>durations</code>, не <code>duration</code>.</li></ul>`,
   warm:[
-   {code:"tracks = ['A', 'B', 'C']\nprint(len(tracks))",ans:'3'},
-   {code:"songs = ['Сон', 'Дім', 'Ліс', 'Мак']\nprint(songs[0], songs[-1])",ans:'Сон Мак'},
-   {code:"s = 0\nfor i in range(4):\n    s += i\nprint(s)",ans:'6'},
-   {code:"for x in [5, 12, 7, 20]:\n    if x > 10:\n        print(x)",ans:'12 20',out:'12\n20',ph:'кілька значень — через пробіл'},
-   {code:"t = {'title': 'Мрія', 'sec': 200}\nprint(t['sec'] // 60, t['sec'] % 60)",ans:'3 20'},
-   {code:"n = 0\nfor t in [{'g': 'рок'}, {'g': 'поп'}, {'g': 'рок'}]:\n    if t['g'] == 'рок':\n        n += 1\nprint(n)",ans:'2'}
+   {code:"plays = [5, 3, 8]\nprint(len(plays))",ans:'3'},
+   {code:"titles = ['Мрія', 'Злива', 'Додому']\nprint(titles[0])",ans:'Мрія'},
+   {code:"titles = ['Мрія', 'Злива', 'Додому']\nprint(titles[2])",ans:'Додому'},
+   {code:"for x in [2, 4, 6]:\n    print(x)",ans:'2 4 6',out:'2\n4\n6',ph:'кілька значень — через пробіл'},
+   {code:"s = 0\nfor x in [5, 3, 8]:\n    s += x\nprint(s)",ans:'16'},
+   {code:"for x in [5, 12, 7, 20]:\n    if x > 10:\n        print(x)",ans:'12 20',out:'12\n20',ph:'кілька значень — через пробіл'}
   ],
   trace:{
-   intro:'Виконайте програму замість комп’ютера. На кожному кроці дайте відповідь — програма піде далі лише після правильної.',
+   intro:'Виконайте програму замість комп’ютера: вона додає тривалості перших п’яти треків. На кожному кроці впишіть нове значення total — програма піде далі лише після правильної відповіді.',
+   n:5,
    build(D){ const steps=[]; let total=0;
-     D.tracks.slice(0,6).forEach((t,i)=>{ const ok=t.genre===D.vars.my_genre;
-       steps.push({i,line:2,q:'Трек «'+t.title+'» ('+t.genre+'). Умова t[\'genre\'] == my_genre виконується?',type:'yn',ans:ok?'так':'ні'});
-       if(ok){ total+=t.sec; steps.push({i,line:3,q:'total += '+t.sec+'. Чому тепер дорівнює total?',type:'num',ans:String(total)}); }
-     });
-     steps.push({i:6,line:4,q:'Що виведе print(total)?',type:'num',ans:String(total)}); return steps; },
-   code:L6_TRACE_CODE
+     D.durations.slice(0,5).forEach((d,i)=>{ total+=d; steps.push({i,line:2,q:'Зараз d = '+d+'. Виконується total += d. Чому тепер дорівнює total?',type:'num',ans:String(total)}); });
+     steps.push({i:5,line:3,q:'Цикл закінчився. Що виведе print(total)?',type:'num',ans:String(total)}); return steps; },
+   code:["total = 0","for d in durations[:5]:","    total += d","print(total)"],
+   card:(D,i)=>'<b>'+esc(D.titles[i])+'</b>'+D.durations[i]+' с',
+   note:D=>'durations[:5] — перші п’ять елементів: '+D.durations.slice(0,5).join(', ')
   },
   tasks:[
    {id:'1',kind:'predict',pts:2,title:'Передбач',
-    text:D=>'Скільки треків з твого списку має більше ніж '+D.limit+' прослуховувань? Спершу впишіть відповідь, потім запустіть програму.',
-    code:D=>"count = 0\nfor t in tracks:\n    if t['plays'] > "+D.limit+":\n        count += 1\nprint(count)",
-    expect:D=>String(D.tracks.filter(t=>t.plays>D.limit).length),
-    hints:['Пройдіть таблицю згори вниз і позначте рядки, де «Прослуховування» більше за число з умови.','Рахуйте лише строго більше: рівне число не підходить.','Програма додає 1 до count для кожного такого рядка і в кінці друкує count.','Перевірте перші 3 рядки своєї таблиці: скільки з них підходить?']},
+    text:D=>'Що виведе ця програма для ваших даних? Спершу впишіть відповідь, потім запустіть програму й перевірте.',
+    code:D=>"count = 0\nfor d in durations:\n    if d > "+D.limit+":\n        count += 1\nprint(count)",
+    expect:D=>String(D.durations.filter(d=>d>D.limit).length),
+    hints:['Програма рахує, скільки чисел у списку durations більші за '+'%%lim%%'+'.','Пройдіть стовпець «Тривалість» у таблиці згори вниз і позначте числа, більші за це значення.','Рахуйте лише строго більші: рівне число не підходить.','Перевір себе: %%first3%%']},
    {id:'2',kind:'code',pts:3,title:'Допиши',
-    text:D=>'Порахуйте загальну тривалість (у секундах) усіх треків виконавця, що записаний у змінній <code>my_artist</code> (у вас це «'+esc(D.vars.my_artist)+'»). Замініть ___ на умову.',
-    starter:"total = 0\nfor t in tracks:\n    if ___:\n        total += t['sec']\nprint(total)",
-    expect:D=>String(D.tracks.filter(t=>t.artist===D.vars.my_artist).reduce((a,t)=>a+t.sec,0)),
-    hints:['Треба відібрати лише треки потрібного виконавця — як WHERE у SQL.','Порівняйте поле виконавця поточного треку зі змінною my_artist.',"Каркас: <pre>if t['___'] == my_artist:</pre>",'Перевір себе: %%first3%%']},
+    text:D=>'Порахуйте <b>загальну тривалість</b> усіх ваших треків у секундах. Замініть ___ так, щоб програма додавала кожну тривалість до total.',
+    starter:"total = 0\nfor d in durations:\n    total += ___\nprint(total)",
+    expect:D=>String(D.durations.reduce((a,b)=>a+b,0)),
+    hints:['На кожному кроці циклу в змінній d лежить тривалість одного треку.','До total треба додати саме цю тривалість.','Каркас: <pre>total += d</pre> — тобто замість ___ напишіть назву змінної циклу.','Перевір себе: %%sum3%%']},
    {id:'3',kind:'code',pts:5,title:'Напиши',
-    text:D=>'Знайдіть середню тривалість треку жанру <code>my_genre</code> (у вас «'+esc(D.vars.my_genre)+'») і виведіть її у форматі <b>хв:сс</b>, наприклад <code>3:07</code>. Середнє округліть до цілих секунд через <code>int()</code>.',
-    starter:"# змінні tracks і my_genre уже є\n",
-    expect:D=>{const s=D.tracks.filter(t=>t.genre===D.vars.my_genre).map(t=>t.sec);return mmss(Math.floor(s.reduce((a,b)=>a+b,0)/s.length));},
-    hints:['Потрібні дві величини: сума тривалостей і кількість треків жанру. Середнє = сума / кількість.','План: 1) total = 0, count = 0; 2) цикл з умовою за жанром; 3) avg = int(total / count); 4) хвилини й секунди; 5) print.',"Каркас: <pre>total = 0\ncount = 0\nfor t in tracks:\n    if ___:\n        total += ___\n        count += ___\navg = int(total / count)\nm = avg // 60\ns = avg % 60\nprint(f'{m}:{s:02d}')</pre>",'Перевір себе: %%g3%%']},
+    text:D=>'Знайдіть <b>середню тривалість</b> трека: суму всіх тривалостей поділіть на кількість треків. Виведіть ціле число секунд (через <code>int()</code>).',
+    starter:"# список durations уже є\n",
+    expect:D=>String(Math.floor(D.durations.reduce((a,b)=>a+b,0)/D.durations.length)),
+    hints:['Середнє = сума ÷ кількість. Суму ви вже вмієте рахувати (завдання 2), кількість дає len(durations).','План: 1) порахувати суму в циклі; 2) після циклу поділити суму на len(durations); 3) взяти int(…); 4) вивести.',"Каркас: <pre>total = 0\nfor d in durations:\n    total += ___\navg = int(total / ___)\nprint(avg)</pre>",'Перевір себе: %%avg%%']},
    {id:'4',kind:'code',pts:2,star:true,title:'★ На 12',
-    text:D=>'Аналог <code>GROUP BY</code>: складіть словник «виконавець → сума прослуховувань» і виведіть ім’я виконавця з найбільшою сумою.',
-    starter:"# змінна tracks уже є\n",
-    expect:D=>{const s={};D.tracks.forEach(t=>s[t.artist]=(s[t.artist]||0)+t.plays);return Object.keys(s).sort((a,b)=>s[b]-s[a])[0];},
-    hints:['Спершу словник сум для кожного виконавця, потім пошук максимуму в ньому.','План: 1) sums = {}; 2) для кожного треку додати plays до sums[виконавець]; 3) знайти ключ з найбільшим значенням.',"Каркас: <pre>sums = {}\nfor t in tracks:\n    a = t['artist']\n    sums[a] = sums.get(a, 0) + ___\nbest = ___\nfor a in sums:\n    if best == ___ or sums[a] > sums[best]:\n        best = a\nprint(best)</pre>",'Перевір себе: %%s3%%']}
+    text:D=>'Виведіть <b>назву</b> найдовшого трека. Підказка: номер найдовшого трека у списку durations такий самий, як номер його назви у списку titles.',
+    starter:"# списки titles і durations уже є\n",
+    expect:D=>D.titles[D.durations.indexOf(Math.max(...D.durations))],
+    hints:['Спершу знайдіть найбільшу тривалість (як у шпаргалці «Найбільше значення»), але запам’ятовуйте ще й її номер.','План: 1) best = 0 — номер найдовшого поки що; 2) перебрати номери i від 0 до len(durations) - 1; 3) якщо durations[i] більше за durations[best], то best = i; 4) вивести titles[best].',"Каркас: <pre>best = 0\nfor i in range(len(durations)):\n    if durations[i] > durations[___]:\n        best = ___\nprint(titles[___])</pre>",'Перевір себе: %%max%%']}
   ],
   selfcheck(D,key){
-    const f=D.tracks.slice(0,3);
-    if(key==='first3') return 'перші 3 треки: '+f.map(t=>'«'+t.title+'» — '+t.artist+(t.artist===D.vars.my_artist?' ✓':' ✗')).join('; ')+'.';
-    if(key==='g3'){const g=D.tracks.filter(t=>t.genre===D.vars.my_genre); return 'треків жанру «'+D.vars.my_genre+'» у вас '+g.length+'; перші з них тривають '+g.slice(0,2).map(t=>t.sec).join(' і ')+' с.';}
-    if(key==='s3'){const s={};D.tracks.slice(0,4).forEach(t=>s[t.artist]=(s[t.artist]||0)+t.plays); return 'після перших 4 треків словник має бути таким: '+JSON.stringify(s).replace(/"/g,"'")+'.';}
+    const d=D.durations;
+    if(key==='lim') return String(D.limit);
+    if(key==='first3') return 'з перших трьох чисел ('+d.slice(0,3).join(', ')+') більші за '+D.limit+': '+d.slice(0,3).filter(x=>x>D.limit).length+'.';
+    if(key==='sum3') return 'після трьох кроків циклу total = '+d[0]+' + '+d[1]+' + '+d[2]+' = '+(d[0]+d[1]+d[2])+'.';
+    if(key==='avg') return 'у вас '+d.length+' треків, тож суму треба ділити на '+d.length+' (але в програмі пишіть len(durations), а не число!).';
+    if(key==='max') return 'найбільша тривалість у вашому списку — '+Math.max(...d)+' с.';
     return '';
   }
  }
 };
+
+const pyList=a=>'['+a.map(v=>typeof v==='number'?v:"'"+v+"'").join(', ')+']';
 
 // ====== PYTHON У ФОНОВОМУ ПОТОЦІ ======
 const WORKER_SRC=`
@@ -274,24 +302,18 @@ function sameAns(a,b){a=normWs(a);b=normWs(b); if(a===b) return true; const x=pa
 
 // ====== СТАН УЧНЯ ======
 let CUR=null; // {lesson, L, D, H(hidden), st}
-function dataFor(L,cls,name){ const seed=hashStr(cls+'|'+name.trim().toLowerCase().replace(/\s+/g,' ')); return {D:L.gen(seed),H:L.gen(seed^0x5bd1e995)}; }
-function pyVars(D){ return Object.assign({tracks:D.tracks},D.vars); }
+function dataFor(L,cls,name){ const seed=hashStr(cls+'|'+name.trim().toLowerCase().replace(/\s+/g,' ')); return {D:L.gen(seed),H:L.gen(seed^0x5bd1e995,8)}; }
+function pyVars(D){ return D.py; }
 function stKey(){ return 'st_'+CUR.lesson+'_'+CUR.who; }
 function saveSt(){ store(stKey(),JSON.stringify(CUR.st)); }
 function newSt(){ return {warm:{},trace:{err:0,done:false,step:0},tasks:{},paste:0,leave:0}; }
 function tst(id){ return CUR.st.tasks[id]||(CUR.st.tasks[id]={code:'',hints:0,pred:null,ok:false,runs:0}); }
 
-function tracksTable(D){
-  return '<table class="res"><tr><th>#</th><th>title (назва)</th><th>artist (виконавець)</th><th>genre (жанр)</th><th>sec (тривалість, с)</th><th>plays (прослуховування)</th></tr>'+
-    D.tracks.map((t,i)=>'<tr><td>'+i+'</td><td>'+esc(t.title)+'</td><td>'+esc(t.artist)+'</td><td>'+esc(t.genre)+'</td><td>'+t.sec+' <span class="muted">('+mmss(t.sec)+')</span></td><td>'+t.plays+'</td></tr>').join('')+'</table>';
-}
-
 function render(){
   const {L,D}=CUR; const w=$('work'); w.classList.remove('hidden');
   let h='<div class="card"><h2 style="margin:0 0 4px;color:var(--dark)">'+esc(L.title)+'</h2><p class="muted" style="margin:0">Дані згенеровано саме для вас: у кожного учня свої треки, тож відповідь сусіда не підійде.</p></div>';
-  h+='<div class="card"><details open><summary>Ваші дані: змінна <span class="mono">tracks</span> (список словників)</summary><div class="grid">'+tracksTable(D)+'</div>'+
-     '<p class="muted">Також є змінні: '+Object.entries(D.vars).map(([k,v])=>'<span class="mono">'+k+" = '"+esc(v)+"'</span>").join(', ')+'.</p></details></div>';
-  h+='<div class="card cheat"><details><summary>📎 Шпаргалка Python для цього уроку</summary>'+L.cheat+'</details></div>';
+  h+='<div class="card"><details open><summary>Ваші треки</summary><div class="grid">'+L.table(D)+'</div></details></div>';
+  h+='<div class="card cheat"><details><summary>📎 Шпаргалка Python: усе, що потрібно для цього уроку</summary>'+L.cheat+'</details></div>';
   // warmup
   h+='<h2 class="sect">1. Python-розминка <span class="muted" style="font-size:14px">що виведе програма? Спершу відповідь, потім запуск</span></h2><div class="card">';
   L.warm.forEach((q,i)=>{ const s=CUR.st.warm[i];
@@ -317,9 +339,9 @@ function renderTrace(){
   const {L,D}=CUR, Tr=L.trace, box=$('trace'); const steps=Tr.build(D); const st=CUR.st.trace;
   if(st.step>=steps.length) st.done=true;
   const cur=steps[Math.min(st.step,steps.length-1)];
-  let h='<p class="muted" style="margin-top:0">'+Tr.intro+'</p><div class="cards">'+D.tracks.slice(0,6).map((t,i)=>'<div class="tcard'+(!st.done&&cur.i===i?' cur':'')+((!st.done&&i<cur.i)||st.done?' done':'')+'"><b>'+esc(t.title)+'</b>'+esc(t.genre)+' · '+t.sec+' с</div>').join('')+'</div>';
+  let h='<p class="muted" style="margin-top:0">'+Tr.intro+'</p><div class="cards">'+[...Array(Tr.n).keys()].map(i=>'<div class="tcard'+(!st.done&&cur.i===i?' cur':'')+((!st.done&&i<cur.i)||st.done?' done':'')+'">'+Tr.card(D,i)+'</div>').join('')+'</div>';
   h+='<div class="trace-code">'+Tr.code.map((l,k)=>'<span'+(!st.done&&cur.line===k?' class="hl"':'')+'>'+esc(l)+'</span>').join('\n')+'</div>';
-  h+='<p class="muted">my_genre = \''+esc(D.vars.my_genre)+'\'</p>';
+  h+='<p class="muted">'+esc(Tr.note(D))+'</p>';
   if(st.done){ h+='<div class="status ok">✓ Готово! Помилок: '+st.err+'.</div>'; }
   else{ h+='<p style="margin:8px 0"><b>Крок '+(st.step+1)+' з '+steps.length+'.</b> '+esc(cur.q)+'</p><div class="row">'+
       (cur.type==='yn'?'<button class="ghost tans" data-v="так">Так</button><button class="ghost tans" data-v="ні">Ні</button>':'<input type="text" id="tnum" placeholder="число"><button class="tans">Відповісти</button>')+
@@ -376,7 +398,7 @@ async function checkCode(T,code){
   const got=lastLine(r.out), exp=T.expect(D);
   if(!sameAns(got,exp)) return {ok:false,msg:got?'Програма вивела «'+got+'», а має бути інше значення. Перевірте умову й обчислення.':'Програма нічого не вивела. Додайте print.',r};
   const r2=await runPy(code,pyVars(H));
-  if(r2.err||!sameAns(lastLine(r2.out),T.expect(H))) return {ok:false,warn:true,msg:'На ваших даних відповідь правильна, але на інших даних — ні. Програма має працювати для будь-якого списку: використовуйте tracks і змінні, а не готові числа.',r};
+  if(r2.err||!sameAns(lastLine(r2.out),T.expect(H))) return {ok:false,warn:true,msg:'На ваших даних відповідь правильна, але на інших даних — ні. Програма має працювати для будь-якого списку: використовуйте списки durations і titles та len(), а не готові числа.',r};
   return {ok:true,msg:'✓ Правильно! Програма працює і на ваших, і на інших даних.',r};
 }
 
@@ -410,7 +432,7 @@ async function submit(){
   if(ex&&!PREVIEW){ exA=await askExplain(ex); if(exA===null) return; }
   const warmOk=Object.values(CUR.st.warm).filter(x=>x.ok).length;
   const hints=L.tasks.reduce((a,T)=>a+((CUR.st.tasks[T.id]||{}).hints||0),0);
-  const det={warm:CUR.st.warm,warmOk,warmN:L.warm.length,trace:CUR.st.trace,tasks:{},explain:ex?{task:ex.task,line:ex.line,answer:exA}:null,vars:CUR.D.vars};
+  const det={warm:CUR.st.warm,warmOk,warmN:L.warm.length,trace:CUR.st.trace,tasks:{},explain:ex?{task:ex.task,line:ex.line,answer:exA}:null,data:CUR.D.py};
   L.tasks.forEach(T=>{ const s=CUR.st.tasks[T.id]||{}; det.tasks[T.id]={ok:!!s.ok,hints:s.hints||0,code:s.code||'',pred:s.pred,runs:s.runs||0}; });
   const fin=$('final');
   if(PREVIEW){ fin.innerHTML='<div class="status info" style="font-size:18px">Перегляд: <b>'+score+' з 12</b>. Нічого не надіслано.</div>'; return; }
