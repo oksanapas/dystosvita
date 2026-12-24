@@ -208,6 +208,11 @@ for d in durations:
     if d > longest:
         longest = d     # знайшли більший — запам’ятали
 print(longest)</pre>
+<h4>Номер найбільшого: range(len(...))</h4><pre class="code">best = 0                          # номер «рекордсмена»
+for i in range(len(durations)):   # i = 0, 1, 2, …
+    if durations[i] > durations[best]:
+        best = i                  # запам’ятали номер
+print(titles[best])               # назва під тим самим номером</pre>
 <h4>Типові помилки</h4><ul><li><code>IndentationError</code> — не той відступ: перевірте пробіли на початку рядків.</li><li><code>SyntaxError</code> — забули двокрапку <code>:</code> або дужку.</li><li><code>=</code> — присвоїти, <code>==</code> — порівняти.</li><li><code>print</code> усередині циклу друкує багато разів; щоб надрукувати один результат, пишіть <code>print</code> без відступу після циклу.</li><li><code>NameError</code> — помилка в назві змінної: <code>durations</code>, не <code>duration</code>.</li></ul>`,
   warm:[
    {code:"plays = [5, 3, 8]\nprint(len(plays))",ans:'3'},
@@ -218,13 +223,17 @@ print(longest)</pre>
    {code:"for x in [5, 12, 7, 20]:\n    if x > 10:\n        print(x)",ans:'12 20',out:'12\n20',ph:'кілька значень — через пробіл'}
   ],
   trace:{
-   intro:'Виконайте програму замість комп’ютера: вона додає тривалості перших п’яти треків. На кожному кроці впишіть нове значення total — програма піде далі лише після правильної відповіді.',
+   intro:'Виконайте програму замість комп’ютера. Вона додає тривалості перших п’яти треків. Заповнюйте таблицю значень змінних рядок за рядком: програма піде далі лише після правильної відповіді.',
    n:5,
    build(D){ const steps=[]; let total=0;
-     D.durations.slice(0,5).forEach((d,i)=>{ total+=d; steps.push({i,line:2,q:'Зараз d = '+d+'. Виконується total += d. Чому тепер дорівнює total?',type:'num',ans:String(total)}); });
-     steps.push({i:5,line:3,q:'Цикл закінчився. Що виведе print(total)?',type:'num',ans:String(total)}); return steps; },
+     D.durations.slice(0,5).forEach((d,i)=>{
+       steps.push({row:i+1,col:'d',line:1,q:'Цикл бере '+(i===0?'перший':'наступний')+' елемент списку durations[:5]. Чому дорівнює d?',ans:String(d),help:'Подивіться на список під кодом: це '+(i+1)+'-й елемент.'});
+       const before=total; total+=d;
+       steps.push({row:i+1,col:'total',line:2,q:'Виконується total += d, тобто total = '+before+' + '+d+'. Чому тепер дорівнює total?',ans:String(total),help:'Додайте до попереднього значення total ('+before+') число d ('+d+').'});
+     });
+     steps.push({row:6,col:'out',line:3,q:'Цикл закінчився. Що виведе print(total)?',ans:String(total),help:'print виводить останнє значення total з таблиці.'});
+     return steps; },
    code:["total = 0","for d in durations[:5]:","    total += d","print(total)"],
-   card:(D,i)=>'<b>'+esc(D.titles[i])+'</b>'+D.durations[i]+' с',
    note:D=>'durations[:5] — перші п’ять елементів: '+D.durations.slice(0,5).join(', ')
   },
   tasks:[
@@ -238,16 +247,21 @@ print(longest)</pre>
     starter:"total = 0\nfor d in durations:\n    total += ___\nprint(total)",
     expect:D=>String(D.durations.reduce((a,b)=>a+b,0)),
     hints:['На кожному кроці циклу в змінній d лежить тривалість одного треку.','До total треба додати саме цю тривалість.','Каркас: <pre>total += d</pre> — тобто замість ___ напишіть назву змінної циклу.','Перевір себе: %%sum3%%']},
-   {id:'3',kind:'code',pts:5,title:'Напиши',
-    text:D=>'Знайдіть <b>середню тривалість</b> трека: суму всіх тривалостей поділіть на кількість треків. Виведіть ціле число секунд (через <code>int()</code>).',
-    starter:"# список durations уже є\n",
+   {id:'3',kind:'code',pts:3,title:'Середнє',
+    text:D=>'Суму <code>total</code> програма вже рахує — як у завданні 2. Допишіть після циклу два рядки: 1) поділіть <code>total</code> на кількість треків <code>len(durations)</code>; 2) виведіть результат. Щоб вийшло ціле число секунд, візьміть цілу частину: <code>int(243.7)</code> дає <code>243</code>.',
+    starter:"total = 0\nfor d in durations:\n    total += d\n# допишіть: avg = ціла частина від total, поділеного на кількість треків\n\nprint(avg)",
     expect:D=>String(Math.floor(D.durations.reduce((a,b)=>a+b,0)/D.durations.length)),
-    hints:['Середнє = сума ÷ кількість. Суму ви вже вмієте рахувати (завдання 2), кількість дає len(durations).','План: 1) порахувати суму в циклі; 2) після циклу поділити суму на len(durations); 3) взяти int(…); 4) вивести.',"Каркас: <pre>total = 0\nfor d in durations:\n    total += ___\navg = int(total / ___)\nprint(avg)</pre>",'Перевір себе: %%avg%%']},
-   {id:'4',kind:'code',pts:2,star:true,title:'★ На 12',
-    text:D=>'Виведіть <b>назву</b> найдовшого трека. Підказка: номер найдовшого трека у списку durations такий самий, як номер його назви у списку titles.',
-    starter:"# списки titles і durations уже є\n",
+    hints:['Середнє = сума ÷ кількість. Сума вже є в total, кількість треків дає len(durations).','Ділення в Python — знак /. Наприклад, total / 4.','Каркас: <pre>avg = int(total / ___)</pre>','Перевір себе: %%avg%%']},
+   {id:'4',kind:'code',pts:2,title:'Найбільше',
+    text:D=>'Знайдіть <b>найбільшу тривалість</b> у списку за допомогою циклу. Ідея «рекорду»: спершу вважаємо найбільшим перший елемент, а далі, якщо трапилося більше число, — запам’ятовуємо його.',
+    starter:"longest = durations[0]\nfor d in durations:\n    # якщо d більше за longest — запам'ятайте d у longest\n\nprint(longest)",
+    expect:D=>String(Math.max(...D.durations)),
+    hints:['Усередині циклу потрібна умова: «якщо d більше за longest».','Якщо умова виконується, у longest треба записати d.',"Каркас: <pre>    if d > ___:\n        longest = ___</pre>",'Перевір себе: %%max4%%']},
+   {id:'5',kind:'code',pts:2,star:true,title:'★ На 12',
+    text:D=>'Виведіть <b>назву</b> найдовшого трека. Для цього треба знати не саму тривалість, а її <b>номер</b> у списку: номер тривалості в <code>durations</code> такий самий, як номер назви в <code>titles</code>. Кроки:<br>1) <code>best = 0</code> — номер найдовшого трека поки що;<br>2) цикл по номерах: <code>for i in range(len(durations)):</code> — i буде 0, 1, 2, …;<br>3) якщо <code>durations[i]</code> більше за <code>durations[best]</code>, запам’ятайте номер: <code>best = i</code>;<br>4) після циклу виведіть <code>titles[best]</code>.',
+    starter:"best = 0\nfor i in range(len(durations)):\n    # крок 3: порівняйте durations[i] з durations[best]\n\nprint(titles[best])",
     expect:D=>D.titles[D.durations.indexOf(Math.max(...D.durations))],
-    hints:['Спершу знайдіть найбільшу тривалість (як у шпаргалці «Найбільше значення»), але запам’ятовуйте ще й її номер.','План: 1) best = 0 — номер найдовшого поки що; 2) перебрати номери i від 0 до len(durations) - 1; 3) якщо durations[i] більше за durations[best], то best = i; 4) вивести titles[best].',"Каркас: <pre>best = 0\nfor i in range(len(durations)):\n    if durations[i] > durations[___]:\n        best = ___\nprint(titles[___])</pre>",'Перевір себе: %%max%%']}
+    hints:['Це те саме, що завдання 4, але запам’ятовуємо не число, а його номер i.','Порівнюємо тривалості: durations[i] і durations[best]. Записуємо номер: best = i.',"Каркас: <pre>    if durations[i] > durations[___]:\n        best = ___</pre>",'Перевір себе: %%best%%']}
   ],
   selfcheck(D,key){
     const d=D.durations;
@@ -255,7 +269,8 @@ print(longest)</pre>
     if(key==='first3') return 'з перших трьох чисел ('+d.slice(0,3).join(', ')+') більші за '+D.limit+': '+d.slice(0,3).filter(x=>x>D.limit).length+'.';
     if(key==='sum3') return 'після трьох кроків циклу total = '+d[0]+' + '+d[1]+' + '+d[2]+' = '+(d[0]+d[1]+d[2])+'.';
     if(key==='avg') return 'у вас '+d.length+' треків, тож суму треба ділити на '+d.length+' (але в програмі пишіть len(durations), а не число!).';
-    if(key==='max') return 'найбільша тривалість у вашому списку — '+Math.max(...d)+' с.';
+    if(key==='max4'){ let lg=d[0]; const rows=d.slice(0,4).map(x=>{ if(x>lg) lg=x; return 'd = '+x+' → longest = '+lg; }); return 'перші кроки: '+rows.join('; ')+'.'; }
+    if(key==='best'){ let b=0; const rows=d.slice(0,4).map((x,i)=>{ if(x>d[b]) b=i; return 'i = '+i+' ('+x+') → best = '+b; }); return 'перші кроки: '+rows.join('; ')+'.'; }
     return '';
   }
  }
@@ -317,7 +332,7 @@ function render(){
   // warmup
   h+='<h2 class="sect">1. Python-розминка <span class="muted" style="font-size:14px">що виведе програма? Спершу відповідь, потім запуск</span></h2><div class="card">';
   L.warm.forEach((q,i)=>{ const s=CUR.st.warm[i];
-    h+='<div class="wu" data-w="'+i+'"><pre class="code" style="margin-top:0">'+esc(q.code)+'</pre><div class="row"><input type="text" class="wa" placeholder="'+esc(q.ph||'ваша відповідь')+'" value="'+esc(s?s.a:'')+'"'+(s?' disabled':'')+'><button class="ghost wchk"'+(s?' disabled':'')+'>Перевірити</button></div><div class="wres">'+(s?wuRes(q,s):'')+'</div></div>';});
+    h+='<div class="wu" data-w="'+i+'"><pre class="code" style="margin-top:0">'+esc(q.code)+'</pre>'+(q.ph?'<p class="muted" style="margin:0 0 6px">Програма виводить кілька значень — впишіть їх через пробіл.</p>':'')+'<div class="row"><input type="text" class="wa" style="min-width:260px" placeholder="ваша відповідь" value="'+esc(s?s.a:'')+'"'+(s?' disabled':'')+'><button class="ghost wchk"'+(s?' disabled':'')+'>Перевірити</button></div><div class="wres">'+(s?wuRes(q,s):'')+'</div></div>';});
   h+='</div>';
   // trace
   h+='<h2 class="sect">2. Виконай замість комп’ютера</h2><div class="card" id="trace"></div>';
@@ -338,27 +353,33 @@ function wuRes(q,s){ return '<div class="status '+(s.ok?'ok':'bad')+'">'+(s.ok?'
 function renderTrace(){
   const {L,D}=CUR, Tr=L.trace, box=$('trace'); const steps=Tr.build(D); const st=CUR.st.trace;
   if(st.step>=steps.length) st.done=true;
-  const cur=steps[Math.min(st.step,steps.length-1)];
-  let h='<p class="muted" style="margin-top:0">'+Tr.intro+'</p><div class="cards">'+[...Array(Tr.n).keys()].map(i=>'<div class="tcard'+(!st.done&&cur.i===i?' cur':'')+((!st.done&&i<cur.i)||st.done?' done':'')+'">'+Tr.card(D,i)+'</div>').join('')+'</div>';
-  h+='<div class="trace-code">'+Tr.code.map((l,k)=>'<span'+(!st.done&&cur.line===k?' class="hl"':'')+'>'+esc(l)+'</span>').join('\n')+'</div>';
-  h+='<p class="muted">'+esc(Tr.note(D))+'</p>';
-  if(st.done){ h+='<div class="status ok">✓ Готово! Помилок: '+st.err+'.</div>'; }
-  else{ h+='<p style="margin:8px 0"><b>Крок '+(st.step+1)+' з '+steps.length+'.</b> '+esc(cur.q)+'</p><div class="row">'+
-      (cur.type==='yn'?'<button class="ghost tans" data-v="так">Так</button><button class="ghost tans" data-v="ні">Ні</button>':'<input type="text" id="tnum" placeholder="число"><button class="tans">Відповісти</button>')+
-      '</div><div id="tmsg"></div><p class="muted">Помилок: '+st.err+'</p>'; }
+  const cur=st.done?null:steps[st.step];
+  let h='<p style="margin-top:0">'+Tr.intro+'</p><div class="row" style="align-items:flex-start;gap:20px">';
+  h+='<div style="flex:1;min-width:260px"><div class="trace-code">'+Tr.code.map((l,k)=>'<span'+(cur&&cur.line===k?' class="hl"':'')+'>'+esc(l)+'</span>').join('\n')+'</div><p class="muted">'+esc(Tr.note(D))+'</p></div>';
+  // таблиця значень змінних
+  const val=(row,col)=>{ if(row===0) return col==='total'?'0':'—'; const k=steps.findIndex(s=>s.row===row&&s.col===col); if(k<0) return '—';
+    if(k<st.step) return '<b>'+esc(steps[k].ans)+'</b>'; if(cur&&k===st.step) return '<input type="text" id="tnum" style="min-width:0;width:90px;padding:4px 8px" autocomplete="off">'; return ''; };
+  h+='<div><table class="res" style="margin-top:0"><tr><th>Крок</th><th>Рядок коду</th><th>d</th><th>total</th></tr>';
+  h+='<tr><td>початок</td><td class="mono">total = 0</td><td>—</td><td>0</td></tr>';
+  for(let r=1;r<=Tr.n;r++){ const on=cur&&cur.row===r; h+='<tr'+(on?' style="background:#FFF8D6"':'')+'><td>'+r+'</td><td class="mono">'+(on&&cur.col==='d'?esc(Tr.code[1].trim()):'total += d')+'</td><td>'+val(r,'d')+'</td><td>'+val(r,'total')+'</td></tr>'; }
+  const on=cur&&cur.col==='out';
+  h+='<tr'+(on?' style="background:#FFF8D6"':'')+'><td>кінець</td><td class="mono">print(total)</td><td colspan="2">виведе: '+val(Tr.n+1,'out')+'</td></tr></table></div></div>';
+  if(st.done){ h+='<div class="status ok">✓ Готово! Ви виконали програму замість комп’ютера. Помилок: '+st.err+'.</div>'; }
+  else{ h+='<p style="margin:10px 0 6px"><b>Крок '+(st.step+1)+' з '+steps.length+'.</b> '+esc(cur.q)+'</p><div class="row"><button class="tans">Відповісти</button></div><div id="tmsg"></div><p class="muted" id="terr">Помилок: '+st.err+'</p>'; }
   box.innerHTML=h;
-  box.querySelectorAll('.tans').forEach(b=>b.onclick=()=>{
-    const v=cur.type==='yn'?b.dataset.v:($('tnum').value||'').trim(); if(!v) return;
+  const n=$('tnum'); if(n){ n.focus(); n.onkeydown=e=>{if(e.key==='Enter') box.querySelector('.tans').click();}; }
+  const btn=box.querySelector('.tans'); if(btn) btn.onclick=()=>{
+    const v=($('tnum').value||'').trim(); if(!v) return;
     if(normWs(v)===cur.ans){ st.step++; saveSt(); renderTrace(); }
-    else{ st.err++; saveSt(); $('tmsg').innerHTML='<div class="status bad">Ні, подумайте ще. Подивіться на виділений рядок коду.</div>'; box.querySelector('.muted:last-child').textContent='Помилок: '+st.err; }
-  });
-  const n=$('tnum'); if(n){ n.onkeydown=e=>{if(e.key==='Enter') box.querySelector('.tans').click();}; }
+    else{ st.err++; saveSt(); $('tmsg').innerHTML='<div class="status bad">'+esc(cur.help||'Ні, подумайте ще. Подивіться на виділений рядок коду.')+'</div>'; $('terr').textContent='Помилок: '+st.err; }
+  };
 }
 
+const balyWord=n=>n+' '+(n===1?'бал':(n>=2&&n<=4?'бали':'балів'));
 function hintHTML(T,n){ const {L,D}=CUR; return T.hints.slice(0,n).map((x,k)=>'<div class="h"><b>Підказка '+(k+1)+'.</b> '+x.replace(/%%(\w+)%%/g,(_,key)=>esc(L.selfcheck(D,key)))+'</div>').join(''); }
 function renderTask(T){
   const {D}=CUR, el=document.querySelector('.task[data-t="'+T.id+'"]'), s=tst(T.id);
-  let h='<h3>Завдання '+T.id+'. '+esc(T.title)+' <span class="pts">'+T.pts+' б.</span>'+(s.ok?'<span class="badge ok">✓ зараховано</span>':'')+'</h3><p style="margin:4px 0 8px">'+T.text(D)+'</p>';
+  let h='<h3>Завдання '+T.id+'. '+esc(T.title)+' <span class="pts">('+balyWord(T.pts)+')</span>'+(s.ok?'<span class="badge ok">✓ зараховано</span>':'')+'</h3><p style="margin:4px 0 8px">'+T.text(D)+'</p>';
   if(T.kind==='predict'){
     h+='<pre class="code">'+esc(T.code(D))+'</pre><div class="row"><input type="text" class="pa" placeholder="ваша відповідь" value="'+esc(s.pred==null?'':s.pred)+'"'+(s.pred!=null?' disabled':'')+'><button class="ghost pchk"'+(s.pred!=null?' disabled':'')+'>Відповісти</button><button class="ghost prun"'+(s.pred==null?' disabled':'')+'>▶ Запустити</button></div>';
     h+='<div class="pres">'+(s.pred!=null?'<div class="status '+(s.ok?'ok':'bad')+'">'+(s.ok?'✓ Правильно.':'✗ Не так. Запустіть програму й подивіться, де ви помилилися.')+'</div>':'')+'</div><div class="outbox"></div>';
@@ -405,7 +426,7 @@ async function checkCode(T,code){
 // ====== ЗДАЧА ======
 async function apiPost(obj){const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(obj)});return r.json();}
 function explainLine(){
-  const L=CUR.L; for(const id of ['4','3','2']){ const T=L.tasks.find(t=>t.id===id), s=CUR.st.tasks[id]; if(!s||!s.ok||!s.code) continue;
+  const L=CUR.L; for(const id of ['5','4','3','2']){ const T=L.tasks.find(t=>t.id===id), s=CUR.st.tasks[id]; if(!s||!s.ok||!s.code) continue;
     const lines=s.code.split('\n').map(x=>x.trim()).filter(x=>x.length>8&&!x.startsWith('#')&&!/^print\(/.test(x)&&!/^\w+\s*=\s*(\{\}|\[\]|0|''|"")$/.test(x));
     if(lines.length) return {task:id,line:lines[Math.floor(Math.random()*lines.length)]}; }
   return null;
