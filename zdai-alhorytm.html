@@ -283,58 +283,51 @@ print(titles[best])               # назва під тим самим номе
       const titles=shuffleR(r,TITLES).slice(0,m);
       const plays=[]; while(plays.length<m){ const p=ri(r,12,990)*100; if(!plays.includes(p)) plays.push(p); }
       const f5=plays.slice(0,5), s5=f5.slice().sort((a,b)=>b-a); if(f5.every((x,i)=>x===s5[i])) continue;
-      if(f5.indexOf(s5[0])===0) continue; // щоб у першому проході був обмін
+      if(f5.indexOf(s5[0])===0) continue;
+      const mi=plays.indexOf(Math.max(...plays)); if(mi===0) continue;
+      const a=plays.slice(); [a[0],a[mi]]=[a[mi],a[0]]; const r1=a.slice(1); const b1=1+r1.indexOf(Math.max(...r1)); if(b1===1) continue; // у 2-му проході теж має бути обмін
       return {titles,plays,py:{titles,plays}};
     }
   },
   table(D){ return '<table class="res"><tr><th>№ (індекс)</th><th>Назва</th><th>Прослуховування</th></tr>'+D.titles.map((t,i)=>'<tr><td>'+i+'</td><td>'+esc(t)+'</td><td>'+D.plays[i]+'</td></tr>').join('')+'</table>'+
      '<p style="margin:10px 0 4px">У програмі ці стовпці вже записані як списки:</p><pre class="code">titles = '+esc(pyList(D.titles))+'\nplays = '+esc(pyList(D.plays))+'</pre>'; },
-  cheat:`<h4>Готове сортування: sorted</h4><pre class="code">s = sorted([30, 10, 20])                  # [10, 20, 30] — від меншого
-s = sorted([30, 10, 20], reverse=True)    # [30, 20, 10] — від більшого</pre><p><code>sorted</code> створює <b>новий</b> список, а старий не змінюється.</p>
-<h4>Місця в чарті</h4><pre class="code">s = sorted(plays, reverse=True)
-print(s[0])     # 1-ше місце (індекс 0!)
-print(s[1])     # 2-ге місце
-print(s[-1])    # останнє місце</pre>
-<h4>Перші кілька місць</h4><pre class="code">for i in range(3):     # i = 0, 1, 2
-    print(s[i])</pre>
-<h4>range з двома числами</h4><p><code>range(2, 5)</code> → 2, 3, 4 (останнє число не входить). <code>range(i + 1, len(plays))</code> — номери після i до кінця списку.</p>
-<h4>Обмін двох значень</h4><pre class="code">a, b = b, a                              # a і b помінялися
-plays[0], plays[3] = plays[3], plays[0]  # помінялися елементи 0 і 3</pre>
-<h4>Цикл у циклі</h4><pre class="code">for i in range(3):
-    for j in range(2):
-        print(i, j)    # виконається 3 × 2 = 6 разів</pre>
-<h4>Номер найбільшого (з уроку 1)</h4><pre class="code">best = 0
-for i in range(len(plays)):
-    if plays[i] > plays[best]:
-        best = i</pre>
-<h4>Сортування вибором</h4><p>На кожному проході знаходимо найбільше серед невідсортованих і ставимо його на початок цієї частини.</p><pre class="code">for i in range(len(plays)):
-    best = i                                   # шукаємо найбільше від i до кінця
-    for j in range(i + 1, len(plays)):
-        if plays[j] > plays[best]:
-            best = j
-    plays[i], plays[best] = plays[best], plays[i]   # ставимо його на місце i</pre>
-<h4>Щоб елемент більше не вибирався</h4><pre class="code">plays[best] = -1    # тепер він точно не найбільший</pre>
-<h4>Типові помилки</h4><ul><li><code>sorted(plays)</code> без <code>reverse=True</code> сортує від меншого.</li><li>Перше місце — це <code>s[0]</code>, а не <code>s[1]</code>.</li><li><code>range(1, 4)</code> дає 1, 2, 3 — без 4.</li><li>Рядок обміну стоїть після внутрішнього циклу, з тим самим відступом, що й <code>best = i</code>.</li></ul>`,
+  cheat:`<h4>Ідея сортування вибором</h4><p>Як розкладають картки: знаходимо <b>найбільше</b> число, ставимо його <b>на перше місце</b>. Потім серед решти знову знаходимо найбільше і ставимо на друге місце. І так далі, поки картки не закінчаться.</p>
+<h4>Крок 1. Знайти номер найбільшого (як в уроці 1)</h4><pre class="code">best = 0                          # поки що рекордсмен — комірка 0
+for i in range(len(plays)):       # перебираємо номери комірок: 0, 1, 2, …
+    if plays[i] > plays[best]:    # число в комірці i більше за рекорд?
+        best = i                  # так — запам’ятовуємо номер цієї комірки
+print(best)                       # номер комірки з найбільшим числом</pre>
+<h4>Крок 2. Поставити найбільше на перше місце: обмін</h4><p>Навіщо: найбільше число має опинитися в комірці 0, а те, що там лежало, — переїхати на його місце.</p><pre class="code">plays[0], plays[best] = plays[best], plays[0]   # комірки 0 і best помінялися вмістом</pre><p>Це запис «поміняти місцями»: праворуч — що беремо, ліворуч — куди кладемо. Обидва значення записуються одночасно, тож нічого не губиться.</p>
+<h4>Крок 3. Шукати серед решти: range з двома числами</h4><p>Навіщо: комірка 0 уже на своєму місці, тому наступний пошук починаємо <b>з комірки 1</b>, а не з початку.</p><pre class="code">for i in range(1, len(plays)):    # i = 1, 2, 3, … до кінця (0 пропускаємо)
+    …</pre><p><code>range(1, 5)</code> → 1, 2, 3, 4 (перше число — звідки почати, друге — до якого, не включно).</p>
+<h4>Крок 4. Повторити для кожного місця: цикл у циклі</h4><p>Навіщо: кроки 1–3 треба повторити для місця 0, місця 1, місця 2… Тому весь пошук ми кладемо всередину ще одного циклу. Зовнішній цикл каже, <b>яке місце заповнюємо</b> (<code>start</code>), внутрішній — <b>шукає найбільше</b> серед комірок від <code>start</code> до кінця.</p><pre class="code">for start in range(len(plays)):                # яке місце заповнюємо: 0, 1, 2, …
+    best = start                               # рекордсмен поки що — комірка start
+    for i in range(start, len(plays)):         # шукаємо серед комірок від start до кінця
+        if plays[i] > plays[best]:
+            best = i
+    plays[start], plays[best] = plays[best], plays[start]   # ставимо найбільше на місце start
+print(plays)</pre>
+<h4>Щоб назви переїжджали разом із числами</h4><p>Списки <code>titles</code> і <code>plays</code> пов’язані номерами. Якщо міняємо місцями два числа, так само міняємо й дві назви:</p><pre class="code">titles[start], titles[best] = titles[best], titles[start]</pre>
+<h4>Типові помилки</h4><ul><li>Перше місце — це комірка <code>0</code>, а не <code>1</code>.</li><li>Обмін стоїть <b>після</b> внутрішнього циклу, з тим самим відступом, що й <code>best = start</code>.</li><li><code>range(1, 4)</code> дає 1, 2, 3 — без 4.</li><li><code>a = b</code>, а потім <code>b = a</code> — це не обмін: обидві змінні отримають однакове значення.</li></ul>`,
   warm:[
    {code:"a = 5\nb = 8\na, b = b, a\nprint(a, b)",ans:'8 5'},
-   {code:"print(sorted([30, 10, 20]))",ans:'[10, 20, 30]',ph:'Впишіть так, як виведе Python: з квадратними дужками й комами.'},
-   {code:"print(sorted([30, 10, 20], reverse=True))",ans:'[30, 20, 10]',ph:'Впишіть так, як виведе Python: з квадратними дужками й комами.'},
-   {code:"for i in range(3):\n    print(i)",ans:'0 1 2',out:'0\n1\n2',ph:true},
-   {code:"s = sorted([4, 9, 2], reverse=True)\nprint(s[0], s[-1])",ans:'9 2'},
-   {code:"count = 0\nfor i in range(3):\n    for j in range(2):\n        count += 1\nprint(count)",ans:'6'}
+   {code:"nums = [4, 9, 2]\nnums[0], nums[2] = nums[2], nums[0]\nprint(nums)",ans:'[2, 9, 4]',ph:'Впишіть так, як виведе Python: з квадратними дужками й комами.'},
+   {code:"for i in range(1, 4):\n    print(i)",ans:'1 2 3',out:'1\n2\n3',ph:true},
+   {code:"nums = [4, 9, 2, 7]\nbest = 0\nfor i in range(len(nums)):\n    if nums[i] > nums[best]:\n        best = i\nprint(best)",ans:'1'},
+   {code:"nums = [4, 2, 9, 7]\nbest = 1\nfor i in range(1, len(nums)):\n    if nums[i] > nums[best]:\n        best = i\nprint(best)",ans:'2'}
   ],
   trace:{
    render(box){
      const {D}=CUR, st=CUR.st.trace, n=5, v0=D.plays.slice(0,5);
-     const arr=v0.slice(), rows=[]; let cmp=0;
-     for(let p=0;p<Math.min(st.step,n-1);p++){ let b=p; for(let j=p+1;j<n;j++){ if(arr[j]>arr[b]) b=j; } cmp+=n-1-p; [arr[p],arr[b]]=[arr[b],arr[p]]; rows.push({p,val:arr[p],cmp:n-1-p,list:arr.slice()}); }
+     const arr=v0.slice(), rows=[];
+     for(let p=0;p<Math.min(st.step,n-1);p++){ let b=p; for(let j=p+1;j<n;j++){ if(arr[j]>arr[b]) b=j; } [arr[p],arr[b]]=[arr[b],arr[p]]; rows.push({p,val:arr[p],cmp:n-1-p,list:arr.slice()}); }
      const total=n*(n-1)/2, done=st.step>n-1; const pass=Math.min(st.step,n-1);
      let h='<p style="margin-top:0">Відсортуйте 5 карток <b>від більшого до меншого</b> так, як це робить сортування вибором. На кожному проході клікніть <b>найбільше число серед білих карток</b> — його буде поставлено на початок білої частини. Сірі картки вже на своїх місцях.</p>';
-     h+='<div class="cards">'+arr.map((x,i)=>'<div class="tcard'+(i<pass||done?' done':'')+(i>=pass&&!done&&st.step<n-1?' pick':'')+'" data-i="'+i+'" style="'+(i>=pass&&!done&&st.step<n-1?'cursor:pointer':'')+'"><b>'+x+'</b>місце '+(i+1)+'</div>').join('')+'</div>';
-     h+='<table class="res"><tr><th>Прохід</th><th>Шукаємо серед</th><th>Порівнянь</th><th>Найбільше</th><th>Список після обміну</th></tr><tr><td>початок</td><td>—</td><td>—</td><td>—</td><td class="mono">'+esc(pyList(v0))+'</td></tr>'+
-        rows.map(r=>'<tr><td>'+(r.p+1)+'</td><td>місця '+(r.p+1)+'–5</td><td>'+r.cmp+'</td><td><b>'+r.val+'</b></td><td class="mono">'+esc(pyList(r.list))+'</td></tr>').join('')+'</table>';
+     h+='<div class="cards">'+arr.map((x,i)=>'<div class="tcard'+(i<pass||done?' done':'')+(i>=pass&&!done&&st.step<n-1?' pick':'')+'" data-i="'+i+'" style="'+(i>=pass&&!done&&st.step<n-1?'cursor:pointer':'')+'"><b>'+x+'</b>комірка '+i+'</div>').join('')+'</div>';
+     h+='<table class="res"><tr><th>Прохід</th><th>Шукаємо серед комірок</th><th>Порівнянь</th><th>Найбільше</th><th>Список після обміну</th></tr><tr><td>початок</td><td>—</td><td>—</td><td>—</td><td class="mono">'+esc(pyList(v0))+'</td></tr>'+
+        rows.map(r=>'<tr><td>'+(r.p+1)+'</td><td>'+r.p+'–4</td><td>'+r.cmp+'</td><td><b>'+r.val+'</b></td><td class="mono">'+esc(pyList(r.list))+'</td></tr>').join('')+'</table>';
      if(done) h+='<div class="status ok">✓ Готово! Список відсортовано, порівнянь: '+total+'. Помилок: '+st.err+'.</div>';
-     else if(st.step<n-1) h+='<p style="margin:10px 0 6px"><b>Прохід '+(pass+1)+' з 4.</b> Клікніть найбільше число серед білих карток (місця '+(pass+1)+'–5). Щоб його знайти, комп’ютер порівнює '+(n-1-pass)+' пар чисел.</p><div id="tmsg"></div><p class="muted" id="terr">Помилок: '+st.err+'</p>';
+     else if(st.step<n-1) h+='<p style="margin:10px 0 6px"><b>Прохід '+(pass+1)+' з 4.</b> Клікніть найбільше число серед білих карток (комірки '+pass+'–4). Щоб його знайти, комп’ютер порівнює '+(n-1-pass)+' пар чисел.</p><div id="tmsg"></div><p class="muted" id="terr">Помилок: '+st.err+'</p>';
      else h+='<p style="margin:10px 0 6px"><b>Останнє питання.</b> Скільки всього порівнянь зробив алгоритм? (Додайте числа зі стовпця «Порівнянь».)</p><div class="row"><input type="text" id="tnum" style="min-width:0;width:110px"><button class="tans">Відповісти</button></div><div id="tmsg"></div><p class="muted" id="terr">Помилок: '+st.err+'</p>';
      box.innerHTML=h;
      box.querySelectorAll('.tcard.pick').forEach(c=>c.onclick=()=>{ const i=+c.dataset.i; let b=pass; for(let j=pass+1;j<n;j++){ if(arr[j]>arr[b]) b=j; }
@@ -345,37 +338,37 @@ for i in range(len(plays)):
   },
   tasks:[
    {id:'1',kind:'predict',pts:2,title:'Передбач',
-    text:D=>'Ця програма рахує, скільки порівнянь зробить сортування вибором для <b>вашого</b> списку plays. Що вона виведе? Спершу відповідь, потім запуск.',
-    code:D=>"count = 0\nfor i in range(len(plays)):\n    for j in range(i + 1, len(plays)):\n        count += 1\nprint(count)",
-    expect:D=>String(D.plays.length*(D.plays.length-1)/2),
-    hints:['У вашому списку '+'%%n%%'+' чисел. Для i = 0 внутрішній цикл виконується для j = 1, 2, … — скільки це разів?','Для i = 0 — (n − 1) разів, для i = 1 — (n − 2) разів, … для останнього i — 0 разів.','Отже, відповідь = (n − 1) + (n − 2) + … + 1 + 0. Згадайте таблицю «Порівнянь» у вправі 2: для 5 карток 4 + 3 + 2 + 1 = 10.','Перевір себе: %%sumform%%']},
-   {id:'2',kind:'code',pts:3,title:'Допиши',
-    text:D=>'Виведіть <b>топ-3</b>: три найбільші кількості прослуховувань, кожну з нового рядка. Замініть ___ так, щоб список був відсортований від більшого до меншого.',
-    starter:"s = sorted(plays, reverse=___)\nfor i in range(3):\n    print(s[i])",full:true,
-    expect:D=>D.plays.slice().sort((a,b)=>b-a).slice(0,3).join('\n'),
-    hints:['Без reverse список сортується від меншого до більшого.','reverse означає «у зворотному порядку». Йому треба дати значення «так».','У Python «так» — це True (з великої літери).','Перевір себе: %%top1%%']},
-   {id:'3',kind:'code',pts:3,title:'Напиши',
-    text:D=>'На скільки прослуховувань трек на <b>1-му місці</b> чарту випереджає трек на <b>2-му місці</b>? Виведіть одне число.',
-    starter:"# список plays уже є\n",
-    expect:D=>{const s=D.plays.slice().sort((a,b)=>b-a);return String(s[0]-s[1]);},
-    hints:['Спершу відсортуйте список від більшого до меншого.','1-ше місце — це s[0], 2-ге — s[1]. Різниця — віднімання.',"Каркас: <pre>s = sorted(plays, reverse=True)\nprint(s[___] - s[___])</pre>",'Перевір себе: %%top1%%']},
-   {id:'4',kind:'code',pts:2,title:'Сортування вибором',
-    text:D=>'Це сортування вибором, як у вправі 2 на картках. Внутрішній цикл уже знаходить номер найбільшого (<code>best</code>) — як в уроці 1. Допишіть рядок, що <b>ставить найбільше на місце i</b>: міняє місцями <code>plays[i]</code> і <code>plays[best]</code>.',
-    starter:"for i in range(len(plays)):\n    best = i\n    for j in range(i + 1, len(plays)):\n        if plays[j] > plays[best]:\n            best = j\n    ___\nprint(plays)",
+    text:D=>'Це пошук номера найбільшого з уроку 1 — перший крок сортування. Яке число виведе програма для вашого списку plays? Спершу відповідь, потім запуск.',
+    code:D=>"best = 0\nfor i in range(len(plays)):\n    if plays[i] > plays[best]:\n        best = i\nprint(best)",
+    expect:D=>String(D.plays.indexOf(Math.max(...D.plays))),
+    hints:['Програма виводить не саме число, а номер комірки, де лежить найбільше.','Знайдіть у таблиці найбільше число в стовпці «Прослуховування».','Відповідь — число зі стовпця «№ (індекс)» у тому самому рядку.','Перевір себе: %%max%%']},
+   {id:'2',kind:'code',pts:3,title:'Перший прохід',
+    text:D=>'Пошук номера найбільшого вже написано. Допишіть обмін: найбільше число має опинитися в комірці 0, а те, що там лежало, — переїхати в комірку <code>best</code>.',
+    starter:"best = 0\nfor i in range(len(plays)):\n    if plays[i] > plays[best]:\n        best = i\nplays[0], plays[best] = ___\nprint(plays)",
+    expect:D=>{const a=D.plays.slice(),b=a.indexOf(Math.max(...a));[a[0],a[b]]=[a[b],a[0]];return pyList(a);},
+    hints:['Запис обміну: ліворуч — куди кладемо (plays[0], plays[best]), праворуч — що кладемо.','У комірку 0 має лягти те, що було в комірці best, а в комірку best — те, що було в комірці 0.','Каркас: <pre>plays[0], plays[best] = plays[___], plays[___]</pre>','Перевір себе: %%pass1%%']},
+   {id:'3',kind:'code',pts:3,title:'Другий прохід',
+    text:D=>'Перший прохід уже є: найбільше стоїть у комірці 0. Тепер знайдіть номер найбільшого <b>серед решти</b> — від комірки 1 до кінця. Замініть ___ так, щоб цикл починався з 1, і виведіть <code>best</code>.',
+    starter:"# перший прохід\nbest = 0\nfor i in range(len(plays)):\n    if plays[i] > plays[best]:\n        best = i\nplays[0], plays[best] = plays[best], plays[0]\n\n# другий прохід: комірку 0 вже не чіпаємо\nbest = 1\nfor i in range(___, len(plays)):\n    if plays[i] > plays[best]:\n        best = i\nprint(best)",
+    expect:D=>{const a=D.plays.slice();let b=a.indexOf(Math.max(...a));[a[0],a[b]]=[a[b],a[0]];let c=1;for(let i=1;i<a.length;i++) if(a[i]>a[c]) c=i;return String(c);},
+    hints:['range з двома числами: перше — звідки почати, друге — до якого (не включно).','Комірку 0 пропускаємо, бо там уже стоїть найбільше. Отже, починаємо з комірки 1.','Каркас: <pre>for i in range(1, len(plays)):</pre>','Перевір себе: %%pass2%%']},
+   {id:'4',kind:'code',pts:2,title:'Усе сортування',
+    text:D=>'Тепер повторюємо пошук для кожного місця. Зовнішній цикл <code>start</code> каже, яке місце заповнюємо (0, 1, 2, …), внутрішній шукає найбільше серед комірок від <code>start</code> до кінця. Замініть ___, щоб внутрішній цикл починався з потрібної комірки.',
+    starter:"for start in range(len(plays)):\n    best = start\n    for i in range(___, len(plays)):\n        if plays[i] > plays[best]:\n            best = i\n    plays[start], plays[best] = plays[best], plays[start]\nprint(plays)",
     expect:D=>pyList(D.plays.slice().sort((a,b)=>b-a)),
-    hints:['Потрібен обмін двох елементів списку — подивіться в шпаргалці «Обмін двох значень».','Обмін записується так: a, b = b, a. Тут a — це plays[i], а b — plays[best].','Каркас: <pre>    plays[i], plays[best] = plays[___], plays[___]</pre> Відступ — 4 пробіли, як у best = i.','Перевір себе: %%pass1%%']},
+    hints:['У завданні 3 пошук починався з 1, бо заповнювали місце 1. Тепер місце, яке заповнюємо, записане в змінній start.','Отже, пошук має починатися з комірки start.','Каркас: <pre>    for i in range(start, len(plays)):</pre>','Перевір себе: %%pass12%%']},
    {id:'5',kind:'code',pts:2,star:true,title:'★ На 12',
-    text:D=>'Виведіть <b>назви</b> трьох найпопулярніших треків, від 1-го місця до 3-го, кожну з нового рядка. Без <code>sorted</code>, за кроками:<br>1) повторіть 3 рази (<code>for k in range(3):</code>);<br>2) знайдіть номер найбільшого в plays (<code>best</code>, як в уроці 1);<br>3) виведіть <code>titles[best]</code>;<br>4) запишіть <code>plays[best] = -1</code>, щоб цей трек більше не вибирався.',
-    starter:"for k in range(3):\n    best = 0\n    # крок 2: знайдіть номер найбільшого\n\n    # кроки 3 і 4\n",full:true,
-    expect:D=>{const p=D.plays.slice(),out=[];for(let k=0;k<3;k++){const b=p.indexOf(Math.max(...p));out.push(D.titles[b]);p[b]=-1;}return out.join('\n');},
-    hints:['Крок 2 — це цикл з уроку 1: for i in range(len(plays)) і умова if plays[i] > plays[best].','Кроки 3 і 4 стоять після внутрішнього циклу, але всередині циклу for k — з відступом 4 пробіли.',"Каркас: <pre>for k in range(3):\n    best = 0\n    for i in range(len(plays)):\n        if plays[i] > plays[___]:\n            best = ___\n    print(titles[best])\n    plays[best] = ___</pre>",'Перевір себе: %%top1t%%']}
+    text:D=>'Виведіть <b>назви</b> трьох найпопулярніших треків, від 1-го місця до 3-го, кожну з нового рядка. Кроки:<br>1) візьміть сортування із завдання 4;<br>2) коли міняєте місцями два числа в <code>plays</code>, так само поміняйте місцями дві назви в <code>titles</code> — тоді назви «переїжджатимуть» разом з числами;<br>3) після сортування виведіть <code>titles[0]</code>, <code>titles[1]</code>, <code>titles[2]</code>.',
+    starter:"# скористайтеся сортуванням із завдання 4\n",full:true,
+    expect:D=>{const p=D.plays.slice(),t=D.titles.slice();for(let s=0;s<p.length;s++){let b=s;for(let i=s;i<p.length;i++) if(p[i]>p[b]) b=i;[p[s],p[b]]=[p[b],p[s]];[t[s],t[b]]=[t[b],t[s]];}return t.slice(0,3).join('\n');},
+    hints:['Списки titles і plays пов’язані номерами: назва в комірці 3 відповідає числу в комірці 3. Тому міняти треба обидва списки однаково.','Після рядка обміну plays додайте такий самий рядок для titles, з тим самим відступом.',"Каркас: <pre>    plays[start], plays[best] = plays[best], plays[start]\n    titles[start], titles[best] = titles[___], titles[___]\nprint(titles[0])\nprint(titles[1])\nprint(titles[2])</pre>",'Перевір себе: %%top1t%%']}
   ],
   selfcheck(D,key){
-    const p=D.plays, n=p.length, s=p.slice().sort((a,b)=>b-a);
-    if(key==='n') return String(n);
-    if(key==='sumform'){ const parts=[]; for(let k=n-1;k>=1;k--) parts.push(k); return 'для '+n+' чисел: '+parts.join(' + ')+'.'; }
-    if(key==='top1') return 'найбільше число у вашому списку — '+s[0]+'.';
-    if(key==='pass1'){ const a=p.slice(); const b=a.indexOf(Math.max(...a)); [a[0],a[b]]=[a[b],a[0]]; return 'після першого проходу список має бути таким: '+pyList(a)+'.'; }
+    const p=D.plays, s=p.slice().sort((a,b)=>b-a);
+    if(key==='max'){ const m=Math.max(...p); return 'найбільше число — '+m+'; тепер знайдіть його номер.'; }
+    if(key==='pass1'){ const a=p.slice(); const b=a.indexOf(Math.max(...a)); [a[0],a[b]]=[a[b],a[0]]; return 'після обміну перші три комірки: '+a.slice(0,3).join(', ')+'.'; }
+    if(key==='pass2'){ const a=p.slice(); const b=a.indexOf(Math.max(...a)); [a[0],a[b]]=[a[b],a[0]]; const r=a.slice(1); return 'серед комірок від 1 найбільше число — '+Math.max(...r)+'.'; }
+    if(key==='pass12'){ return 'у відсортованому списку перші три числа: '+s.slice(0,3).join(', ')+'.'; }
     if(key==='top1t') return 'на 1-му місці у вас «'+D.titles[p.indexOf(s[0])]+'» ('+s[0]+').';
     return '';
   }
