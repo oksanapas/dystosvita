@@ -227,14 +227,14 @@ print(titles[best])               # назва під тим самим номе
    n:5,
    build(D){ const steps=[]; let total=0;
      D.durations.slice(0,5).forEach((d,i)=>{
-       steps.push({row:i+1,col:'d',line:1,q:'Цикл бере '+(i===0?'перший':'наступний')+' елемент списку durations[:5]. Чому дорівнює d?',ans:String(d),help:'Подивіться на список під кодом: це '+(i+1)+'-й елемент.'});
+       steps.push({row:i+1,col:'d',line:1,q:'Цикл бере '+(i===0?'перший':'наступний')+' елемент списку. Чому дорівнює d?',ans:String(d),help:'Подивіться на список у рядку for: це '+(i+1)+'-й елемент.'});
        const before=total; total+=d;
        steps.push({row:i+1,col:'total',line:2,q:'Виконується total += d, тобто total = '+before+' + '+d+'. Чому тепер дорівнює total?',ans:String(total),help:'Додайте до попереднього значення total ('+before+') число d ('+d+').'});
      });
      steps.push({row:6,col:'out',line:3,q:'Цикл закінчився. Що виведе print(total)?',ans:String(total),help:'print виводить останнє значення total з таблиці.'});
      return steps; },
-   code:["total = 0","for d in durations[:5]:","    total += d","print(total)"],
-   note:D=>'durations[:5] — перші п’ять елементів: '+D.durations.slice(0,5).join(', ')
+   code:D=>["total = 0","for d in ["+D.durations.slice(0,5).join(', ')+"]:","    total += d","print(total)"],
+   note:D=>'У циклі — список із перших п’яти тривалостей вашої таблиці.'
   },
   tasks:[
    {id:'1',kind:'predict',pts:2,title:'Передбач',
@@ -351,17 +351,17 @@ function render(){
 function wuRes(q,s){ return '<div class="status '+(s.ok?'ok':'bad')+'">'+(s.ok?'✓ Так, програма виведе саме це.':'✗ Насправді програма виведе:')+'</div>'+(s.ok?'':'<div class="out">'+esc(q.out||q.ans)+'</div>'); }
 
 function renderTrace(){
-  const {L,D}=CUR, Tr=L.trace, box=$('trace'); const steps=Tr.build(D); const st=CUR.st.trace;
+  const {L,D}=CUR, Tr=L.trace, box=$('trace'); const steps=Tr.build(D); const st=CUR.st.trace; const code=typeof Tr.code==='function'?Tr.code(D):Tr.code;
   if(st.step>=steps.length) st.done=true;
   const cur=st.done?null:steps[st.step];
   let h='<p style="margin-top:0">'+Tr.intro+'</p><div class="row" style="align-items:flex-start;gap:20px">';
-  h+='<div style="flex:1;min-width:260px"><div class="trace-code">'+Tr.code.map((l,k)=>'<span'+(cur&&cur.line===k?' class="hl"':'')+'>'+esc(l)+'</span>').join('\n')+'</div><p class="muted">'+esc(Tr.note(D))+'</p></div>';
+  h+='<div style="flex:1;min-width:260px"><div class="trace-code">'+code.map((l,k)=>'<span'+(cur&&cur.line===k?' class="hl"':'')+'>'+esc(l)+'</span>').join('\n')+'</div><p class="muted">'+esc(Tr.note(D))+'</p></div>';
   // таблиця значень змінних
   const val=(row,col)=>{ if(row===0) return col==='total'?'0':'—'; const k=steps.findIndex(s=>s.row===row&&s.col===col); if(k<0) return '—';
     if(k<st.step) return '<b>'+esc(steps[k].ans)+'</b>'; if(cur&&k===st.step) return '<input type="text" id="tnum" style="min-width:0;width:90px;padding:4px 8px" autocomplete="off">'; return ''; };
   h+='<div><table class="res" style="margin-top:0"><tr><th>Крок</th><th>Рядок коду</th><th>d</th><th>total</th></tr>';
   h+='<tr><td>початок</td><td class="mono">total = 0</td><td>—</td><td>0</td></tr>';
-  for(let r=1;r<=Tr.n;r++){ const on=cur&&cur.row===r; h+='<tr'+(on?' style="background:#FFF8D6"':'')+'><td>'+r+'</td><td class="mono">'+(on&&cur.col==='d'?esc(Tr.code[1].trim()):'total += d')+'</td><td>'+val(r,'d')+'</td><td>'+val(r,'total')+'</td></tr>'; }
+  for(let r=1;r<=Tr.n;r++){ const on=cur&&cur.row===r; h+='<tr'+(on?' style="background:#FFF8D6"':'')+'><td>'+r+'</td><td class="mono">'+(on&&cur.col==='d'?esc(code[1].trim()):'total += d')+'</td><td>'+val(r,'d')+'</td><td>'+val(r,'total')+'</td></tr>'; }
   const on=cur&&cur.col==='out';
   h+='<tr'+(on?' style="background:#FFF8D6"':'')+'><td>кінець</td><td class="mono">print(total)</td><td colspan="2">виведе: '+val(Tr.n+1,'out')+'</td></tr></table></div></div>';
   if(st.done){ h+='<div class="status ok">✓ Готово! Ви виконали програму замість комп’ютера. Помилок: '+st.err+'.</div>'; }
