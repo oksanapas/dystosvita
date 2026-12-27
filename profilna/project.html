@@ -217,6 +217,29 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
 .tv-pdf iframe{width:100%;height:100%;border:0;display:block}
 .tv-pdf .tv-ph{height:100%}
 .tv-back{display:none;margin-bottom:8px}
+.tv-tabs{display:flex;gap:4px;padding:0 18px;border-bottom:1px solid var(--line)}
+.tv-tabs button{border:0;background:none;padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+.tv-tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--teal)}
+.tv-fbdot{display:inline-block;font-size:12px;font-weight:500;border-radius:10px;padding:1px 8px;margin-left:6px;background:var(--soft);color:var(--teal)}
+.tv-fbdot.sent{background:var(--teal);color:#fff}
+.tv-rev{padding:16px 18px 0;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.tv-rbar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end}
+.tv-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;padding:3px;background:var(--paper);min-width:260px}
+.tv-seg button{border:0;background:transparent;border-radius:6px;padding:8px 12px;cursor:pointer;color:var(--muted);font-weight:500;min-height:40px}
+.tv-seg button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:600}
+.tv-seg button[data-r^="Реком"][aria-pressed=true]{background:var(--amber);color:#fff}
+.tv-sc{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.tv-sc input{width:110px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--paper);font-size:16px;color:var(--ink)}
+.tv-fl{display:flex;flex-direction:column;gap:2px;font-weight:600;color:var(--navy);font-size:15px}
+.tv-fl small{font-weight:400;color:var(--muted);font-size:13px}
+#tv-fbtext{width:100%;min-height:220px;flex:1;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);font-size:15px;line-height:1.5;color:var(--ink)}
+#tv-fbtext:focus{border-color:var(--teal);outline:none}
+.tv-ract{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;bottom:0;background:var(--card);padding:10px 0 14px;border-top:1px solid var(--line);margin-top:-4px}
+.tv-rstat{margin:0;font-size:13px;color:var(--muted)}
+.tv-rstat.err{color:var(--red)}
+.tv-dirty{font-size:13px;color:var(--amber)}
+.tv-send{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
+.tv-send small{color:var(--muted);font-size:13px}
 @media (max-width:980px){
   .tv{padding:16px}
   .tv-main{grid-template-columns:1fr;height:auto}
@@ -329,6 +352,12 @@ aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
             <option value="date-asc">Спершу старі</option>
             <option value="name">За ПІБ</option>
             <option value="group">За групою</option>
+          </select>
+          <select id="tv-fb" aria-label="Відгук">
+            <option value="">Усі відгуки</option>
+            <option value="none">Без відгуку</option>
+            <option value="ready">Відгук готовий</option>
+            <option value="sent">Надіслано</option>
           </select>
           <label class="tv-chk"><input type="checkbox" id="tv-old"> Попередні версії</label>
         </div>
@@ -1366,7 +1395,10 @@ init();
   const GDAY = { "ІФО_1": "пн", "ІФО_2": "вт", "ІФО_3": "пт", "ІФО_4": "чт" };
   const BM = { "Навчальна програма": { "А": 30, "Б": 30, "В": 25, "Г": 15 }, "Комплект завдань": { "А": 15, "Б": 45, "В": 30, "Г": 10 } };
   const T = { rows: [], groups: [], sel: null, code: "", urls: {} };
-  const TF = { q: "", group: "", format: "", sort: "date-desc", old: false };
+  const TF = { q: "", group: "", format: "", sort: "date-desc", old: false, fb: "", tab: "pdf" };
+  const RES = ["Роботу зараховано", "Рекомендовано доопрацювати"];
+  const drafts = {};               // незбережені правки відгуку: row → {result, score, feedback}
+  const fbState = r => r.fbStatus === "надіслано" || r.sent ? (r.fbStatus === "готовий" ? "changed" : "sent") : r.fbStatus === "готовий" ? "ready" : "none";
   try { Object.assign(TF, JSON.parse(localStorage.getItem("tv-filters") || "{}")); } catch (e) {}
   const saveTF = () => { try { localStorage.setItem("tv-filters", JSON.stringify(TF)); } catch (e) {} };
   const gl = g => g ? g + (GDAY[g] ? ` (${GDAY[g]})` : "") : "—";
@@ -1378,6 +1410,90 @@ init();
     return r.json();
   }
 
+  /* ---- Вкладка «Відгук» ---- */
+  // Чернетка зі сторінки «Перевірка проєкту» починається службовими рядками:
+  // «Учасник: …», «Результат: …», «Бали: …», «———», далі текст відгуку.
+  function parseDraft(t) {
+    const m = String(t).replace(/\r/g, "").match(/^\s*Учасник:[ \t]*(.*)\n\s*Результат:[ \t]*(.*)\n\s*Бали:[ \t]*(\d*).*\n\s*[—–-]{3,}[ \t]*\n?([\s\S]*)$/);
+    if (!m) return null;
+    return { name: m[1].trim(), result: /доопрац/i.test(m[2]) ? RES[1] : RES[0], score: m[3], feedback: m[4].trim() };
+  }
+  const normName = s => String(s || "").toLowerCase().replace(/[ʼ’'`]/g, "").replace(/\s+/g, " ").trim();
+
+  function bindReview(r) {
+    const d = drafts[r.row] || { result: r.result || RES[0], score: r.score === 0 || r.score ? String(r.score) : "", feedback: r.feedback || "" };
+    const ta = $("tv-fbtext"), sc = $("tv-score"), st = $("tv-rstat");
+    const setRes = v => { d.result = v; document.querySelectorAll("#tv-res button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === v)); };
+    const same = () => d.result === (r.result || RES[0]) && d.feedback === (r.feedback || "") && d.score === (r.score === 0 || r.score ? String(r.score) : "");
+    const mark = () => {
+      if (same()) delete drafts[r.row]; else drafts[r.row] = d;
+      $("tv-dirty").textContent = same() ? "" : "Є незбережені зміни";
+      $("tv-sendone").textContent = !same() ? "Зберегти й надіслати" : r.sent ? (r.fbStatus === "готовий" ? "Надіслати оновлений відгук" : "Надіслати ще раз") : "Надіслати";
+      $("tv-sendone").disabled = !d.feedback.trim();
+    };
+    const info = (txt, err) => { st.textContent = txt; st.className = "tv-rstat" + (err ? " err" : ""); };
+    setRes(d.result); sc.value = d.score; ta.value = d.feedback;
+    info(r.sent ? `Надіслано ${r.sent} на ${r.email}.` + (r.fbStatus === "готовий" ? " Відгук після цього змінено — його ще не надіслано." : "")
+      : r.fbUpdated ? `Збережено ${r.fbUpdated}. Ще не надіслано.` : "Відгуку ще немає.");
+    mark();
+    document.querySelectorAll("#tv-res button").forEach(b => b.onclick = () => { setRes(b.dataset.r); mark(); });
+    sc.oninput = () => { d.score = sc.value.trim(); mark(); };
+    ta.oninput = () => {
+      const p = parseDraft(ta.value);
+      if (p) {
+        d.feedback = ta.value = p.feedback; if (p.score) { d.score = sc.value = p.score; } setRes(p.result);
+        if (p.name && normName(p.name) !== normName(r.name)) info(`Увага: чернетку складено для «${p.name}», а відкрито роботу «${r.name}». Перевірте, перш ніж зберігати.`, true);
+        else info("Чернетку вставлено: результат і бали заповнено. Перегляньте текст і збережіть.");
+      } else d.feedback = ta.value;
+      mark();
+    };
+    const go = async (action, btn) => {
+      if (action === "sendReview" && !confirm(`Надіслати відгук на ${r.email}?\nУчасник отримає результат «${d.result}» і текст відгуку, без балів.`)) return;
+      const keep = btn.textContent; btn.disabled = true; btn.textContent = action === "saveReview" ? "Зберігаю…" : "Надсилаю…";
+      try {
+        const j = await api(action, { row: r.row, email: r.email, result: d.result, score: d.score, feedback: d.feedback });
+        if (!j.ok) throw new Error(j.error || "помилка");
+        Object.assign(r, { result: d.result, score: d.score === "" ? "" : Number(d.score), feedback: d.feedback.trim(), fbStatus: j.fbStatus, fbUpdated: j.fbUpdated, sent: j.sent });
+        if (j.quota != null) T.quota = j.quota;
+        delete drafts[r.row];
+        render(); if (T.sel === r.row) { TF.tab = "fb"; show(r.row); }
+        info(action === "saveReview" ? `Збережено ${j.fbUpdated}.` : `Надіслано ${j.sent} на ${r.email}.`);
+      } catch (e) {
+        info((action === "saveReview" ? "Не вдалося зберегти: " : "Не вдалося надіслати: ") + e.message + ".", true);
+        btn.disabled = false; btn.textContent = keep;
+      }
+    };
+    $("tv-save").onclick = e => go("saveReview", e.currentTarget);
+    $("tv-sendone").onclick = e => go("sendReview", e.currentTarget);
+    document.querySelectorAll(".tv-tabs [data-tab]").forEach(b => b.onclick = () => {
+      TF.tab = b.dataset.tab; saveTF();
+      document.querySelectorAll(".tv-tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+      $("tv-pdf").hidden = TF.tab === "fb"; $("tv-rev").hidden = TF.tab !== "fb";
+      if (TF.tab === "fb") ta.focus();
+    });
+  }
+
+  async function sendAll(btn) {
+    const ready = T.rows.filter(x => x.current && fbState(x) === "ready");
+    if (Object.keys(drafts).length && !confirm("У деяких роботах є незбережені зміни відгуку — вони не підуть у розсилку. Продовжити?")) return;
+    if (!confirm(`Надіслати ${ready.length} ${pl(ready.length, "відгук", "відгуки", "відгуків")}?\nКожен учасник отримає лише результат і текст відгуку, без балів. Уже надіслані не повторюються.`)) return;
+    btn.disabled = true; btn.textContent = "Надсилаю…";
+    let sent = 0, msg = "";
+    try {
+      for (let pass = 0; pass < 10; pass++) {
+        const j = await api("sendAll");
+        if (!j.ok) throw new Error(j.error || "помилка");
+        sent += j.sent; T.quota = j.quota;
+        if (j.errors && j.errors.length) msg += " Не надіслано: " + j.errors.join("; ") + ".";
+        if (!j.left || !j.sent) { if (j.left) msg += ` Ще ${j.left} — ${j.quota < 1 ? "денний ліміт листів вичерпано, продовжте завтра" : "натисніть ще раз"}.`; break; }
+        btn.textContent = `Надіслано ${sent}…`;
+      }
+    } catch (e) { msg += " Помилка: " + e.message + "."; }
+    const j = await api("list").catch(() => null); if (j && j.ok) { T.rows = j.rows; T.quota = j.quota; }
+    render(); if (T.sel) show(T.sel);
+    alert(`Надіслано ${sent} ${pl(sent, "відгук", "відгуки", "відгуків")}.` + msg);
+  }
+
   async function login(code, silent) {
     const m = $("tv-lmsg");
     if (!SUBMIT_URL) { m.textContent = "У сторінці не вказано адресу скрипта (SUBMIT_URL)."; m.className = "msg err"; return; }
@@ -1386,7 +1502,7 @@ init();
       const j = await api("list");
       if (!j.ok) throw new Error(j.error || "помилка");
       try { sessionStorage.setItem("tv-code", code); } catch (e) {}
-      T.rows = j.rows; T.groups = j.groups || [];
+      T.rows = j.rows; T.groups = j.groups || []; T.quota = j.quota;
       $("tv-login").hidden = true; $("tv-app").hidden = false; $("tv-out").hidden = false; $("tv-reload").hidden = false;
       initFilters(); render();
     } catch (e) {
@@ -1398,12 +1514,13 @@ init();
   function initFilters() {
     const g = $("tv-group");
     if (g.options.length === 1) T.groups.forEach(x => g.add(new Option(gl(x), x)));
-    g.value = TF.group; $("tv-q").value = TF.q; $("tv-format").value = TF.format; $("tv-sort").value = TF.sort; $("tv-old").checked = TF.old;
+    g.value = TF.group; $("tv-q").value = TF.q; $("tv-format").value = TF.format; $("tv-sort").value = TF.sort; $("tv-old").checked = TF.old; $("tv-fb").value = TF.fb;
   }
 
   function filtered() {
     const q = TF.q.trim().toLowerCase();
     const r = T.rows.filter(x => (TF.old || x.current) && (!TF.group || x.group === TF.group) && (!TF.format || x.format === TF.format)
+      && (!TF.fb || (TF.fb === "ready" ? ["ready", "changed"].includes(fbState(x)) : fbState(x) === TF.fb))
       && (!q || [x.name, x.email, x.school].some(s => String(s || "").toLowerCase().includes(q))));
     const by = { "date-desc": (a, b) => b.date.localeCompare(a.date), "date-asc": (a, b) => a.date.localeCompare(b.date),
       "name": (a, b) => a.name.localeCompare(b.name, "uk"), "group": (a, b) => a.group.localeCompare(b.group) || a.name.localeCompare(b.name, "uk") }[TF.sort];
@@ -1416,18 +1533,22 @@ init();
       <div class="tv-stat"><b>${cur.length}</b><span>${pl(cur.length, "робота", "роботи", "робіт")}</span></div>
       <div class="tv-stat"><b>${prog}</b><span>${pl(prog, "програма", "програми", "програм")}</span></div>
       <div class="tv-stat"><b>${cur.length - prog}</b><span>${pl(cur.length - prog, "комплект", "комплекти", "комплектів")} завдань</span></div>
-      <div class="tv-chips">${T.groups.map(g => `<button class="tv-chip${TF.group === g ? " on" : ""}" data-g="${esc(g)}">${esc(gl(g))}<b>${cur.filter(x => x.group === g).length}</b></button>`).join("")}</div>`;
+      <div class="tv-chips">${T.groups.map(g => `<button class="tv-chip${TF.group === g ? " on" : ""}" data-g="${esc(g)}">${esc(gl(g))}<b>${cur.filter(x => x.group === g).length}</b></button>`).join("")}</div>
+      <div class="tv-send"><div class="tv-stat"><b>${cur.filter(x => fbState(x) !== "none").length}</b><span>${pl(cur.filter(x => fbState(x) !== "none").length, "відгук", "відгуки", "відгуків")}, надіслано ${cur.filter(x => fbState(x) === "sent").length}</span></div>
+        <button class="tv-btn primary" id="tv-sendall" ${cur.some(x => fbState(x) === "ready") ? "" : "disabled"}>Надіслати всі готові (${cur.filter(x => fbState(x) === "ready").length})</button>
+        ${T.quota != null ? `<small>листів сьогодні: ${T.quota}</small>` : ""}</div>`;
     const rows = filtered();
     $("tv-count").textContent = T.rows.length ? `Показано ${rows.length}` : "";
     if (!T.rows.length) { $("tv-list").innerHTML = '<div class="tv-empty">Подань ще немає.</div>'; return; }
     if (!rows.length) { $("tv-list").innerHTML = '<div class="tv-empty">Нічого не знайдено. Змініть пошук або фільтри.</div>'; return; }
-    $("tv-list").innerHTML = `<table><thead><tr><th>Учасник</th><th>Група</th><th class="tv-hm">Формат</th><th class="tv-hm">Подано</th><th class="num">Само&shy;оцінка</th></tr></thead><tbody>${rows.map(r => `
+    $("tv-list").innerHTML = `<table><thead><tr><th>Учасник</th><th>Група</th><th class="tv-hm">Формат</th><th class="tv-hm">Подано</th><th class="num">Само&shy;оцінка</th><th>Відгук</th></tr></thead><tbody>${rows.map(r => `
       <tr data-row="${r.row}" class="${r.row === T.sel ? "on" : ""} ${r.current ? "" : "old"}" tabindex="0">
         <td><div class="tv-nm">${esc(r.name)}${Number(r.version) > 1 ? ` <span class="tv-sub">v${esc(r.version)}</span>` : ""}</div><div class="tv-sub">${esc(r.school || r.email)}</div></td>
         <td class="nw">${esc(r.group) || "—"}</td>
         <td class="tv-hm"><span class="tv-tag${r.format === "Навчальна програма" ? " p" : ""}">${r.format === "Навчальна програма" ? "Програма" : "Комплект"}</span></td>
         <td class="nw tv-hm">${dt(r.date)}</td>
-        <td class="num">${esc(r.self)}</td></tr>`).join("")}</tbody></table>`;
+        <td class="num">${esc(r.self)}</td>
+        <td class="nw">${{ none: "—", ready: '<span class="tv-fbdot">готовий</span>', changed: '<span class="tv-fbdot">змінено</span>', sent: '<span class="tv-fbdot sent">надіслано</span>' }[fbState(r)]}</td></tr>`).join("")}</tbody></table>`;
   }
 
   async function show(row) {
@@ -1452,7 +1573,22 @@ init();
           ${vers.length > 1 ? `<span>Версії: ${vers.map(v => v.row === r.row ? `<b>${esc(v.version)}</b>` : `<a href="#" data-go="${v.row}">${esc(v.version)}</a>`).join(", ")}${r.current ? "" : " · не актуальна"}</span>` : ""}
         </div>
       </div>
-      <div class="tv-pdf" id="tv-pdf"><div class="tv-ph">Завантажую PDF…</div></div>`;
+      <div class="tv-tabs" role="tablist">
+        <button role="tab" data-tab="pdf" aria-selected="${TF.tab !== "fb"}">Робота</button>
+        <button role="tab" data-tab="fb" aria-selected="${TF.tab === "fb"}">Відгук${fbState(r) === "none" ? "" : fbState(r) === "sent" ? ' <span class="tv-fbdot sent">надіслано</span>' : ' <span class="tv-fbdot">готовий</span>'}</button>
+      </div>
+      <div class="tv-pdf" id="tv-pdf" ${TF.tab === "fb" ? "hidden" : ""}><div class="tv-ph">Завантажую PDF…</div></div>
+      <div class="tv-rev" id="tv-rev" ${TF.tab === "fb" ? "" : "hidden"}>
+        <div class="tv-rbar">
+          <div class="tv-seg" id="tv-res" role="group" aria-label="Результат для учасника">${RES.map(x => `<button type="button" data-r="${x}">${x === RES[0] ? "Зараховано" : "Доопрацювати"}</button>`).join("")}</div>
+          <label class="tv-sc">Бали (бачите лише ви)<input id="tv-score" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+        </div>
+        <label class="tv-fl" for="tv-fbtext">Відгук для учасника <small>Вставте чернетку зі сторінки «Перевірка проєкту» в Claude (кнопка «Скопіювати для кабінету») або напишіть свій. Учасник отримає лише результат і цей текст.</small></label>
+        <textarea id="tv-fbtext" rows="14"></textarea>
+        <p class="tv-rstat" id="tv-rstat" role="status"></p>
+        <div class="tv-ract"><button class="tv-btn" id="tv-save">Зберегти</button><button class="tv-btn primary" id="tv-sendone">Зберегти й надіслати</button><span class="tv-dirty" id="tv-dirty"></span></div>
+      </div>`;
+    bindReview(r);
     $("tv-back").onclick = () => $("tv-dwrap").classList.remove("open");
     d.querySelectorAll("[data-go]").forEach(a => a.onclick = e => { e.preventDefault(); show(+a.dataset.go); });
     try {
@@ -1474,16 +1610,17 @@ init();
 
   $("tv-login").addEventListener("submit", e => { e.preventDefault(); login($("tv-code").value.trim()); });
   $("tv-out").onclick = () => { try { sessionStorage.removeItem("tv-code"); } catch (e) {} location.reload(); };
-  $("tv-reload").onclick = async () => { const j = await api("list").catch(() => null); if (j && j.ok) { T.rows = j.rows; render(); } };
+  $("tv-reload").onclick = async () => { const j = await api("list").catch(() => null); if (j && j.ok) { T.rows = j.rows; T.quota = j.quota; render(); if (T.sel) show(T.sel); } };
   $("tv-list").addEventListener("click", e => { const tr = e.target.closest("tr[data-row]"); if (tr) show(+tr.dataset.row); });
   $("tv-list").addEventListener("keydown", e => {
     const tr = e.target.closest("tr[data-row]"); if (!tr) return;
     if (e.key === "Enter") show(+tr.dataset.row);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling; if (n) { n.focus(); show(+n.dataset.row); } }
   });
-  $("tv-stats").addEventListener("click", e => { const b = e.target.closest(".tv-chip"); if (!b) return; TF.group = TF.group === b.dataset.g ? "" : b.dataset.g; $("tv-group").value = TF.group; saveTF(); render(); });
+  $("tv-stats").addEventListener("click", e => { if (e.target.closest("#tv-sendall")) return sendAll(e.target.closest("#tv-sendall")); const b = e.target.closest(".tv-chip"); if (!b) return; TF.group = TF.group === b.dataset.g ? "" : b.dataset.g; $("tv-group").value = TF.group; saveTF(); render(); });
   const bind = (id, k, ev, get) => $(id).addEventListener(ev, e => { TF[k] = get ? get(e.target) : e.target.value; saveTF(); render(); });
-  bind("tv-q", "q", "input"); bind("tv-group", "group", "change"); bind("tv-format", "format", "change"); bind("tv-sort", "sort", "change"); bind("tv-old", "old", "change", t => t.checked);
+  bind("tv-q", "q", "input"); bind("tv-group", "group", "change"); bind("tv-format", "format", "change"); bind("tv-sort", "sort", "change"); bind("tv-old", "old", "change", t => t.checked); bind("tv-fb", "fb", "change");
+  window.addEventListener("beforeunload", e => { if (Object.keys(drafts).length) { e.preventDefault(); e.returnValue = ""; } });
   let saved = ""; try { saved = sessionStorage.getItem("tv-code") || ""; } catch (e) {}
   if (saved) login(saved, true); else $("tv-code").focus();
 })();
